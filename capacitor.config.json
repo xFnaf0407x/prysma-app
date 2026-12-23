@@ -1,0 +1,10 @@
+{
+  "appId": "com.prysma.app",
+  "appName": "Prysma",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "url": "https://TU-APP.vercel.app",
+    "cleartext": false
+  }
+}
