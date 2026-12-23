@@ -4,7 +4,7 @@
   "webDir": "www",
   "bundledWebRuntime": false,
   "server": {
-    "url": "https://TU-APP.vercel.app",
+    "url": "https://prysma-app-xi.vercel.app/",
     "cleartext": false
   }
 }
