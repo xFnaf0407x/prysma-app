@@ -1,8 +1,12 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Interfaz de Prueba</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
@@ -53,11 +57,14 @@
     html, body {
       margin: 0;
       padding: 0;
+      width: 100%;
       height: 100%;
+      min-height: 100dvh;
       font-family: 'Saira', sans-serif;
       background-color: var(--bg-page);
       color: var(--text-primary);
       overflow-x: hidden;
+      overscroll-behavior: none;
       transition: background-color 0.25s ease, color 0.25s ease;
     }
 
@@ -341,6 +348,44 @@
           linear-gradient(to top, rgba(239, 68, 68, 0.34) 0%, rgba(220, 38, 38, 0.16) 24%, rgba(0, 0, 0, 0) 56%);
       }
     }
+
+    /* Botón flotante de confirmación para salir al presionar retroceder */
+    .exit-prompt-btn {
+      position: fixed;
+      left: 50%;
+      bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+      transform: translate3d(-50%, 16px, 0) scale(0.96);
+      z-index: 60;
+      padding: 12px 22px;
+      border-radius: 9999px;
+      background: rgba(15, 15, 18, 0.94);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      font-size: 0.9rem;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform, opacity;
+    }
+
+    .exit-prompt-btn.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate3d(-50%, 0, 0) scale(1);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .exit-prompt-btn {
+        background: rgba(255, 255, 255, 0.96);
+        color: #0a0a0a;
+        border-color: rgba(15, 23, 42, 0.18);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      }
+    }
   </style>
 </head>
 <body class="relative min-h-screen flex flex-col selection:bg-red-100 selection:text-red-900">
@@ -442,6 +487,16 @@
     aria-live="polite"
     class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-slate-900/90 text-white text-xs sm:text-sm font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"
   ></div>
+
+  <!-- Botón de confirmación de salida al presionar retroceder -->
+  <button
+    id="exitPromptBtn"
+    type="button"
+    class="exit-prompt-btn"
+    aria-live="assertive"
+  >
+    ¿Desea salir de la aplicación?
+  </button>
 
   <script>
     (function () {
@@ -801,6 +856,122 @@
 
       // Inicializar estado de la barra
       applyAnatomyState(anatomySlider.value, false);
+
+      // --- Pantalla completa (ocultar notch / barra de estado y barra de navegación) ---
+      function enterImmersiveMode() {
+        try {
+          const cap = window.Capacitor;
+          if (cap && cap.Plugins) {
+            if (cap.Plugins.StatusBar && typeof cap.Plugins.StatusBar.hide === 'function') {
+              cap.Plugins.StatusBar.hide().catch(() => {});
+            }
+            if (cap.Plugins.NavigationBar && typeof cap.Plugins.NavigationBar.hide === 'function') {
+              cap.Plugins.NavigationBar.hide().catch(() => {});
+            }
+          }
+        } catch (e) {}
+
+        try {
+          const el = document.documentElement;
+          const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+          if (!isFs) {
+            if (el.requestFullscreen) {
+              const p = el.requestFullscreen({ navigationUI: 'hide' });
+              if (p && typeof p.catch === 'function') p.catch(() => {});
+            } else if (el.webkitRequestFullscreen) {
+              el.webkitRequestFullscreen();
+            }
+          }
+        } catch (e) {}
+      }
+
+      // Intentar al abrir y también en el primer toque (requisito de navegadores/WebView)
+      enterImmersiveMode();
+      window.addEventListener('load', enterImmersiveMode, { passive: true });
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') enterImmersiveMode();
+      });
+      document.addEventListener('pointerdown', enterImmersiveMode, { passive: true });
+
+      // --- Doble retroceso para salir ("¿Desea salir de la aplicación?") ---
+      const exitPromptBtn = document.getElementById('exitPromptBtn');
+      let exitArmed = false;
+      let exitResetTimer = null;
+
+      function hideExitPrompt() {
+        exitArmed = false;
+        clearTimeout(exitResetTimer);
+        exitPromptBtn.classList.remove('visible');
+      }
+
+      function performAppExit() {
+        hideExitPrompt();
+        try {
+          const cap = window.Capacitor;
+          if (cap && cap.Plugins && cap.Plugins.App && typeof cap.Plugins.App.exitApp === 'function') {
+            cap.Plugins.App.exitApp();
+            return;
+          }
+          if (navigator.app && typeof navigator.app.exitApp === 'function') {
+            navigator.app.exitApp();
+            return;
+          }
+        } catch (e) {}
+        try {
+          window.close();
+        } catch (e) {}
+        // Fallback en navegador / WebView estándar: retroceder fuera de la app
+        history.go(-2);
+      }
+
+      function armExitPrompt() {
+        exitArmed = true;
+        exitPromptBtn.classList.add('visible');
+        playAutotuneTone(329.63, 392.00, 0.16, 0.38, 0);
+        clearTimeout(exitResetTimer);
+        exitResetTimer = setTimeout(hideExitPrompt, 3800);
+      }
+
+      function handleBackPress() {
+        if (exitArmed) {
+          performAppExit();
+        } else {
+          armExitPrompt();
+          try {
+            history.pushState({ prysmaExitGuard: true }, '', location.href);
+          } catch (e) {}
+        }
+      }
+
+      // Tocar el botón también sale directamente
+      exitPromptBtn.addEventListener('click', performAppExit);
+
+      // Si toca cualquier otra parte, ocultar el aviso de salida
+      document.addEventListener('pointerdown', (e) => {
+        if (exitArmed && e.target !== exitPromptBtn) {
+          hideExitPrompt();
+        }
+      }, { passive: true });
+
+      // Interceptar botón atrás en WebView / navegador móvil
+      try {
+        history.replaceState({ prysmaRoot: true }, '', location.href);
+        history.pushState({ prysmaExitGuard: true }, '', location.href);
+      } catch (e) {}
+
+      window.addEventListener('popstate', () => {
+        handleBackPress();
+      });
+
+      // Interceptar botón atrás nativo de Android en Capacitor (si el plugin App está presente)
+      try {
+        const cap = window.Capacitor;
+        if (cap && cap.Plugins && cap.Plugins.App && typeof cap.Plugins.App.addListener === 'function') {
+          cap.Plugins.App.addListener('backButton', () => {
+            handleBackPress();
+          });
+        }
+      } catch (e) {}
     })();
   </script>
 
