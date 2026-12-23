@@ -349,41 +349,89 @@
       }
     }
 
-    /* Botón flotante de confirmación para salir al presionar retroceder */
-    .exit-prompt-btn {
+    /* Overlay opaco estilo viñeta + recuadro traslúcido centrado para salir */
+    .exit-prompt-overlay {
       position: fixed;
-      left: 50%;
-      bottom: calc(24px + env(safe-area-inset-bottom, 0px));
-      transform: translate3d(-50%, 16px, 0) scale(0.96);
+      inset: 0;
       z-index: 60;
-      padding: 12px 22px;
-      border-radius: 9999px;
-      background: rgba(15, 15, 18, 0.94);
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
-      font-size: 0.9rem;
-      font-weight: 500;
-      letter-spacing: 0.01em;
-      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: radial-gradient(
+        circle at 50% 50%,
+        rgba(0, 0, 0, 0.42) 0%,
+        rgba(0, 0, 0, 0.70) 56%,
+        rgba(0, 0, 0, 0.92) 100%
+      );
+      -webkit-backdrop-filter: blur(4px);
+      backdrop-filter: blur(4px);
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 0.24s ease;
+      will-change: opacity;
+    }
+
+    .exit-prompt-overlay.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .exit-prompt-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      min-width: min(82vw, 300px);
+      max-width: 90vw;
+      padding: 22px 28px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.72);
+      color: #0a0a0a;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      -webkit-backdrop-filter: blur(18px) saturate(145%);
+      backdrop-filter: blur(18px) saturate(145%);
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.42),
+        inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      font-size: 1.02rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      line-height: 1.35;
+      cursor: pointer;
+      transform: translate3d(0, 8px, 0) scale(0.94);
+      opacity: 0;
+      transition: opacity 0.22s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
       will-change: transform, opacity;
     }
 
-    .exit-prompt-btn.visible {
+    .exit-prompt-overlay.visible .exit-prompt-btn {
       opacity: 1;
-      pointer-events: auto;
-      transform: translate3d(-50%, 0, 0) scale(1);
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+
+    .exit-prompt-btn:active {
+      transform: translate3d(0, 0, 0) scale(0.97);
     }
 
     @media (prefers-color-scheme: dark) {
+      .exit-prompt-overlay {
+        background: radial-gradient(
+          circle at 50% 50%,
+          rgba(0, 0, 0, 0.50) 0%,
+          rgba(0, 0, 0, 0.78) 54%,
+          rgba(0, 0, 0, 0.96) 100%
+        );
+      }
+
       .exit-prompt-btn {
-        background: rgba(255, 255, 255, 0.96);
-        color: #0a0a0a;
-        border-color: rgba(15, 23, 42, 0.18);
-        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+        background: rgba(20, 20, 24, 0.66);
+        color: #ffffff;
+        border-color: rgba(255, 255, 255, 0.18);
+        box-shadow:
+          0 22px 54px rgba(0, 0, 0, 0.65),
+          inset 0 1px 0 rgba(255, 255, 255, 0.16);
       }
     }
   </style>
@@ -488,15 +536,17 @@
     class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-slate-900/90 text-white text-xs sm:text-sm font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"
   ></div>
 
-  <!-- Botón de confirmación de salida al presionar retroceder -->
-  <button
-    id="exitPromptBtn"
-    type="button"
-    class="exit-prompt-btn"
-    aria-live="assertive"
-  >
-    ¿Desea salir de la aplicación?
-  </button>
+  <!-- Overlay viñeta + recuadro traslúcido centrado de confirmación de salida -->
+  <div id="exitPromptOverlay" class="exit-prompt-overlay" aria-hidden="true">
+    <button
+      id="exitPromptBtn"
+      type="button"
+      class="exit-prompt-btn"
+      aria-live="assertive"
+    >
+      ¿Desea salir de la aplicación?
+    </button>
+  </div>
 
   <script>
     (function () {
@@ -894,6 +944,7 @@
       document.addEventListener('pointerdown', enterImmersiveMode, { passive: true });
 
       // --- Doble retroceso para salir ("¿Desea salir de la aplicación?") ---
+      const exitPromptOverlay = document.getElementById('exitPromptOverlay');
       const exitPromptBtn = document.getElementById('exitPromptBtn');
       let exitArmed = false;
       let exitResetTimer = null;
@@ -901,7 +952,8 @@
       function hideExitPrompt() {
         exitArmed = false;
         clearTimeout(exitResetTimer);
-        exitPromptBtn.classList.remove('visible');
+        exitPromptOverlay.classList.remove('visible');
+        exitPromptOverlay.setAttribute('aria-hidden', 'true');
       }
 
       function performAppExit() {
@@ -926,10 +978,11 @@
 
       function armExitPrompt() {
         exitArmed = true;
-        exitPromptBtn.classList.add('visible');
+        exitPromptOverlay.classList.add('visible');
+        exitPromptOverlay.setAttribute('aria-hidden', 'false');
         playAutotuneTone(329.63, 392.00, 0.16, 0.38, 0);
         clearTimeout(exitResetTimer);
-        exitResetTimer = setTimeout(hideExitPrompt, 3800);
+        exitResetTimer = setTimeout(hideExitPrompt, 4200);
       }
 
       function handleBackPress() {
@@ -946,9 +999,9 @@
       // Tocar el botón también sale directamente
       exitPromptBtn.addEventListener('click', performAppExit);
 
-      // Si toca cualquier otra parte, ocultar el aviso de salida
-      document.addEventListener('pointerdown', (e) => {
-        if (exitArmed && e.target !== exitPromptBtn) {
+      // Si toca el fondo viñeta fuera del recuadro, ocultar el aviso de salida
+      exitPromptOverlay.addEventListener('pointerdown', (e) => {
+        if (exitArmed && !exitPromptBtn.contains(e.target)) {
           hideExitPrompt();
         }
       }, { passive: true });
