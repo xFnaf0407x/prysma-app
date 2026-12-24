@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -1406,6 +1405,300 @@
         background: linear-gradient(145deg, rgba(249, 115, 22, 0.28), rgba(220, 38, 38, 0.30));
       }
     }
+  
+    /* --- Selector de Lección y Pantalla de Quiz (Prysma) --- */
+    .prysma-overlay-view {
+      position: fixed;
+      inset: 0;
+      z-index: 42;
+      display: flex;
+      flex-direction: column;
+      background: #ffffff;
+      color: #0f172a;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      opacity: 1;
+      transition: opacity 0.25s ease;
+    }
+    html.dark .prysma-overlay-view {
+      background: radial-gradient(circle at 50% 100%, rgba(185, 28, 28, 0.18), transparent 55%), #070B14;
+      color: #f8fafc;
+    }
+    .prysma-overlay-view.hidden {
+      display: none !important;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .quiz-shell {
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      padding: calc(14px + env(safe-area-inset-top, 0px)) 18px calc(24px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      min-height: 100%;
+      box-sizing: border-box;
+    }
+    .quiz-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .quiz-close-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(15, 23, 42, 0.06);
+      color: inherit;
+      flex-shrink: 0;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    html.dark .quiz-close-btn {
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .quiz-close-btn:active { transform: scale(0.92); }
+    .quiz-progress-track {
+      flex: 1;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.1);
+      overflow: hidden;
+    }
+    html.dark .quiz-progress-track {
+      background: rgba(255, 255, 255, 0.12);
+    }
+    .quiz-progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #dc2626, #f43f5e);
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .quiz-counter-pill {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.06);
+      white-space: nowrap;
+    }
+    html.dark .quiz-counter-pill {
+      background: rgba(255, 255, 255, 0.09);
+    }
+    .cat-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .cat-select-card {
+      width: 100%;
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: 18px;
+      border: 1.5px solid rgba(15, 23, 42, 0.12);
+      background: rgba(15, 23, 42, 0.02);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-color 0.18s ease, background 0.18s ease, transform 0.15s ease;
+    }
+    html.dark .cat-select-card {
+      border-color: rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .cat-select-card.active {
+      border-color: #ef4444;
+      background: rgba(239, 68, 68, 0.09);
+      box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.25);
+    }
+    .cat-select-card:active { transform: scale(0.985); }
+    .diff-chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .diff-chip {
+      padding: 8px 13px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border: 1.5px solid rgba(15, 23, 42, 0.14);
+      background: transparent;
+      transition: all 0.15s ease;
+    }
+    html.dark .diff-chip {
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+    .diff-chip.active {
+      border-color: #ef4444;
+      background: #dc2626;
+      color: #ffffff;
+    }
+    .quiz-image-frame {
+      position: relative;
+      width: 100%;
+      max-width: 290px;
+      aspect-ratio: 1 / 1;
+      margin: 0 auto 14px;
+      border-radius: 22px;
+      overflow: hidden;
+      background: #070B14;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.38);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .quiz-image-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: opacity 0.25s ease;
+    }
+    .quiz-image-skeleton {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, #0b1120 30%, #172038 50%, #0b1120 70%);
+      background-size: 200% 100%;
+      animation: prysmaShimmer 1.3s linear infinite;
+    }
+    @keyframes prysmaShimmer {
+      to { background-position: -200% 0; }
+    }
+    .quiz-meta-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(239, 68, 68, 0.14);
+      color: #dc2626;
+      margin: 0 auto 10px;
+    }
+    html.dark .quiz-meta-badge {
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.18);
+    }
+    .quiz-question-text {
+      font-size: 1.05rem;
+      line-height: 1.38;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .quiz-options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .quiz-option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 13px 15px;
+      border-radius: 16px;
+      border: 1.5px solid rgba(15, 23, 42, 0.14);
+      background: rgba(15, 23, 42, 0.025);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.93rem;
+      font-weight: 600;
+      transition: transform 0.12s ease, border-color 0.16s ease, background 0.16s ease;
+    }
+    html.dark .quiz-option-btn {
+      border-color: rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.045);
+    }
+    .quiz-option-btn:active:not(:disabled) { transform: scale(0.985); }
+    .quiz-option-letter {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      flex-shrink: 0;
+      background: rgba(15, 23, 42, 0.08);
+    }
+    html.dark .quiz-option-letter {
+      background: rgba(255, 255, 255, 0.1);
+    }
+    .quiz-option-btn.selected {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.12);
+    }
+    .quiz-option-btn.selected .quiz-option-letter {
+      background: #0284c7;
+      color: #ffffff;
+    }
+    .quiz-option-btn.correct {
+      border-color: #10b981 !important;
+      background: rgba(16, 185, 129, 0.16) !important;
+    }
+    .quiz-option-btn.correct .quiz-option-letter {
+      background: #10b981 !important;
+      color: #ffffff !important;
+    }
+    .quiz-option-btn.wrong {
+      border-color: #ef4444 !important;
+      background: rgba(239, 68, 68, 0.16) !important;
+    }
+    .quiz-option-btn.wrong .quiz-option-letter {
+      background: #ef4444 !important;
+      color: #ffffff !important;
+    }
+    .quiz-feedback-bar {
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      display: none;
+    }
+    .quiz-feedback-bar.show { display: block; }
+    .quiz-feedback-bar.is-correct {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #059669;
+    }
+    html.dark .quiz-feedback-bar.is-correct { color: #6ee7b7; }
+    .quiz-feedback-bar.is-wrong {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #dc2626;
+    }
+    html.dark .quiz-feedback-bar.is-wrong { color: #fca5a5; }
+    .quiz-primary-btn {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 16px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      letter-spacing: 0.02em;
+      background: linear-gradient(135deg, #dc2626, #b91c1c);
+      color: #ffffff;
+      box-shadow: 0 8px 22px rgba(220, 38, 38, 0.3);
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .quiz-primary-btn:disabled {
+      opacity: 0.42;
+      box-shadow: none;
+    }
+    .quiz-primary-btn:active:not(:disabled) { transform: scale(0.98); }
+
   </style>
 </head>
 <body class="relative min-h-screen flex flex-col selection:bg-red-100 selection:text-red-900">
@@ -1863,6 +2156,134 @@
           </span>
           <span class="lesson-card-title">Comenzar lección</span>
         </button>
+      </div>
+    </section>
+
+    <!-- Selector de Categoría y Dificultad -->
+    <section id="lessonSetupView" aria-label="Configurar lección" class="prysma-overlay-view hidden">
+      <div class="quiz-shell">
+        <div class="quiz-header">
+          <button id="lessonSetupCloseBtn" type="button" class="quiz-close-btn" aria-label="Volver al menú">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+          <div class="flex-1">
+            <h2 class="text-lg font-extrabold leading-tight">Elegir lección</h2>
+            <p id="lessonSetupSubtitle" class="text-xs opacity-70">Cargando banco de preguntas...</p>
+          </div>
+          <button id="refreshQuestionsBtn" type="button" class="quiz-close-btn" title="Recargar desde Supabase" aria-label="Recargar preguntas">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div class="mb-5">
+          <p class="text-xs font-bold uppercase tracking-wider opacity-65 mb-2">Categoría</p>
+          <div id="lessonCategoryList" class="cat-grid"></div>
+        </div>
+
+        <div class="mb-5">
+          <p class="text-xs font-bold uppercase tracking-wider opacity-65 mb-2">Nivel de dificultad</p>
+          <div id="lessonDiffChips" class="diff-chip-row">
+            <button type="button" class="diff-chip active" data-diff="all">Todos (1–10)</button>
+            <button type="button" class="diff-chip" data-diff="1-3">Principiante (1–3)</button>
+            <button type="button" class="diff-chip" data-diff="4-6">Intermedio (4–6)</button>
+            <button type="button" class="diff-chip" data-diff="7-8">Avanzado (7–8)</button>
+            <button type="button" class="diff-chip" data-diff="9-10">Experto (9–10)</button>
+          </div>
+        </div>
+
+        <div class="mb-6">
+          <p class="text-xs font-bold uppercase tracking-wider opacity-65 mb-2">Preguntas por ronda</p>
+          <div id="lessonCountChips" class="diff-chip-row">
+            <button type="button" class="diff-chip" data-count="5">5 preguntas</button>
+            <button type="button" class="diff-chip active" data-count="10">10 preguntas</button>
+            <button type="button" class="diff-chip" data-count="20">20 preguntas</button>
+          </div>
+        </div>
+
+        <div class="mt-auto pt-2">
+          <button id="launchQuizBtn" type="button" class="quiz-primary-btn" disabled>
+            Iniciar práctica
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Vista activa del Quiz -->
+    <section id="quizView" aria-label="Lección en curso" class="prysma-overlay-view hidden">
+      <div class="quiz-shell">
+        <div class="quiz-header">
+          <button id="quizExitBtn" type="button" class="quiz-close-btn" aria-label="Salir de la lección">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+          <div class="quiz-progress-track">
+            <div id="quizProgressFill" class="quiz-progress-fill"></div>
+          </div>
+          <span id="quizCounterPill" class="quiz-counter-pill">1 / 10</span>
+        </div>
+
+        <div id="quizQuestionStage" class="flex flex-col flex-1">
+          <div class="text-center">
+            <span id="quizMetaBadge" class="quiz-meta-badge">Sistema · Nivel 1</span>
+          </div>
+
+          <div id="quizImageFrame" class="quiz-image-frame">
+            <div id="quizImageSkeleton" class="quiz-image-skeleton"></div>
+            <img id="quizImage" src="" alt="Ilustración anatómica de la pregunta" />
+          </div>
+
+          <h3 id="quizQuestionText" class="quiz-question-text"></h3>
+
+          <div id="quizOptionsList" class="quiz-options-list"></div>
+
+          <div class="mt-auto pt-1">
+            <div id="quizFeedbackBar" class="quiz-feedback-bar" role="status" aria-live="polite"></div>
+            <button id="quizActionBtn" type="button" class="quiz-primary-btn" disabled>
+              Comprobar
+            </button>
+          </div>
+        </div>
+
+        <div id="quizSummaryStage" class="hidden flex-col items-center justify-center text-center flex-1 py-6">
+          <div class="w-16 h-16 rounded-2xl bg-red-600/15 text-red-500 flex items-center justify-center mb-4">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+              <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </svg>
+          </div>
+          <h2 id="quizSummaryTitle" class="text-2xl font-extrabold mb-1">¡Lección completada!</h2>
+          <p id="quizSummarySub" class="text-sm opacity-75 mb-6"></p>
+
+          <div class="grid grid-cols-3 gap-3 w-full mb-7">
+            <div class="p-3 rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5">
+              <p class="text-[11px] uppercase font-bold opacity-60">Aciertos</p>
+              <p id="sumCorrectVal" class="text-xl font-extrabold mt-0.5">0/0</p>
+            </div>
+            <div class="p-3 rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5">
+              <p class="text-[11px] uppercase font-bold opacity-60">Precisión</p>
+              <p id="sumAccuracyVal" class="text-xl font-extrabold mt-0.5">0%</p>
+            </div>
+            <div class="p-3 rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5">
+              <p class="text-[11px] uppercase font-bold opacity-60">Racha máx.</p>
+              <p id="sumStreakVal" class="text-xl font-extrabold mt-0.5">0</p>
+            </div>
+          </div>
+
+          <div class="w-full space-y-2.5">
+            <button id="quizRetryBtn" type="button" class="quiz-primary-btn">Practicar otra ronda</button>
+            <button id="quizBackSetupBtn" type="button" class="w-full py-3.5 rounded-2xl font-bold text-sm border border-slate-300 dark:border-white/15 active:scale-95 transition-transform">
+              Cambiar categoría o nivel
+            </button>
+          </div>
+        </div>
       </div>
     </section>
   </main>
@@ -3556,10 +3977,395 @@
         }
       });
 
+      // --- Motor de Lecciones y Quiz conectado a Supabase (anatomy_questions) ---
+      const lessonSetupView = document.getElementById('lessonSetupView');
+      const lessonSetupCloseBtn = document.getElementById('lessonSetupCloseBtn');
+      const refreshQuestionsBtn = document.getElementById('refreshQuestionsBtn');
+      const lessonSetupSubtitle = document.getElementById('lessonSetupSubtitle');
+      const lessonCategoryList = document.getElementById('lessonCategoryList');
+      const lessonDiffChips = document.getElementById('lessonDiffChips');
+      const lessonCountChips = document.getElementById('lessonCountChips');
+      const launchQuizBtn = document.getElementById('launchQuizBtn');
+
+      const quizView = document.getElementById('quizView');
+      const quizExitBtn = document.getElementById('quizExitBtn');
+      const quizProgressFill = document.getElementById('quizProgressFill');
+      const quizCounterPill = document.getElementById('quizCounterPill');
+      const quizQuestionStage = document.getElementById('quizQuestionStage');
+      const quizSummaryStage = document.getElementById('quizSummaryStage');
+      const quizMetaBadge = document.getElementById('quizMetaBadge');
+      const quizImageFrame = document.getElementById('quizImageFrame');
+      const quizImageSkeleton = document.getElementById('quizImageSkeleton');
+      const quizImage = document.getElementById('quizImage');
+      const quizQuestionText = document.getElementById('quizQuestionText');
+      const quizOptionsList = document.getElementById('quizOptionsList');
+      const quizFeedbackBar = document.getElementById('quizFeedbackBar');
+      const quizActionBtn = document.getElementById('quizActionBtn');
+      const quizSummaryTitle = document.getElementById('quizSummaryTitle');
+      const quizSummarySub = document.getElementById('quizSummarySub');
+      const sumCorrectVal = document.getElementById('sumCorrectVal');
+      const sumAccuracyVal = document.getElementById('sumAccuracyVal');
+      const sumStreakVal = document.getElementById('sumStreakVal');
+      const quizRetryBtn = document.getElementById('quizRetryBtn');
+      const quizBackSetupBtn = document.getElementById('quizBackSetupBtn');
+
+      const SYSTEM_LABELS = {
+        muscular: { name: 'Sistema Muscular', icon: '💪', desc: 'Músculos, acciones, inserciones y clínica' },
+        oseo: { name: 'Sistema Óseo', icon: '🦴', desc: 'Huesos, relieves palpables y osteología clínica' },
+        articular: { name: 'Sistema Articular', icon: '⚙️', desc: 'Articulaciones, ligamentos y biomecánica' },
+        nervioso: { name: 'Sistema Nervioso', icon: '⚡', desc: 'Plexos, nervios periféricos y dermatomas' },
+        cardiovascular: { name: 'Sistema Cardiovascular', icon: '❤️', desc: 'Corazón, arterias y circulación' },
+        respiratorio: { name: 'Sistema Respiratorio', icon: '🫁', desc: 'Vías aéreas y mecánica ventilatoria' },
+      };
+
+      const quizState = {
+        selectedSystem: 'all',
+        selectedDiff: 'all',
+        selectedCount: 10,
+        pool: [],
+        index: 0,
+        selectedOption: null,
+        checked: false,
+        correctCount: 0,
+        currentStreak: 0,
+        maxStreak: 0,
+      };
+
+      function getSystemMeta(key) {
+        const k = String(key || '').toLowerCase().trim();
+        if (SYSTEM_LABELS[k]) return SYSTEM_LABELS[k];
+        const pretty = k ? k.charAt(0).toUpperCase() + k.slice(1) : 'Anatomía';
+        return { name: pretty, icon: '🧬', desc: 'Preguntas de anatomía' };
+      }
+
+      function shuffleArr(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function parseOptions(raw) {
+        if (Array.isArray(raw)) return raw;
+        if (typeof raw === 'string') {
+          try {
+            const parsed = JSON.parse(raw);
+            return Array.isArray(parsed) ? parsed : [];
+          } catch (_) {
+            return [];
+          }
+        }
+        return [];
+      }
+
+      async function ensureQuestionsLoaded(forceReload = false) {
+        if (!forceReload && Array.isArray(window.prysmaQuestions) && window.prysmaQuestions.length > 0) {
+          return window.prysmaQuestions;
+        }
+        const sb = await getSupabaseClient();
+        if (!sb) return [];
+        const { data, error } = await sb
+          .from('anatomy_questions')
+          .select('*')
+          .order('difficulty', { ascending: true });
+        if (!error && Array.isArray(data)) {
+          window.prysmaQuestions = data;
+          return data;
+        }
+        return [];
+      }
+
+      function matchesDiff(diffValue, filterKey) {
+        const d = Number(diffValue) || 1;
+        if (filterKey === 'all') return true;
+        const [min, max] = filterKey.split('-').map(Number);
+        return d >= min && d <= max;
+      }
+
+      function getFilteredQuestions() {
+        const all = Array.isArray(window.prysmaQuestions) ? window.prysmaQuestions : [];
+        return all.filter((q) => {
+          const sysOk = quizState.selectedSystem === 'all' || String(q.system_name || '').toLowerCase() === quizState.selectedSystem;
+          const diffOk = matchesDiff(q.difficulty, quizState.selectedDiff);
+          return sysOk && diffOk;
+        });
+      }
+
+      function renderLessonSetup() {
+        const all = Array.isArray(window.prysmaQuestions) ? window.prysmaQuestions : [];
+        if (all.length === 0) {
+          lessonSetupSubtitle.textContent = 'No se encontraron preguntas en Supabase.';
+          lessonCategoryList.innerHTML = '<div class="p-4 rounded-2xl border border-slate-300 dark:border-white/10 text-xs opacity-75 text-center">Verifica tu conexión o que la tabla <code>anatomy_questions</code> tenga filas cargadas.</div>';
+          launchQuizBtn.disabled = true;
+          launchQuizBtn.textContent = 'Sin preguntas disponibles';
+          return;
+        }
+
+        const countsBySystem = {};
+        all.forEach((q) => {
+          const s = String(q.system_name || 'general').toLowerCase().trim();
+          countsBySystem[s] = (countsBySystem[s] || 0) + 1;
+        });
+        const systems = Object.keys(countsBySystem).sort();
+
+        if (quizState.selectedSystem !== 'all' && !countsBySystem[quizState.selectedSystem]) {
+          quizState.selectedSystem = 'all';
+        }
+
+        lessonSetupSubtitle.textContent = all.length + ' preguntas listas en Supabase (' + systems.length + (systems.length === 1 ? ' categoría)' : ' categorías)');
+
+        const cards = [
+          { key: 'all', icon: '✨', name: 'Todas las categorías', desc: 'Mezcla inteligente de todo lo cargado', count: all.length },
+          ...systems.map((s) => {
+            const meta = getSystemMeta(s);
+            return { key: s, icon: meta.icon, name: meta.name, desc: meta.desc, count: countsBySystem[s] };
+          }),
+        ];
+
+        lessonCategoryList.innerHTML = cards
+          .map(
+            (c) => `
+            <button type="button" class="cat-select-card ${quizState.selectedSystem === c.key ? 'active' : ''}" data-system="${c.key}">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="text-2xl leading-none">${c.icon}</span>
+                <div class="min-w-0">
+                  <p class="font-bold text-sm truncate">${c.name}</p>
+                  <p class="text-xs opacity-65 truncate">${c.desc}</p>
+                </div>
+              </div>
+              <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-slate-900/10 dark:bg-white/10 shrink-0">${c.count}</span>
+            </button>`
+          )
+          .join('');
+
+        lessonCategoryList.querySelectorAll('.cat-select-card').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            playAutotuneTone(440, 493.88, 0.1, 0.25, 0);
+            quizState.selectedSystem = btn.dataset.system;
+            renderLessonSetup();
+          });
+        });
+
+        const filtered = getFilteredQuestions();
+        const actualCount = Math.min(filtered.length, quizState.selectedCount);
+        launchQuizBtn.disabled = filtered.length === 0;
+        launchQuizBtn.textContent =
+          filtered.length > 0
+            ? 'Iniciar práctica (' + actualCount + ' de ' + filtered.length + ' preguntas)'
+            : 'Sin preguntas en este filtro';
+      }
+
+      async function openLessonSetup() {
+        lessonSetupView.classList.remove('hidden');
+        lessonSetupSubtitle.textContent = 'Sincronizando con Supabase...';
+        await ensureQuestionsLoaded(false);
+        renderLessonSetup();
+      }
+
+      function renderCurrentQuestion() {
+        const q = quizState.pool[quizState.index];
+        if (!q) return;
+
+        quizState.selectedOption = null;
+        quizState.checked = false;
+
+        const total = quizState.pool.length;
+        quizCounterPill.textContent = (quizState.index + 1) + ' / ' + total;
+        quizProgressFill.style.width = ((quizState.index / total) * 100) + '%';
+
+        const sysMeta = getSystemMeta(q.system_name);
+        quizMetaBadge.textContent = sysMeta.name + ' · Nivel ' + (q.difficulty || 1);
+        quizQuestionText.textContent = q.question || '';
+
+        if (q.image_url) {
+          quizImageFrame.classList.remove('hidden');
+          quizImageSkeleton.style.display = 'block';
+          quizImage.style.opacity = '0';
+          quizImage.onload = () => {
+            quizImageSkeleton.style.display = 'none';
+            quizImage.style.opacity = '1';
+          };
+          quizImage.onerror = () => {
+            quizImageSkeleton.style.display = 'none';
+            quizImage.style.opacity = '0.35';
+          };
+          quizImage.src = q.image_url;
+        } else {
+          quizImageFrame.classList.add('hidden');
+          quizImage.src = '';
+        }
+
+        const opts = shuffleArr(parseOptions(q.options));
+        const letters = ['A', 'B', 'C', 'D'];
+        quizOptionsList.innerHTML = '';
+        opts.forEach((optText, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'quiz-option-btn';
+          btn.dataset.value = optText;
+          btn.innerHTML = `<span class="quiz-option-letter">${letters[idx] || idx + 1}</span><span class="flex-1 leading-snug"></span>`;
+          btn.querySelector('span:last-child').textContent = optText;
+          btn.addEventListener('click', () => {
+            if (quizState.checked) return;
+            playAutotuneTone(392, 440, 0.08, 0.2, 0);
+            quizState.selectedOption = optText;
+            quizOptionsList.querySelectorAll('.quiz-option-btn').forEach((b) => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            quizActionBtn.disabled = false;
+          });
+          quizOptionsList.appendChild(btn);
+        });
+
+        quizFeedbackBar.className = 'quiz-feedback-bar';
+        quizFeedbackBar.textContent = '';
+        quizActionBtn.disabled = true;
+        quizActionBtn.textContent = 'Comprobar';
+      }
+
+      function startQuizRound() {
+        const filtered = getFilteredQuestions();
+        if (filtered.length === 0) {
+          showToast('No hay preguntas disponibles para ese filtro.');
+          return;
+        }
+        quizState.pool = shuffleArr(filtered).slice(0, quizState.selectedCount);
+        quizState.index = 0;
+        quizState.correctCount = 0;
+        quizState.currentStreak = 0;
+        quizState.maxStreak = 0;
+
+        lessonSetupView.classList.add('hidden');
+        quizSummaryStage.classList.add('hidden');
+        quizSummaryStage.classList.remove('flex');
+        quizQuestionStage.classList.remove('hidden');
+        quizView.classList.remove('hidden');
+        renderCurrentQuestion();
+      }
+
+      function showQuizSummary() {
+        const total = quizState.pool.length;
+        const pct = total > 0 ? Math.round((quizState.correctCount / total) * 100) : 0;
+        quizProgressFill.style.width = '100%';
+        quizQuestionStage.classList.add('hidden');
+        quizSummaryStage.classList.remove('hidden');
+        quizSummaryStage.classList.add('flex');
+
+        quizSummaryTitle.textContent = pct >= 80 ? '¡Excelente dominio!' : pct >= 50 ? '¡Buen progreso!' : '¡Sigue practicando!';
+        quizSummarySub.textContent =
+          quizState.selectedSystem === 'all'
+            ? 'Ronda mixta completada.'
+            : getSystemMeta(quizState.selectedSystem).name + ' completado.';
+        sumCorrectVal.textContent = quizState.correctCount + '/' + total;
+        sumAccuracyVal.textContent = pct + '%';
+        sumStreakVal.textContent = String(quizState.maxStreak);
+        playAutotuneTone(523.25, 659.25, 0.25, 0.45, 0);
+      }
+
+      lessonDiffChips.querySelectorAll('.diff-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          lessonDiffChips.querySelectorAll('.diff-chip').forEach((c) => c.classList.remove('active'));
+          chip.classList.add('active');
+          quizState.selectedDiff = chip.dataset.diff;
+          renderLessonSetup();
+        });
+      });
+
+      lessonCountChips.querySelectorAll('.diff-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          lessonCountChips.querySelectorAll('.diff-chip').forEach((c) => c.classList.remove('active'));
+          chip.classList.add('active');
+          quizState.selectedCount = Number(chip.dataset.count) || 10;
+          renderLessonSetup();
+        });
+      });
+
+      refreshQuestionsBtn.addEventListener('click', async () => {
+        showToast('Actualizando preguntas desde Supabase...');
+        await ensureQuestionsLoaded(true);
+        renderLessonSetup();
+      });
+
+      lessonSetupCloseBtn.addEventListener('click', () => {
+        lessonSetupView.classList.add('hidden');
+      });
+
+      launchQuizBtn.addEventListener('click', () => {
+        playAutotuneTone(523.25, 587.33, 0.16, 0.4, 0);
+        startQuizRound();
+      });
+
+      quizExitBtn.addEventListener('click', () => {
+        quizView.classList.add('hidden');
+        lessonSetupView.classList.remove('hidden');
+      });
+
+      quizActionBtn.addEventListener('click', () => {
+        const q = quizState.pool[quizState.index];
+        if (!q) return;
+
+        if (!quizState.checked) {
+          if (!quizState.selectedOption) return;
+          quizState.checked = true;
+          const isCorrect = quizState.selectedOption.trim() === String(q.correct_answer || '').trim();
+
+          quizOptionsList.querySelectorAll('.quiz-option-btn').forEach((btn) => {
+            btn.disabled = true;
+            const val = btn.dataset.value.trim();
+            if (val === String(q.correct_answer || '').trim()) {
+              btn.classList.add('correct');
+            } else if (val === quizState.selectedOption.trim() && !isCorrect) {
+              btn.classList.add('wrong');
+            }
+          });
+
+          if (isCorrect) {
+            quizState.correctCount += 1;
+            quizState.currentStreak += 1;
+            quizState.maxStreak = Math.max(quizState.maxStreak, quizState.currentStreak);
+            quizFeedbackBar.className = 'quiz-feedback-bar show is-correct';
+            quizFeedbackBar.textContent = '¡Correcto! Muy bien identificado.';
+            playAutotuneTone(523.25, 659.25, 0.18, 0.4, 0);
+          } else {
+            quizState.currentStreak = 0;
+            quizFeedbackBar.className = 'quiz-feedback-bar show is-wrong';
+            quizFeedbackBar.textContent = 'Respuesta correcta: ' + q.correct_answer;
+            playAutotuneTone(246.94, 196.0, 0.22, 0.35, 0);
+          }
+
+          quizActionBtn.textContent =
+            quizState.index + 1 >= quizState.pool.length ? 'Ver resultados' : 'Siguiente';
+          return;
+        }
+
+        if (quizState.index + 1 >= quizState.pool.length) {
+          showQuizSummary();
+        } else {
+          quizState.index += 1;
+          renderCurrentQuestion();
+        }
+      });
+
+      quizRetryBtn.addEventListener('click', () => {
+        startQuizRound();
+      });
+
+      quizBackSetupBtn.addEventListener('click', () => {
+        quizView.classList.add('hidden');
+        lessonSetupView.classList.remove('hidden');
+        renderLessonSetup();
+      });
+
+      window.addEventListener('prysma:questions-loaded', () => {
+        if (!lessonSetupView.classList.contains('hidden')) {
+          renderLessonSetup();
+        }
+      });
+
       startLessonBtn.addEventListener('click', () => {
         playAutotuneTone(523.25, 440.00, 0.22, 0.52, 0);
-        const lvl = currentUserProfile.anatomyLevel || Number(anatomySlider.value) || 5;
-        showToast('Cargando lección (nivel ' + lvl + '/10)...');
+        openLessonSetup();
       });
 
       menuDrawerBtn.addEventListener('click', () => {
@@ -3805,6 +4611,7 @@
           if (!error && Array.isArray(data)) {
             window.prysmaQuestions = data;
             console.log('Prysma: preguntas cargadas desde Supabase:', data.length);
+            window.dispatchEvent(new CustomEvent('prysma:questions-loaded', { detail: data }));
           }
 
           supabase
