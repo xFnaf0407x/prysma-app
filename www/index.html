@@ -1307,7 +1307,7 @@
   <!-- Contenido principal centrado -->
   <main class="relative z-10 flex-1 flex flex-col items-center justify-center px-6 pb-12 text-center">
     <!-- Vista 1: Botón Comenzar -->
-    <div id="startView" class="hidden fade-in-up flex items-center justify-center">
+    <div id="startView" class="hidden fade-in-up flex flex-col items-center justify-center gap-5">
       <button
         id="startBtn"
         type="button"
@@ -1318,6 +1318,13 @@
           <line x1="5" y1="12" x2="19" y2="12"></line>
           <polyline points="12 5 19 12 12 19"></polyline>
         </svg>
+      </button>
+      <button
+        id="startLoginLink"
+        type="button"
+        class="auth-link-btn text-sm"
+      >
+        ¿Ya tienes cuenta? Inicia sesión
       </button>
     </div>
 
@@ -2277,16 +2284,20 @@
         return (err && err.message) ? err.message : 'No se pudo completar la operación. Intenta de nuevo.';
       }
 
+      if (!window.prysmaSupabaseReady) {
+        window.prysmaSupabaseReady = new Promise((resolve) => {
+          window.__resolvePrysmaSupabase = resolve;
+        });
+      }
+
       async function getSupabaseClient() {
         if (window.prysmaSupabase) return window.prysmaSupabase;
-        if (window.prysmaSupabaseReady) {
-          try {
-            return await window.prysmaSupabaseReady;
-          } catch (e) {
-            return null;
-          }
+        try {
+          const timeout = new Promise((resolve) => setTimeout(() => resolve(null), 5000));
+          return await Promise.race([window.prysmaSupabaseReady, timeout]);
+        } catch (e) {
+          return null;
         }
-        return null;
       }
 
       function openMainMenu(userEmail) {
@@ -3125,12 +3136,8 @@
             if (error) {
               setInlineError(authError, translateSupabaseError(error));
             } else if (data && data.user) {
-              const completed = await hydrateAccountProfile(data.user);
-              if (completed) {
-                openMainMenu(data.user.email || email);
-              } else {
-                startOnboardingFlow(data.user.email || email);
-              }
+              await hydrateAccountProfile(data.user);
+              openMainMenu(data.user.email || email);
             }
           }
         } catch (err) {
@@ -3262,6 +3269,18 @@
       // Inicializar estado de la barra y decidir pantalla inicial según sesión guardada
       applyAnatomyState(anatomySlider.value, false);
 
+      const startLoginLink = document.getElementById('startLoginLink');
+      if (startLoginLink) {
+        startLoginLink.addEventListener('click', () => {
+          startView.classList.add('hidden');
+          anatomyView.classList.add('hidden');
+          setAuthMode('login');
+          authOtpPanel.classList.add('hidden');
+          authFormPanel.classList.remove('hidden');
+          authView.classList.remove('hidden');
+        });
+      }
+
       (async function bootstrapInitialView() {
         const sb = await getSupabaseClient();
         if (sb) {
@@ -3269,19 +3288,13 @@
             const { data } = await sb.auth.getSession();
             if (data && data.session && data.session.user) {
               const user = data.session.user;
-              const completed = await hydrateAccountProfile(user);
-              if (completed) {
-                startView.classList.add('hidden');
-                anatomyView.classList.add('hidden');
-                authView.classList.add('hidden');
-                onboardingView.classList.add('hidden');
-                openMainMenu(user.email || 'Usuario');
-                return;
-              } else {
-                startView.classList.add('hidden');
-                startOnboardingFlow(user.email || '');
-                return;
-              }
+              await hydrateAccountProfile(user);
+              startView.classList.add('hidden');
+              anatomyView.classList.add('hidden');
+              authView.classList.add('hidden');
+              onboardingView.classList.add('hidden');
+              openMainMenu(user.email || 'Usuario');
+              return;
             }
           } catch (e) {}
         }
@@ -3425,10 +3438,13 @@
       !SUPABASE_URL.startsWith('PEGA_AQUI') &&
       !SUPABASE_ANON_KEY.startsWith('PEGA_AQUI')
     ) {
-      window.prysmaSupabaseReady = import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm')
+      import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm')
         .then(async ({ createClient }) => {
           const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
           window.prysmaSupabase = supabase;
+          if (typeof window.__resolvePrysmaSupabase === 'function') {
+            window.__resolvePrysmaSupabase(supabase);
+          }
 
           const { data, error } = await supabase
             .from('anatomy_questions')
@@ -3454,9 +3470,12 @@
         })
         .catch((err) => {
           console.warn('Supabase no disponible en este momento:', err);
+          if (typeof window.__resolvePrysmaSupabase === 'function') {
+            window.__resolvePrysmaSupabase(null);
+          }
           return null;
         });
     }
   </script>
 </body>
-</html>
+</html> 
