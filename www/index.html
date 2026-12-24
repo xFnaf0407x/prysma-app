@@ -1295,6 +1295,117 @@
         color: #fca5a5;
       }
     }
+
+    /* --- Logo en panel lateral + Modal de Racha con llama animada --- */
+    .drawer-logo-img {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      object-fit: cover;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      flex-shrink: 0;
+    }
+
+    @keyframes flameDance {
+      0% {
+        transform: translate3d(0, 0, 0) scale(1, 1) rotate(-2deg);
+        filter: drop-shadow(0 0 6px rgba(249, 115, 22, 0.65));
+      }
+      33% {
+        transform: translate3d(0, -2px, 0) scale(1.06, 1.12) rotate(3deg);
+        filter: drop-shadow(0 0 11px rgba(239, 68, 68, 0.85));
+      }
+      66% {
+        transform: translate3d(0, -1px, 0) scale(0.96, 1.05) rotate(-3deg);
+        filter: drop-shadow(0 0 8px rgba(251, 146, 60, 0.75));
+      }
+      100% {
+        transform: translate3d(0, 0, 0) scale(1, 1) rotate(-2deg);
+        filter: drop-shadow(0 0 6px rgba(249, 115, 22, 0.65));
+      }
+    }
+
+    .streak-flame-anim {
+      display: inline-flex;
+      transform-origin: 50% 85%;
+      animation: flameDance 1.35s ease-in-out infinite;
+      will-change: transform;
+    }
+
+    .streak-strip {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin: 18px 0 14px;
+    }
+
+    .streak-day-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .streak-box {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      border: 1.5px dashed rgba(148, 163, 184, 0.45);
+      background: rgba(148, 163, 184, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .streak-box.is-today {
+      border-style: solid;
+      border-color: rgba(249, 115, 22, 0.55);
+      background: rgba(249, 115, 22, 0.08);
+    }
+
+    .streak-box.is-active {
+      border-style: solid;
+      border-color: #f97316;
+      background: linear-gradient(145deg, rgba(249, 115, 22, 0.22), rgba(220, 38, 38, 0.24));
+      box-shadow: 0 6px 16px rgba(249, 115, 22, 0.28);
+    }
+
+    .streak-day-date {
+      font-size: 0.64rem;
+      font-weight: 600;
+      opacity: 0.72;
+      white-space: nowrap;
+      line-height: 1.1;
+    }
+
+    .streak-start-tag {
+      font-size: 0.56rem;
+      font-weight: 700;
+      color: #f97316;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      line-height: 1;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .streak-box {
+        border-color: rgba(255, 255, 255, 0.20);
+        background: rgba(255, 255, 255, 0.04);
+      }
+
+      .streak-box.is-today {
+        border-color: rgba(251, 146, 60, 0.65);
+        background: rgba(249, 115, 22, 0.12);
+      }
+
+      .streak-box.is-active {
+        border-color: #fb923c;
+        background: linear-gradient(145deg, rgba(249, 115, 22, 0.28), rgba(220, 38, 38, 0.30));
+      }
+    }
   </style>
 </head>
 <body class="relative min-h-screen flex flex-col selection:bg-red-100 selection:text-red-900">
@@ -1768,9 +1879,12 @@
   <div id="sideDrawerOverlay" class="side-drawer-overlay" aria-hidden="true"></div>
   <aside id="sideDrawer" class="side-drawer" aria-label="Menú lateral" aria-hidden="true">
     <div class="flex items-center justify-between mb-6 px-1">
-      <div>
-        <div class="text-lg font-extrabold tracking-widest uppercase leading-none">PRYSMA</div>
-        <div class="text-[11px] opacity-60 mt-1">Menú principal</div>
+      <div class="flex items-center gap-3">
+        <img src="data:image/jpeg;base64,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" alt="Logo de Prysma" class="drawer-logo-img" />
+        <div>
+          <div class="text-lg font-extrabold tracking-widest uppercase leading-none">PRYSMA</div>
+          <div class="text-[11px] opacity-60 mt-1">Menú principal</div>
+        </div>
       </div>
       <button
         id="closeSideDrawerBtn"
@@ -1813,6 +1927,28 @@
       </button>
     </nav>
   </aside>
+
+  <!-- Modal de Racha diaria -->
+  <div id="streakModal" class="prysma-modal-overlay" aria-hidden="true">
+    <div class="prysma-modal-card text-center">
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="text-lg font-bold">Tu racha</h3>
+        <button id="closeStreakModalBtn" type="button" class="text-sm font-semibold opacity-70 px-2 py-1">Cerrar</button>
+      </div>
+
+      <div class="my-3 flex flex-col items-center">
+        <div id="streakHeroFlame" class="mb-2"></div>
+        <div id="streakCountText" class="text-3xl font-extrabold leading-none">0 días</div>
+        <p id="streakStartInfo" class="text-xs opacity-75 mt-1.5"></p>
+      </div>
+
+      <div id="streakStrip" class="streak-strip" aria-label="Días de racha"></div>
+
+      <p id="streakRuleHint" class="text-xs opacity-70 leading-relaxed mt-2">
+        Completa una lección cada día para encender el recuadro del día. Si faltas un día, la racha se reinicia.
+      </p>
+    </div>
+  </div>
 
   <!-- Modal para modificar avatar desde el menú de cuenta -->
   <div id="avatarModal" class="prysma-modal-overlay" aria-hidden="true">
@@ -2981,13 +3117,213 @@
       closeSideDrawerBtn.addEventListener('click', closeSideDrawer);
       sideDrawerOverlay.addEventListener('pointerdown', closeSideDrawer);
 
+      // --- Sistema de Racha Diaria (por cuenta, con llama animada y reinicio si falta un día) ---
+      const streakModal = document.getElementById('streakModal');
+      const closeStreakModalBtn = document.getElementById('closeStreakModalBtn');
+      const streakHeroFlame = document.getElementById('streakHeroFlame');
+      const streakCountText = document.getElementById('streakCountText');
+      const streakStartInfo = document.getElementById('streakStartInfo');
+      const streakStrip = document.getElementById('streakStrip');
+
+      const SHORT_MONTHS_ES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+
+      function toLocalDateKey(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + day;
+      }
+
+      function parseLocalDateKey(key) {
+        if (!key) return null;
+        const parts = key.split('-').map(Number);
+        if (parts.length !== 3) return null;
+        return new Date(parts[0], parts[1] - 1, parts[2]);
+      }
+
+      function addDaysToKey(key, delta) {
+        const d = parseLocalDateKey(key) || new Date();
+        d.setDate(d.getDate() + delta);
+        return toLocalDateKey(d);
+      }
+
+      function formatShortDateEs(key) {
+        const d = parseLocalDateKey(key);
+        if (!d) return '';
+        return d.getDate() + ' ' + SHORT_MONTHS_ES[d.getMonth()];
+      }
+
+      function formatFullDateEs(key) {
+        const d = parseLocalDateKey(key);
+        if (!d) return '';
+        return d.getDate() + ' ' + SHORT_MONTHS_ES[d.getMonth()] + ' ' + d.getFullYear();
+      }
+
+      function getFlameSvg(size, active) {
+        if (!active) {
+          return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="currentColor" style="opacity:0.22;"><path d="M13.5 2.2c.4 2.8-1.4 4.7-2.8 6.2-1.2 1.3-2.2 2.4-2.2 4.1 0 1.4.8 2.6 2 3.1-.5-1.2-.2-2.6.8-3.5.3 1.4 1.3 2.1 2.1 2.9.8.8 1.3 1.7 1.3 2.8 0 1.5-.8 2.8-2.1 3.5 3.6-.5 6.4-3.6 6.4-7.4 0-4.6-2.9-8.8-5.5-11.7z"/></svg>';
+        }
+        return '<span class="streak-flame-anim"><svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24"><defs><linearGradient id="prysmaFlameGrad" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#dc2626"/><stop offset="55%" stop-color="#f97316"/><stop offset="100%" stop-color="#fde047"/></linearGradient></defs><path fill="url(#prysmaFlameGrad)" d="M13.5 2.2c.4 2.8-1.4 4.7-2.8 6.2-1.2 1.3-2.2 2.4-2.2 4.1 0 1.4.8 2.6 2 3.1-.5-1.2-.2-2.6.8-3.5.3 1.4 1.3 2.1 2.1 2.9.8.8 1.3 1.7 1.3 2.8 0 1.5-.8 2.8-2.1 3.5 3.6-.5 6.4-3.6 6.4-7.4 0-4.6-2.9-8.8-5.5-11.7z"/><path fill="#fef08a" d="M12.2 13.6c-.9 1-1.6 1.8-1.6 3.1 0 1.3 1 2.4 2.3 2.5 1.4-.2 2.3-1.4 2.3-2.8 0-1.5-1.1-2.5-3-2.8z"/></svg></span>';
+      }
+
+      let currentStreak = {
+        count: 0,
+        startDate: null,
+        lastCompletedDate: null,
+        completedDates: [],
+        wasBroken: false
+      };
+
+      function getStreakStorageKey() {
+        return 'prysma_streak_' + (currentUserProfile.userId || 'guest');
+      }
+
+      function normalizeAndCheckStreak(raw) {
+        const todayKey = toLocalDateKey(new Date());
+        const yesterdayKey = addDaysToKey(todayKey, -1);
+        const s = raw && typeof raw === 'object' ? {
+          count: Number(raw.count) || 0,
+          startDate: raw.startDate || null,
+          lastCompletedDate: raw.lastCompletedDate || null,
+          completedDates: Array.isArray(raw.completedDates) ? raw.completedDates.slice() : [],
+          wasBroken: false
+        } : {
+          count: 0,
+          startDate: null,
+          lastCompletedDate: null,
+          completedDates: [],
+          wasBroken: false
+        };
+
+        // Si tenía racha pero pasó al menos un día completo sin hacer lección, se pierde la racha
+        if (s.count > 0 && s.lastCompletedDate && s.lastCompletedDate !== todayKey && s.lastCompletedDate !== yesterdayKey) {
+          s.count = 0;
+          s.startDate = null;
+          s.completedDates = [];
+          s.wasBroken = true;
+        }
+        return s;
+      }
+
+      async function saveCurrentStreak() {
+        try {
+          localStorage.setItem(getStreakStorageKey(), JSON.stringify(currentStreak));
+        } catch (e) {}
+        const sb = await getSupabaseClient();
+        if (sb) {
+          try {
+            await sb.auth.updateUser({ data: { streak_data: currentStreak } }).catch(() => {});
+          } catch (e) {}
+        }
+      }
+
+      function renderStreakModal() {
+        currentStreak = normalizeAndCheckStreak(currentStreak);
+        const todayKey = toLocalDateKey(new Date());
+        const hasActive = currentStreak.count > 0;
+
+        streakHeroFlame.innerHTML = getFlameSvg(54, hasActive);
+        streakCountText.textContent = currentStreak.count + (currentStreak.count === 1 ? ' día' : ' días');
+
+        if (hasActive && currentStreak.startDate) {
+          const doneToday = currentStreak.lastCompletedDate === todayKey;
+          streakStartInfo.textContent = 'Racha iniciada el ' + formatFullDateEs(currentStreak.startDate) +
+            (doneToday ? ' · ¡Completaste hoy!' : ' · Haz una lección hoy para no perderla');
+        } else if (currentStreak.wasBroken) {
+          streakStartInfo.textContent = 'Perdiste tu racha por faltar un día. ¡Completa una lección hoy para iniciarla de nuevo!';
+        } else {
+          streakStartInfo.textContent = 'Aún no has iniciado tu racha. Completa tu primera lección hoy.';
+        }
+
+        // Línea de 7 recuadritos: empieza en la fecha de inicio de la racha (o hoy si está en 0)
+        let windowStart = currentStreak.startDate || todayKey;
+        if (currentStreak.count > 7) {
+          windowStart = addDaysToKey(todayKey, -6);
+        }
+
+        const completedSet = new Set(currentStreak.completedDates || []);
+        streakStrip.innerHTML = '';
+
+        for (let i = 0; i < 7; i++) {
+          const dayKey = addDaysToKey(windowStart, i);
+          const isCompleted = completedSet.has(dayKey);
+          const isToday = dayKey === todayKey;
+          const isStartDay = !!(currentStreak.startDate && dayKey === currentStreak.startDate);
+
+          const col = document.createElement('div');
+          col.className = 'streak-day-col';
+
+          const box = document.createElement('div');
+          box.className = 'streak-box' + (isCompleted ? ' is-active' : (isToday ? ' is-today' : ''));
+          if (isCompleted) {
+            box.innerHTML = getFlameSvg(22, true);
+          }
+
+          const dateLabel = document.createElement('span');
+          dateLabel.className = 'streak-day-date';
+          dateLabel.textContent = formatShortDateEs(dayKey);
+
+          col.appendChild(box);
+          col.appendChild(dateLabel);
+
+          if (isStartDay) {
+            const tag = document.createElement('span');
+            tag.className = 'streak-start-tag';
+            tag.textContent = 'Inicio';
+            col.appendChild(tag);
+          }
+
+          streakStrip.appendChild(col);
+        }
+      }
+
+      // Función lista para llamar cuando se complete una lección (próximamente)
+      window.prysmaCompleteLesson = async function () {
+        currentStreak = normalizeAndCheckStreak(currentStreak);
+        const todayKey = toLocalDateKey(new Date());
+        const yesterdayKey = addDaysToKey(todayKey, -1);
+
+        if (currentStreak.lastCompletedDate !== todayKey) {
+          if (currentStreak.count > 0 && currentStreak.lastCompletedDate === yesterdayKey) {
+            currentStreak.count += 1;
+            if (!currentStreak.completedDates.includes(todayKey)) {
+              currentStreak.completedDates.push(todayKey);
+            }
+          } else {
+            currentStreak.count = 1;
+            currentStreak.startDate = todayKey;
+            currentStreak.completedDates = [todayKey];
+          }
+          currentStreak.lastCompletedDate = todayKey;
+          currentStreak.wasBroken = false;
+          await saveCurrentStreak();
+        }
+        return currentStreak;
+      };
+
+      function openStreakModal() {
+        renderStreakModal();
+        streakModal.classList.add('visible');
+        streakModal.setAttribute('aria-hidden', 'false');
+      }
+
+      function closeStreakModal() {
+        streakModal.classList.remove('visible');
+        streakModal.setAttribute('aria-hidden', 'true');
+      }
+
+      closeStreakModalBtn.addEventListener('click', closeStreakModal);
+      streakModal.addEventListener('pointerdown', (e) => {
+        if (e.target === streakModal) closeStreakModal();
+      });
+
       sideDrawer.querySelectorAll('[data-drawer-action]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const action = btn.dataset.drawerAction;
           playAutotuneTone(440.00, 392.00, 0.14, 0.34, 0);
           closeSideDrawer();
           if (action === 'streak') {
-            showToast('Racha actual: 1 día');
+            openStreakModal();
           } else if (action === 'items') {
             showToast('Objetos: próximamente');
           } else if (action === 'knowledge') {
@@ -3018,7 +3354,18 @@
         currentUserProfile.age = (dbRow && dbRow.age) || meta.age || null;
         currentUserProfile.gender = (dbRow && dbRow.gender_treatment) || meta.gender_treatment || '';
         currentUserProfile.discovery = (dbRow && dbRow.discovery_source) || meta.discovery_source || '';
+        currentUserProfile.userId = (user && user.id) ? user.id : 'guest';
         currentUserProfile.anatomyLevel = savedLevel;
+
+        let localStreak = null;
+        try {
+          const rawLs = localStorage.getItem(getStreakStorageKey());
+          if (rawLs) localStreak = JSON.parse(rawLs);
+        } catch (e) {}
+        currentStreak = normalizeAndCheckStreak(meta.streak_data || localStreak);
+        if (currentStreak.wasBroken) {
+          saveCurrentStreak();
+        }
 
         anatomySlider.value = String(savedLevel);
         applyAnatomyState(savedLevel, false);
@@ -3380,6 +3727,11 @@
           try { history.pushState({ prysmaExitGuard: true }, '', location.href); } catch (e) {}
           return;
         }
+        if (streakModal && streakModal.classList.contains('visible')) {
+          closeStreakModal();
+          try { history.pushState({ prysmaExitGuard: true }, '', location.href); } catch (e) {}
+          return;
+        }
         if (legalModal && legalModal.classList.contains('visible')) {
           closeLegalModal();
           try { history.pushState({ prysmaExitGuard: true }, '', location.href); } catch (e) {}
@@ -3478,4 +3830,4 @@
     }
   </script>
 </body>
-</html> 
+</html>
