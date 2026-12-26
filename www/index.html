@@ -21,7 +21,7 @@
     *, *::before, *::after {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
-      font-family: 'Saira', sans-serif !important;
+      font-family: 'Saira', system-ui, -apple-system, 'Noto Sans SC', 'Noto Sans JP', sans-serif !important;
     }
 
     :root {
@@ -1699,6 +1699,139 @@
     }
     .quiz-primary-btn:active:not(:disabled) { transform: scale(0.98); }
 
+
+    /* --- Modal de Configuración e Idiomas --- */
+    .settings-modal-card {
+      max-width: 410px;
+      max-height: 86vh;
+      overflow-y: auto;
+    }
+    .settings-section-box {
+      border-radius: 18px;
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      background: rgba(15, 23, 42, 0.025);
+      padding: 14px;
+    }
+    @media (prefers-color-scheme: dark) {
+      .settings-section-box {
+        border-color: rgba(255, 255, 255, 0.12);
+        background: rgba(255, 255, 255, 0.04);
+      }
+    }
+    html.dark .settings-section-box {
+      border-color: rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .lang-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (max-width: 340px) {
+      .lang-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    .lang-tile-btn {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 10px 6px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(15, 23, 42, 0.12);
+      background: rgba(255, 255, 255, 0.65);
+      color: var(--text-primary);
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+    }
+    @media (prefers-color-scheme: dark) {
+      .lang-tile-btn {
+        border-color: rgba(255, 255, 255, 0.14);
+        background: rgba(255, 255, 255, 0.05);
+      }
+    }
+    html.dark .lang-tile-btn {
+      border-color: rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.05);
+    }
+    .lang-tile-btn:active {
+      transform: scale(0.96);
+    }
+    .lang-tile-btn.active {
+      border-color: #ef4444;
+      background: rgba(239, 68, 68, 0.12);
+      box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.3);
+    }
+    .lang-tile-flag {
+      font-size: 1.25rem;
+      line-height: 1;
+    }
+    .lang-tile-name {
+      font-size: 0.76rem;
+      font-weight: 700;
+      line-height: 1.15;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .lang-tile-code {
+      font-size: 0.64rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      opacity: 0.58;
+      text-transform: uppercase;
+    }
+    .lang-tile-check {
+      position: absolute;
+      top: 5px;
+      right: 6px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: #ef4444;
+      opacity: 0;
+      transform: scale(0.7);
+      transition: opacity 0.16s ease, transform 0.16s ease;
+    }
+    .lang-tile-btn.active .lang-tile-check {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .settings-cache-btn {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      background: transparent;
+      color: var(--text-primary);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.16s ease, transform 0.12s ease;
+    }
+    @media (prefers-color-scheme: dark) {
+      .settings-cache-btn {
+        border-color: rgba(255, 255, 255, 0.16);
+      }
+    }
+    html.dark .settings-cache-btn {
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+    .settings-cache-btn:active {
+      transform: scale(0.98);
+    }
+    .quiz-translating-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      opacity: 0.75;
+    }
   </style>
 </head>
 <body class="relative min-h-screen flex flex-col selection:bg-red-100 selection:text-red-900">
@@ -2344,7 +2477,8 @@
         <span class="drawer-icon-pill" style="background:rgba(148,163,184,0.20);color:#64748b;">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
         </span>
-        <span>Configuración</span>
+        <span id="drawerSettingsLabel">Configuración</span>
+        <span id="drawerLangBadge" class="drawer-badge">ES</span>
       </button>
     </nav>
   </aside>
@@ -2410,6 +2544,35 @@
     </div>
   </div>
 
+  <!-- Modal de Configuración (Idiomas + Caché de traducción) -->
+  <div id="settingsModal" class="prysma-modal-overlay" aria-hidden="true">
+    <div class="prysma-modal-card settings-modal-card text-left">
+      <div class="flex items-center justify-between mb-3.5">
+        <h3 id="settingsModalTitle" class="text-lg font-bold">Configuración</h3>
+        <button id="closeSettingsModalBtn" type="button" class="text-sm font-semibold opacity-70 px-2 py-1">Cerrar</button>
+      </div>
+
+      <div class="settings-section-box">
+        <div class="flex items-center justify-between mb-1">
+          <span id="settingsLangHeading" class="text-xs font-extrabold uppercase tracking-wider opacity-75">Idioma</span>
+          <span id="settingsCurrentLangPill" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-red-500/15 text-red-500">Español</span>
+        </div>
+        <p id="settingsLangDesc" class="text-xs opacity-70 leading-snug mb-3">
+          Cambia el idioma de toda la app y traduce automáticamente las preguntas y respuestas sin duplicar tu banco.
+        </p>
+
+        <div id="settingsLangGrid" class="lang-grid" role="radiogroup" aria-label="Idioma"></div>
+
+        <div class="mt-3.5 pt-3 border-t border-slate-200/70 dark:border-white/10">
+          <p id="settingsCacheInfo" class="text-[11px] opacity-65 mb-2">Traducciones guardadas en caché: 0</p>
+          <button id="clearTransCacheBtn" type="button" class="settings-cache-btn">
+            Limpiar caché de traducciones
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Overlay viñeta + recuadro traslúcido centrado de confirmación de salida -->
   <div id="exitPromptOverlay" class="exit-prompt-overlay" aria-hidden="true">
     <button
@@ -2440,6 +2603,2027 @@
           toastBanner.classList.remove('opacity-100');
           toastBanner.classList.add('opacity-0');
         }, 2200);
+      }
+
+
+      // =========================================================================
+      // MOTOR MULTILENGUAJE (9 IDIOMAS) + TRADUCCIÓN AUTOMÁTICA CACHED DE Q&A
+      // =========================================================================
+      const SUPPORTED_LANGUAGES = [
+        { code: 'es', apiCode: 'es', native: 'Español', flag: '🇪🇸' },
+        { code: 'en', apiCode: 'en', native: 'English', flag: '🇺🇸' },
+        { code: 'pt', apiCode: 'pt', native: 'Português', flag: '🇧🇷' },
+        { code: 'zh', apiCode: 'zh-CN', native: '中文', flag: '🇨🇳' },
+        { code: 'fr', apiCode: 'fr', native: 'Français', flag: '🇫🇷' },
+        { code: 'ja', apiCode: 'ja', native: '日本語', flag: '🇯🇵' },
+        { code: 'de', apiCode: 'de', native: 'Deutsch', flag: '🇩🇪' },
+        { code: 'ru', apiCode: 'ru', native: 'Русский', flag: '🇷🇺' },
+        { code: 'it', apiCode: 'it', native: 'Italiano', flag: '🇮🇹' }
+      ];
+
+      const LANG_STORAGE_KEY = 'prysma_lang';
+      const QTRANS_STORAGE_PREFIX = 'prysma_qtrans_v1_';
+      const MAX_CACHED_Q_PER_LANG = 450;
+
+      const I18N = {
+        es: {
+          pageTitle: 'Prysma — Anatomía',
+          startBtn: 'Comenzar',
+          alreadyHaveAccount: '¿Ya tienes cuenta? Inicia sesión',
+          noAccountSignup: '¿No tienes cuenta? Crear cuenta',
+          anatomyAria: 'Conocimientos de anatomía',
+          anatomyHeading: '¿Qué tanto sabes de anatomía?',
+          anatomySub: 'Elige tu nivel del 1 al 10',
+          anatomySliderAria: 'Nivel de conocimientos de anatomía del 1 al 10',
+          continueBtn: 'Continuar',
+          tierBeginner: 'Principiante',
+          tierIntermediate: 'Intermedio',
+          tierAdvanced: 'Avanzado',
+          tierExpert: 'Experto',
+          authSignupTitle: 'Crea tu cuenta',
+          authSignupSub: 'Guarda tu progreso antes de entrar',
+          authLoginTitle: 'Inicia sesión',
+          authLoginSub: 'Entra con tu cuenta de Prysma',
+          emailLabel: 'Correo electrónico',
+          emailPlaceholder: 'tucorreo@ejemplo.com',
+          passwordLabel: 'Contraseña',
+          passwordPlaceholderSignup: 'Mínimo 8 caracteres',
+          passwordPlaceholderLogin: 'Tu contraseña',
+          confirmPasswordLabel: 'Confirmar contraseña',
+          confirmPasswordPlaceholder: 'Repite tu contraseña',
+          pwRuleLength: 'Mínimo 8 caracteres',
+          pwRuleUpper: '1 mayúscula (A-Z)',
+          pwRuleLower: '1 minúscula (a-z)',
+          pwRuleDigit: '1 número (0-9)',
+          pwRuleSymbol: '1 símbolo (!@#$)',
+          pwRuleMatch: 'Coinciden',
+          termsPrefix: 'Acepto las',
+          privacyLink: 'Políticas de privacidad',
+          termsAnd: 'y los',
+          termsLink: 'Términos y condiciones',
+          createAccountBtn: 'Crear cuenta',
+          loginBtn: 'Iniciar sesión',
+          sendingCode: 'Enviando código...',
+          loggingIn: 'Entrando...',
+          otpTitle: 'Confirma tu correo',
+          otpSubPrefix: 'Ingresa el código que enviamos a ',
+          otpVerifyBtn: 'Confirmar y entrar',
+          verifying: 'Verificando...',
+          changeEmailBtn: 'Cambiar correo',
+          resendCodeBtn: 'Reenviar código',
+          resendCooldown: 'Reenviar ({s}s)',
+          codeResentTo: 'Código reenviado a {email}',
+          errAlreadyRegistered: 'Este correo ya está registrado. Toca "Inicia sesión" abajo.',
+          errInvalidCreds: 'Correo o contraseña incorrectos.',
+          errEmailNotConfirmed: 'Tu correo aún no ha sido confirmado. Revisa tu bandeja de entrada.',
+          errRateLimit: 'Demasiados intentos seguidos. Espera un minuto y vuelve a intentar.',
+          errInvalidOtp: 'Código inválido o vencido. Revisa el correo o pide uno nuevo.',
+          errPw6: 'La contraseña debe tener al menos 6 caracteres.',
+          errGenericOp: 'No se pudo completar la operación. Intenta de nuevo.',
+          errInvalidEmail: 'Ingresa un correo electrónico válido.',
+          errAcceptTerms: 'Debes aceptar las políticas de privacidad y los términos y condiciones.',
+          errPwLength: 'La contraseña debe tener entre 8 y 32 caracteres.',
+          errPwRules: 'Incluye al menos 1 mayúscula, 1 minúscula, 1 número y 1 símbolo.',
+          errPwMatch: 'Las contraseñas no coinciden.',
+          errEnterPw: 'Ingresa tu contraseña.',
+          errNoSupabase: 'Sin conexión con Supabase. Revisa tu internet e intenta de nuevo.',
+          errOtpShort: 'Ingresa el código completo que llegó a tu correo.',
+          legalTitleDefault: 'Políticas y Términos',
+          closeBtn: 'Cerrar',
+          privacyBody1: 'En <strong>Prysma</strong> recopilamos únicamente los datos necesarios para crear tu cuenta y personalizar tu aprendizaje (correo electrónico, nombre de usuario, avatar, edad, trato preferido y nivel de anatomía).',
+          privacyBody2: 'Tus datos se almacenan de forma segura en Supabase y nunca se venden a terceros. Puedes cerrar sesión o solicitar la eliminación de tu cuenta en cualquier momento.',
+          termsBody1: 'Al crear una cuenta en <strong>Prysma</strong> aceptas usar la aplicación con fines educativos y respetar a la comunidad eligiendo un nombre de usuario y foto de perfil apropiados.',
+          termsBody2: 'El contenido de anatomía tiene carácter educativo y de estudio; no sustituye diagnóstico ni asesoría médica profesional.',
+          onbStep1Title: 'Elige tu nombre de usuario',
+          onbStep1Sub: 'Así te verán dentro de Prysma',
+          onbUsernameLabel: 'Nombre de usuario',
+          onbUsernamePlaceholder: 'ej. dr_anatomia',
+          onbUserMin3: 'Mínimo 3 caracteres.',
+          onbUserChars: 'Solo letras, números, puntos o guiones.',
+          onbUserChecking: 'Verificando disponibilidad...',
+          onbUserTaken: 'Ese nombre de usuario ya está en uso.',
+          onbUserOk: '✓ Disponible',
+          onbStep2Title: 'Tu foto de perfil',
+          onbStep2Sub: 'Elige un avatar o sube una foto',
+          onbUploadPhoto: 'Subir foto desde mi dispositivo',
+          onbPhotoOptimizing: 'Optimizando imagen...',
+          onbPhotoReady: 'Foto lista ({kb} KB)',
+          onbPhotoErr: 'No se pudo procesar la foto.',
+          onbStep3Title: 'Cuéntanos sobre ti',
+          onbStep3Sub: 'Para personalizar tu experiencia',
+          onbAgeLabel: '¿Cuál es tu edad?',
+          onbAgePlaceholder: 'Ej. 20',
+          onbGenderLabel: '¿Cómo quieres ser tratado?',
+          genderMale: 'Hombre',
+          genderFemale: 'Mujer',
+          genderPreferNot: 'Prefiero no decir',
+          errValidAge: 'Ingresa una edad válida (entre 5 y 120).',
+          errSelectGender: 'Selecciona cómo quieres ser tratado.',
+          onbStep4Title: '¿Cómo conociste Prysma?',
+          onbStep4Sub: 'Selecciona una opción para terminar',
+          discSocial: 'Redes sociales',
+          discChat: 'WhatsApp o Discord',
+          discWordOfMouth: 'Boca a boca',
+          discOwn: 'La descubrí por mi cuenta',
+          errSelectDiscovery: 'Selecciona cómo conociste Prysma.',
+          onbFinishBtn: 'Comenzar en Prysma',
+          saving: 'Guardando...',
+          defaultUser: 'Usuario',
+          defaultGuest: 'Invitado',
+          defaultUsername: '@usuario',
+          mainMenuLabel: 'Menú principal',
+          editAvatarBtn: 'Modificar avatar',
+          logoutBtn: 'Cerrar sesión',
+          loggedOutToast: 'Sesión cerrada',
+          startLessonBtn: 'Comenzar lección',
+          drawerStreak: 'Ver racha',
+          drawerItems: 'Objetos',
+          drawerKnowledge: 'Conocimientos',
+          drawerSettings: 'Configuración',
+          toastItemsSoon: 'Objetos: próximamente',
+          toastAnatomyLevel: 'Tu nivel de anatomía: {lvl}/10 ({tier})',
+          streakTitle: 'Tu racha',
+          daySingular: 'día',
+          dayPlural: 'días',
+          streakStarted: 'Racha iniciada el {date}',
+          streakDoneToday: ' · ¡Completaste hoy!',
+          streakDoToday: ' · Haz una lección hoy para no perderla',
+          streakBroken: 'Perdiste tu racha por faltar un día. ¡Completa una lección hoy para iniciarla de nuevo!',
+          streakZero: 'Aún no has iniciado tu racha. Completa tu primera lección hoy.',
+          streakStartTag: 'Inicio',
+          streakRuleHint: 'Completa una lección cada día para encender el recuadro del día. Si faltas un día, la racha se reinicia.',
+          shortMonths: ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'],
+          avatarUploadHint: 'Subir foto (se comprime a < 100 KB)',
+          avatarCompressing: 'Comprimiendo foto a menos de 100 KB...',
+          avatarCompressed: 'Foto comprimida ({kb} KB)',
+          avatarProcessErr: 'No se pudo procesar la imagen.',
+          saveAvatarBtn: 'Guardar avatar',
+          avatarUpdatedToast: 'Avatar actualizado',
+          settingsTitle: 'Configuración',
+          settingsLangHeading: 'Idioma',
+          settingsLangDesc: 'Cambia el idioma de toda la app y traduce automáticamente las preguntas y respuestas sin duplicar tu banco.',
+          settingsCacheInfo: 'Traducciones guardadas en caché: {n}',
+          settingsClearCache: 'Limpiar caché de traducciones',
+          settingsCacheCleared: 'Caché de traducciones limpiada',
+          settingsLangChanged: 'Idioma cambiado a {lang}',
+          exitPrompt: '¿Desea salir de la aplicación?',
+          chooseLessonTitle: 'Elegir lección',
+          loadingBank: 'Cargando banco de preguntas...',
+          syncingSupabase: 'Sincronizando con Supabase...',
+          noQuestionsSupabase: 'No se encontraron preguntas en Supabase.',
+          emptyBankHint: 'Verifica tu conexión o sube preguntas a la tabla anatomy_questions.',
+          noQuestionsAvail: 'Sin preguntas disponibles',
+          questionsReady: '{n} preguntas listas en Supabase ({c} {catWord})',
+          catSingular: 'categoría',
+          catPlural: 'categorías',
+          categoryHeading: 'Categoría',
+          allCategoriesName: 'Todas las categorías',
+          allCategoriesDesc: 'Mezcla inteligente de todo lo cargado',
+          difficultyHeading: 'Nivel de dificultad',
+          diffAll: 'Todos (1–10)',
+          diffBeginner: 'Principiante (1–3)',
+          diffIntermediate: 'Intermedio (4–6)',
+          diffAdvanced: 'Avanzado (7–8)',
+          diffExpert: 'Experto (9–10)',
+          countHeading: 'Preguntas por ronda',
+          countN: '{n} preguntas',
+          startPractice: 'Iniciar práctica',
+          startPracticeCount: 'Iniciar práctica ({a} de {b} preguntas)',
+          noQuestionsFilter: 'Sin preguntas en este filtro',
+          noQuestionsFilterToast: 'No hay preguntas disponibles para ese filtro.',
+          refreshingToast: 'Actualizando preguntas desde Supabase...',
+          levelWord: 'Nivel',
+          checkBtn: 'Comprobar',
+          nextBtn: 'Siguiente',
+          viewResultsBtn: 'Ver resultados',
+          correctFeedback: '¡Correcto! Muy bien identificado.',
+          wrongFeedbackPrefix: 'Respuesta correcta: ',
+          translatingQuestion: 'Traduciendo pregunta...',
+          summaryGreat: '¡Excelente dominio!',
+          summaryGood: '¡Buen progreso!',
+          summaryKeepGoing: '¡Sigue practicando!',
+          summaryMixed: 'Ronda mixta completada.',
+          summarySystemDone: '{name} completado.',
+          statCorrect: 'Aciertos',
+          statAccuracy: 'Precisión',
+          statMaxStreak: 'Racha máx.',
+          retryRoundBtn: 'Practicar otra ronda',
+          changeCatBtn: 'Cambiar categoría o nivel',
+          fallbackAnatomy: 'Anatomía',
+          fallbackDesc: 'Preguntas de anatomía'
+        },
+        en: {
+          pageTitle: 'Prysma — Anatomy',
+          startBtn: 'Get Started',
+          alreadyHaveAccount: 'Already have an account? Sign in',
+          noAccountSignup: "Don't have an account? Sign up",
+          anatomyAria: 'Anatomy knowledge',
+          anatomyHeading: 'How much anatomy do you know?',
+          anatomySub: 'Choose your level from 1 to 10',
+          anatomySliderAria: 'Anatomy knowledge level from 1 to 10',
+          continueBtn: 'Continue',
+          tierBeginner: 'Beginner',
+          tierIntermediate: 'Intermediate',
+          tierAdvanced: 'Advanced',
+          tierExpert: 'Expert',
+          authSignupTitle: 'Create your account',
+          authSignupSub: 'Save your progress before starting',
+          authLoginTitle: 'Sign in',
+          authLoginSub: 'Sign in to your Prysma account',
+          emailLabel: 'Email address',
+          emailPlaceholder: 'you@example.com',
+          passwordLabel: 'Password',
+          passwordPlaceholderSignup: 'At least 8 characters',
+          passwordPlaceholderLogin: 'Your password',
+          confirmPasswordLabel: 'Confirm password',
+          confirmPasswordPlaceholder: 'Repeat your password',
+          pwRuleLength: 'At least 8 characters',
+          pwRuleUpper: '1 uppercase (A-Z)',
+          pwRuleLower: '1 lowercase (a-z)',
+          pwRuleDigit: '1 number (0-9)',
+          pwRuleSymbol: '1 symbol (!@#$)',
+          pwRuleMatch: 'Passwords match',
+          termsPrefix: 'I accept the',
+          privacyLink: 'Privacy Policy',
+          termsAnd: 'and the',
+          termsLink: 'Terms and Conditions',
+          createAccountBtn: 'Create account',
+          loginBtn: 'Sign in',
+          sendingCode: 'Sending code...',
+          loggingIn: 'Signing in...',
+          otpTitle: 'Confirm your email',
+          otpSubPrefix: 'Enter the code we sent to ',
+          otpVerifyBtn: 'Confirm and continue',
+          verifying: 'Verifying...',
+          changeEmailBtn: 'Change email',
+          resendCodeBtn: 'Resend code',
+          resendCooldown: 'Resend ({s}s)',
+          codeResentTo: 'Code resent to {email}',
+          errAlreadyRegistered: 'This email is already registered. Tap "Sign in" below.',
+          errInvalidCreds: 'Incorrect email or password.',
+          errEmailNotConfirmed: 'Your email has not been confirmed yet. Check your inbox.',
+          errRateLimit: 'Too many attempts in a row. Wait a minute and try again.',
+          errInvalidOtp: 'Invalid or expired code. Check your email or request a new one.',
+          errPw6: 'Password must be at least 6 characters long.',
+          errGenericOp: 'Could not complete the operation. Please try again.',
+          errInvalidEmail: 'Enter a valid email address.',
+          errAcceptTerms: 'You must accept the Privacy Policy and Terms and Conditions.',
+          errPwLength: 'Password must be between 8 and 32 characters.',
+          errPwRules: 'Include at least 1 uppercase, 1 lowercase, 1 number, and 1 symbol.',
+          errPwMatch: 'Passwords do not match.',
+          errEnterPw: 'Enter your password.',
+          errNoSupabase: 'No connection to Supabase. Check your internet and try again.',
+          errOtpShort: 'Enter the full code sent to your email.',
+          legalTitleDefault: 'Policies & Terms',
+          closeBtn: 'Close',
+          privacyBody1: 'At <strong>Prysma</strong> we collect only the data needed to create your account and personalize your learning (email, username, avatar, age, preferred address, and anatomy level).',
+          privacyBody2: 'Your data is stored securely in Supabase and never sold to third parties. You can sign out or request account deletion at any time.',
+          termsBody1: 'By creating an account on <strong>Prysma</strong>, you agree to use the app for educational purposes and respect the community by choosing an appropriate username and profile photo.',
+          termsBody2: 'Anatomy content is for educational and study purposes only; it does not replace professional medical diagnosis or advice.',
+          onbStep1Title: 'Choose your username',
+          onbStep1Sub: 'This is how others will see you in Prysma',
+          onbUsernameLabel: 'Username',
+          onbUsernamePlaceholder: 'e.g. dr_anatomy',
+          onbUserMin3: 'Minimum 3 characters.',
+          onbUserChars: 'Letters, numbers, dots, or hyphens only.',
+          onbUserChecking: 'Checking availability...',
+          onbUserTaken: 'That username is already taken.',
+          onbUserOk: '✓ Available',
+          onbStep2Title: 'Your profile photo',
+          onbStep2Sub: 'Pick an avatar or upload a photo',
+          onbUploadPhoto: 'Upload photo from my device',
+          onbPhotoOptimizing: 'Optimizing image...',
+          onbPhotoReady: 'Photo ready ({kb} KB)',
+          onbPhotoErr: 'Could not process the photo.',
+          onbStep3Title: 'Tell us about yourself',
+          onbStep3Sub: 'To personalize your experience',
+          onbAgeLabel: 'How old are you?',
+          onbAgePlaceholder: 'e.g. 20',
+          onbGenderLabel: 'How would you like to be addressed?',
+          genderMale: 'Man',
+          genderFemale: 'Woman',
+          genderPreferNot: 'Prefer not to say',
+          errValidAge: 'Enter a valid age (between 5 and 120).',
+          errSelectGender: 'Select how you would like to be addressed.',
+          onbStep4Title: 'How did you hear about Prysma?',
+          onbStep4Sub: 'Select an option to finish',
+          discSocial: 'Social media',
+          discChat: 'WhatsApp or Discord',
+          discWordOfMouth: 'Word of mouth',
+          discOwn: 'Found it on my own',
+          errSelectDiscovery: 'Select how you heard about Prysma.',
+          onbFinishBtn: 'Start in Prysma',
+          saving: 'Saving...',
+          defaultUser: 'User',
+          defaultGuest: 'Guest',
+          defaultUsername: '@user',
+          mainMenuLabel: 'Main menu',
+          editAvatarBtn: 'Edit avatar',
+          logoutBtn: 'Sign out',
+          loggedOutToast: 'Signed out',
+          startLessonBtn: 'Start lesson',
+          drawerStreak: 'View streak',
+          drawerItems: 'Items',
+          drawerKnowledge: 'Knowledge',
+          drawerSettings: 'Settings',
+          toastItemsSoon: 'Items: coming soon',
+          toastAnatomyLevel: 'Your anatomy level: {lvl}/10 ({tier})',
+          streakTitle: 'Your streak',
+          daySingular: 'day',
+          dayPlural: 'days',
+          streakStarted: 'Streak started on {date}',
+          streakDoneToday: ' · Completed today!',
+          streakDoToday: ' · Complete a lesson today to keep it',
+          streakBroken: 'You lost your streak after missing a day. Complete a lesson today to start again!',
+          streakZero: "You haven't started a streak yet. Complete your first lesson today.",
+          streakStartTag: 'Start',
+          streakRuleHint: 'Complete a lesson every day to light up the day box. If you miss a day, the streak resets.',
+          shortMonths: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+          avatarUploadHint: 'Upload photo (compressed to < 100 KB)',
+          avatarCompressing: 'Compressing photo under 100 KB...',
+          avatarCompressed: 'Photo compressed ({kb} KB)',
+          avatarProcessErr: 'Could not process the image.',
+          saveAvatarBtn: 'Save avatar',
+          avatarUpdatedToast: 'Avatar updated',
+          settingsTitle: 'Settings',
+          settingsLangHeading: 'Language',
+          settingsLangDesc: 'Switches the entire app language and translates questions and answers automatically without duplicating your bank.',
+          settingsCacheInfo: 'Cached translations: {n}',
+          settingsClearCache: 'Clear translation cache',
+          settingsCacheCleared: 'Translation cache cleared',
+          settingsLangChanged: 'Language changed to {lang}',
+          exitPrompt: 'Do you want to exit the app?',
+          chooseLessonTitle: 'Choose lesson',
+          loadingBank: 'Loading question bank...',
+          syncingSupabase: 'Syncing with Supabase...',
+          noQuestionsSupabase: 'No questions found in Supabase.',
+          emptyBankHint: 'Check your connection or upload questions to anatomy_questions.',
+          noQuestionsAvail: 'No questions available',
+          questionsReady: '{n} questions ready in Supabase ({c} {catWord})',
+          catSingular: 'category',
+          catPlural: 'categories',
+          categoryHeading: 'Category',
+          allCategoriesName: 'All categories',
+          allCategoriesDesc: 'Smart mix of all loaded topics',
+          difficultyHeading: 'Difficulty level',
+          diffAll: 'All (1–10)',
+          diffBeginner: 'Beginner (1–3)',
+          diffIntermediate: 'Intermediate (4–6)',
+          diffAdvanced: 'Advanced (7–8)',
+          diffExpert: 'Expert (9–10)',
+          countHeading: 'Questions per round',
+          countN: '{n} questions',
+          startPractice: 'Start practice',
+          startPracticeCount: 'Start practice ({a} of {b} questions)',
+          noQuestionsFilter: 'No questions in this filter',
+          noQuestionsFilterToast: 'No questions available for that filter.',
+          refreshingToast: 'Refreshing questions from Supabase...',
+          levelWord: 'Level',
+          checkBtn: 'Check',
+          nextBtn: 'Next',
+          viewResultsBtn: 'View results',
+          correctFeedback: 'Correct! Great identification.',
+          wrongFeedbackPrefix: 'Correct answer: ',
+          translatingQuestion: 'Translating question...',
+          summaryGreat: 'Excellent mastery!',
+          summaryGood: 'Good progress!',
+          summaryKeepGoing: 'Keep practicing!',
+          summaryMixed: 'Mixed round completed.',
+          summarySystemDone: '{name} completed.',
+          statCorrect: 'Correct',
+          statAccuracy: 'Accuracy',
+          statMaxStreak: 'Max streak',
+          retryRoundBtn: 'Practice another round',
+          changeCatBtn: 'Change category or level',
+          fallbackAnatomy: 'Anatomy',
+          fallbackDesc: 'Anatomy questions'
+        },
+        pt: {
+          pageTitle: 'Prysma — Anatomia',
+          startBtn: 'Começar',
+          alreadyHaveAccount: 'Já tem uma conta? Entrar',
+          noAccountSignup: 'Não tem conta? Criar conta',
+          anatomyAria: 'Conhecimento de anatomia',
+          anatomyHeading: 'Quanto você sabe de anatomia?',
+          anatomySub: 'Escolha seu nível de 1 a 10',
+          anatomySliderAria: 'Nível de conhecimento de anatomia de 1 a 10',
+          continueBtn: 'Continuar',
+          tierBeginner: 'Iniciante',
+          tierIntermediate: 'Intermediário',
+          tierAdvanced: 'Avançado',
+          tierExpert: 'Especialista',
+          authSignupTitle: 'Crie sua conta',
+          authSignupSub: 'Salve seu progresso antes de entrar',
+          authLoginTitle: 'Entrar',
+          authLoginSub: 'Entre com sua conta Prysma',
+          emailLabel: 'E-mail',
+          emailPlaceholder: 'seuemail@exemplo.com',
+          passwordLabel: 'Senha',
+          passwordPlaceholderSignup: 'Mínimo de 8 caracteres',
+          passwordPlaceholderLogin: 'Sua senha',
+          confirmPasswordLabel: 'Confirmar senha',
+          confirmPasswordPlaceholder: 'Repita sua senha',
+          pwRuleLength: 'Mínimo 8 caracteres',
+          pwRuleUpper: '1 maiúscula (A-Z)',
+          pwRuleLower: '1 minúscula (a-z)',
+          pwRuleDigit: '1 número (0-9)',
+          pwRuleSymbol: '1 símbolo (!@#$)',
+          pwRuleMatch: 'Coincidem',
+          termsPrefix: 'Aceito a',
+          privacyLink: 'Política de privacidade',
+          termsAnd: 'e os',
+          termsLink: 'Termos e condições',
+          createAccountBtn: 'Criar conta',
+          loginBtn: 'Entrar',
+          sendingCode: 'Enviando código...',
+          loggingIn: 'Entrando...',
+          otpTitle: 'Confirme seu e-mail',
+          otpSubPrefix: 'Digite o código enviado para ',
+          otpVerifyBtn: 'Confirmar e entrar',
+          verifying: 'Verificando...',
+          changeEmailBtn: 'Alterar e-mail',
+          resendCodeBtn: 'Reenviar código',
+          resendCooldown: 'Reenviar ({s}s)',
+          codeResentTo: 'Código reenviado para {email}',
+          errAlreadyRegistered: 'Este e-mail já está cadastrado. Toque em "Entrar" abaixo.',
+          errInvalidCreds: 'E-mail ou senha incorretos.',
+          errEmailNotConfirmed: 'Seu e-mail ainda não foi confirmado. Verifique sua caixa de entrada.',
+          errRateLimit: 'Muitas tentativas seguidas. Aguarde um minuto e tente novamente.',
+          errInvalidOtp: 'Código inválido ou expirado. Verifique o e-mail ou peça um novo.',
+          errPw6: 'A senha deve ter pelo menos 6 caracteres.',
+          errGenericOp: 'Não foi possível concluir a operação. Tente novamente.',
+          errInvalidEmail: 'Digite um e-mail válido.',
+          errAcceptTerms: 'Você deve aceitar a política de privacidade e os termos e condições.',
+          errPwLength: 'A senha deve ter entre 8 e 32 caracteres.',
+          errPwRules: 'Inclua pelo menos 1 maiúscula, 1 minúscula, 1 número e 1 símbolo.',
+          errPwMatch: 'As senhas não coincidem.',
+          errEnterPw: 'Digite sua senha.',
+          errNoSupabase: 'Sem conexão com o Supabase. Verifique sua internet e tente novamente.',
+          errOtpShort: 'Digite o código completo enviado ao seu e-mail.',
+          legalTitleDefault: 'Políticas e Termos',
+          closeBtn: 'Fechar',
+          privacyBody1: 'No <strong>Prysma</strong> coletamos apenas os dados necessários para criar sua conta e personalizar seu aprendizado (e-mail, nome de usuário, avatar, idade, tratamento preferido e nível de anatomia).',
+          privacyBody2: 'Seus dados são armazenados com segurança no Supabase e nunca são vendidos a terceiros. Você pode sair ou solicitar a exclusão da conta a qualquer momento.',
+          termsBody1: 'Ao criar uma conta no <strong>Prysma</strong>, você concorda em usar o aplicativo para fins educacionais e respeitar a comunidade escolhendo um nome de usuário e foto apropriados.',
+          termsBody2: 'O conteúdo de anatomia tem caráter educacional e de estudo; não substitui diagnóstico ou orientação médica profissional.',
+          onbStep1Title: 'Escolha seu nome de usuário',
+          onbStep1Sub: 'É assim que verão você no Prysma',
+          onbUsernameLabel: 'Nome de usuário',
+          onbUsernamePlaceholder: 'ex. dr_anatomia',
+          onbUserMin3: 'Mínimo de 3 caracteres.',
+          onbUserChars: 'Apenas letras, números, pontos ou hífens.',
+          onbUserChecking: 'Verificando disponibilidade...',
+          onbUserTaken: 'Esse nome de usuário já está em uso.',
+          onbUserOk: '✓ Disponível',
+          onbStep2Title: 'Sua foto de perfil',
+          onbStep2Sub: 'Escolha um avatar ou envie uma foto',
+          onbUploadPhoto: 'Enviar foto do meu dispositivo',
+          onbPhotoOptimizing: 'Otimizando imagem...',
+          onbPhotoReady: 'Foto pronta ({kb} KB)',
+          onbPhotoErr: 'Não foi possível processar a foto.',
+          onbStep3Title: 'Conte sobre você',
+          onbStep3Sub: 'Para personalizar sua experiência',
+          onbAgeLabel: 'Qual é a sua idade?',
+          onbAgePlaceholder: 'Ex. 20',
+          onbGenderLabel: 'Como prefere ser tratado?',
+          genderMale: 'Homem',
+          genderFemale: 'Mulher',
+          genderPreferNot: 'Prefiro não dizer',
+          errValidAge: 'Digite uma idade válida (entre 5 e 120).',
+          errSelectGender: 'Selecione como prefere ser tratado.',
+          onbStep4Title: 'Como você conheceu o Prysma?',
+          onbStep4Sub: 'Selecione uma opção para finalizar',
+          discSocial: 'Redes sociais',
+          discChat: 'WhatsApp ou Discord',
+          discWordOfMouth: 'Boca a boca',
+          discOwn: 'Descobri por conta própria',
+          errSelectDiscovery: 'Selecione como conheceu o Prysma.',
+          onbFinishBtn: 'Começar no Prysma',
+          saving: 'Salvando...',
+          defaultUser: 'Usuário',
+          defaultGuest: 'Convidado',
+          defaultUsername: '@usuario',
+          mainMenuLabel: 'Menu principal',
+          editAvatarBtn: 'Modificar avatar',
+          logoutBtn: 'Sair',
+          loggedOutToast: 'Sessão encerrada',
+          startLessonBtn: 'Começar lição',
+          drawerStreak: 'Ver sequência',
+          drawerItems: 'Itens',
+          drawerKnowledge: 'Conhecimento',
+          drawerSettings: 'Configurações',
+          toastItemsSoon: 'Itens: em breve',
+          toastAnatomyLevel: 'Seu nível de anatomia: {lvl}/10 ({tier})',
+          streakTitle: 'Sua sequência',
+          daySingular: 'dia',
+          dayPlural: 'dias',
+          streakStarted: 'Sequência iniciada em {date}',
+          streakDoneToday: ' · Concluído hoje!',
+          streakDoToday: ' · Faça uma lição hoje para mantê-la',
+          streakBroken: 'Você perdeu sua sequência ao faltar um dia. Conclua uma lição hoje para recomeçar!',
+          streakZero: 'Você ainda não iniciou sua sequência. Conclua sua primeira lição hoje.',
+          streakStartTag: 'Início',
+          streakRuleHint: 'Conclua uma lição todos os dias para acender o quadro do dia. Se faltar um dia, a sequência reinicia.',
+          shortMonths: ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'],
+          avatarUploadHint: 'Enviar foto (comprimida para < 100 KB)',
+          avatarCompressing: 'Comprimindo foto abaixo de 100 KB...',
+          avatarCompressed: 'Foto comprimida ({kb} KB)',
+          avatarProcessErr: 'Não foi possível processar a imagem.',
+          saveAvatarBtn: 'Salvar avatar',
+          avatarUpdatedToast: 'Avatar atualizado',
+          settingsTitle: 'Configurações',
+          settingsLangHeading: 'Idioma',
+          settingsLangDesc: 'Altera o idioma de todo o app e traduz automaticamente perguntas e respostas sem duplicar seu banco.',
+          settingsCacheInfo: 'Traduções em cache: {n}',
+          settingsClearCache: 'Limpar cache de traduções',
+          settingsCacheCleared: 'Cache de traduções limpo',
+          settingsLangChanged: 'Idioma alterado para {lang}',
+          exitPrompt: 'Deseja sair do aplicativo?',
+          chooseLessonTitle: 'Escolher lição',
+          loadingBank: 'Carregando banco de perguntas...',
+          syncingSupabase: 'Sincronizando com Supabase...',
+          noQuestionsSupabase: 'Nenhuma pergunta encontrada no Supabase.',
+          emptyBankHint: 'Verifique sua conexão ou envie perguntas para anatomy_questions.',
+          noQuestionsAvail: 'Sem perguntas disponíveis',
+          questionsReady: '{n} perguntas prontas no Supabase ({c} {catWord})',
+          catSingular: 'categoria',
+          catPlural: 'categorias',
+          categoryHeading: 'Categoria',
+          allCategoriesName: 'Todas as categorias',
+          allCategoriesDesc: 'Mistura inteligente de todo o conteúdo',
+          difficultyHeading: 'Nível de dificuldade',
+          diffAll: 'Todos (1–10)',
+          diffBeginner: 'Iniciante (1–3)',
+          diffIntermediate: 'Intermediário (4–6)',
+          diffAdvanced: 'Avançado (7–8)',
+          diffExpert: 'Especialista (9–10)',
+          countHeading: 'Perguntas por rodada',
+          countN: '{n} perguntas',
+          startPractice: 'Iniciar prática',
+          startPracticeCount: 'Iniciar prática ({a} de {b} perguntas)',
+          noQuestionsFilter: 'Sem perguntas neste filtro',
+          noQuestionsFilterToast: 'Não há perguntas disponíveis para este filtro.',
+          refreshingToast: 'Atualizando perguntas do Supabase...',
+          levelWord: 'Nível',
+          checkBtn: 'Verificar',
+          nextBtn: 'Próxima',
+          viewResultsBtn: 'Ver resultados',
+          correctFeedback: 'Correto! Muito bem identificado.',
+          wrongFeedbackPrefix: 'Resposta correta: ',
+          translatingQuestion: 'Traduzindo pergunta...',
+          summaryGreat: 'Excelente domínio!',
+          summaryGood: 'Bom progresso!',
+          summaryKeepGoing: 'Continue praticando!',
+          summaryMixed: 'Rodada mista concluída.',
+          summarySystemDone: '{name} concluído.',
+          statCorrect: 'Acertos',
+          statAccuracy: 'Precisão',
+          statMaxStreak: 'Sequência máx.',
+          retryRoundBtn: 'Praticar outra rodada',
+          changeCatBtn: 'Mudar categoria ou nível',
+          fallbackAnatomy: 'Anatomia',
+          fallbackDesc: 'Perguntas de anatomia'
+        },
+        zh: {
+          pageTitle: 'Prysma — 解剖学',
+          startBtn: '开始',
+          alreadyHaveAccount: '已有账号？登录',
+          noAccountSignup: '还没有账号？注册',
+          anatomyAria: '解剖学知识',
+          anatomyHeading: '你对解剖学了解多少？',
+          anatomySub: '选择你的水平（1 到 10）',
+          anatomySliderAria: '1 到 10 的解剖学水平',
+          continueBtn: '继续',
+          tierBeginner: '初级',
+          tierIntermediate: '中级',
+          tierAdvanced: '高级',
+          tierExpert: '专家',
+          authSignupTitle: '创建账号',
+          authSignupSub: '进入前保存你的学习进度',
+          authLoginTitle: '登录',
+          authLoginSub: '登录你的 Prysma 账号',
+          emailLabel: '电子邮箱',
+          emailPlaceholder: 'you@example.com',
+          passwordLabel: '密码',
+          passwordPlaceholderSignup: '至少 8 个字符',
+          passwordPlaceholderLogin: '你的密码',
+          confirmPasswordLabel: '确认密码',
+          confirmPasswordPlaceholder: '再次输入密码',
+          pwRuleLength: '至少 8 个字符',
+          pwRuleUpper: '1 个大写字母 (A-Z)',
+          pwRuleLower: '1 个小写字母 (a-z)',
+          pwRuleDigit: '1 个数字 (0-9)',
+          pwRuleSymbol: '1 个符号 (!@#$)',
+          pwRuleMatch: '密码一致',
+          termsPrefix: '我同意',
+          privacyLink: '隐私政策',
+          termsAnd: '和',
+          termsLink: '服务条款',
+          createAccountBtn: '创建账号',
+          loginBtn: '登录',
+          sendingCode: '正在发送验证码...',
+          loggingIn: '正在登录...',
+          otpTitle: '验证你的邮箱',
+          otpSubPrefix: '输入发送至该邮箱的验证码：',
+          otpVerifyBtn: '确认并进入',
+          verifying: '正在验证...',
+          changeEmailBtn: '更换邮箱',
+          resendCodeBtn: '重新发送验证码',
+          resendCooldown: '重新发送 ({s}s)',
+          codeResentTo: '验证码已重新发送至 {email}',
+          errAlreadyRegistered: '该邮箱已注册，请点击下方“登录”。',
+          errInvalidCreds: '邮箱或密码错误。',
+          errEmailNotConfirmed: '你的邮箱尚未验证，请检查收件箱。',
+          errRateLimit: '尝试次数过多，请等待一分钟后再试。',
+          errInvalidOtp: '验证码无效或已过期，请检查邮件或重新获取。',
+          errPw6: '密码至少需要 6 个字符。',
+          errGenericOp: '无法完成操作，请重试。',
+          errInvalidEmail: '请输入有效的电子邮箱。',
+          errAcceptTerms: '请先同意隐私政策和服务条款。',
+          errPwLength: '密码长度需在 8 到 32 个字符之间。',
+          errPwRules: '需包含至少 1 个大写字母、1 个小写字母、1 个数字和 1 个符号。',
+          errPwMatch: '两次输入的密码不一致。',
+          errEnterPw: '请输入密码。',
+          errNoSupabase: '无法连接 Supabase，请检查网络后重试。',
+          errOtpShort: '请输入邮箱收到的完整验证码。',
+          legalTitleDefault: '政策与条款',
+          closeBtn: '关闭',
+          privacyBody1: '在 <strong>Prysma</strong>，我们仅收集创建账号和个性化学习所需的数据（邮箱、用户名、头像、年龄、称呼偏好和解剖学水平）。',
+          privacyBody2: '你的数据安全存储在 Supabase 中，绝不会出售给第三方。你可以随时退出登录或申请删除账号。',
+          termsBody1: '在 <strong>Prysma</strong> 创建账号即表示你同意将本应用用于学习目的，并使用合适的用户名和头像尊重社区。',
+          termsBody2: '解剖学内容仅供教育和学习参考，不能替代专业医疗诊断或建议。',
+          onbStep1Title: '选择你的用户名',
+          onbStep1Sub: '其他用户在 Prysma 中将看到此名称',
+          onbUsernameLabel: '用户名',
+          onbUsernamePlaceholder: '例如 dr_anatomy',
+          onbUserMin3: '至少 3 个字符。',
+          onbUserChars: '仅支持字母、数字、点或连字符。',
+          onbUserChecking: '正在检查可用性...',
+          onbUserTaken: '该用户名已被使用。',
+          onbUserOk: '✓ 可用',
+          onbStep2Title: '你的头像',
+          onbStep2Sub: '选择一个预设头像或上传照片',
+          onbUploadPhoto: '从设备上传照片',
+          onbPhotoOptimizing: '正在优化图片...',
+          onbPhotoReady: '照片已就绪 ({kb} KB)',
+          onbPhotoErr: '无法处理该照片。',
+          onbStep3Title: '介绍一下你自己',
+          onbStep3Sub: '用于个性化你的体验',
+          onbAgeLabel: '你的年龄是？',
+          onbAgePlaceholder: '例如 20',
+          onbGenderLabel: '你希望如何称呼你？',
+          genderMale: '男',
+          genderFemale: '女',
+          genderPreferNot: '不愿透露',
+          errValidAge: '请输入有效年龄（5 到 120）。',
+          errSelectGender: '请选择你希望的称呼方式。',
+          onbStep4Title: '你是如何知道 Prysma 的？',
+          onbStep4Sub: '选择一项以完成设置',
+          discSocial: '社交媒体',
+          discChat: 'WhatsApp 或 Discord',
+          discWordOfMouth: '朋友推荐',
+          discOwn: '自己发现的',
+          errSelectDiscovery: '请选择你是如何知道 Prysma 的。',
+          onbFinishBtn: '进入 Prysma',
+          saving: '正在保存...',
+          defaultUser: '用户',
+          defaultGuest: '访客',
+          defaultUsername: '@用户',
+          mainMenuLabel: '主菜单',
+          editAvatarBtn: '修改头像',
+          logoutBtn: '退出登录',
+          loggedOutToast: '已退出登录',
+          startLessonBtn: '开始课程',
+          drawerStreak: '查看连胜',
+          drawerItems: '道具',
+          drawerKnowledge: '知识水平',
+          drawerSettings: '设置',
+          toastItemsSoon: '道具：即将推出',
+          toastAnatomyLevel: '你的解剖学水平：{lvl}/10 ({tier})',
+          streakTitle: '你的连胜',
+          daySingular: '天',
+          dayPlural: '天',
+          streakStarted: '连胜始于 {date}',
+          streakDoneToday: ' · 今日已完成！',
+          streakDoToday: ' · 今日完成一节课以保持连胜',
+          streakBroken: '因漏学一天，连胜已重置。今天完成一节课重新开始吧！',
+          streakZero: '你还没有开始连胜。今天完成第一节课吧！',
+          streakStartTag: '起点',
+          streakRuleHint: '每天完成一节课即可点亮当日图标。缺席一天连胜将重置。',
+          shortMonths: ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'],
+          avatarUploadHint: '上传照片（自动压缩至 < 100 KB）',
+          avatarCompressing: '正在压缩照片至 100 KB 以内...',
+          avatarCompressed: '照片已压缩 ({kb} KB)',
+          avatarProcessErr: '无法处理图片。',
+          saveAvatarBtn: '保存头像',
+          avatarUpdatedToast: '头像已更新',
+          settingsTitle: '设置',
+          settingsLangHeading: '语言',
+          settingsLangDesc: '切换整个应用的语言，并自动翻译题目和答案，无需重复录入题库。',
+          settingsCacheInfo: '已缓存翻译数：{n}',
+          settingsClearCache: '清除翻译缓存',
+          settingsCacheCleared: '已清除翻译缓存',
+          settingsLangChanged: '语言已切换为 {lang}',
+          exitPrompt: '确定要退出应用吗？',
+          chooseLessonTitle: '选择课程',
+          loadingBank: '正在加载题库...',
+          syncingSupabase: '正在同步 Supabase...',
+          noQuestionsSupabase: 'Supabase 中未找到题目。',
+          emptyBankHint: '请检查网络连接或向 anatomy_questions 上传题目。',
+          noQuestionsAvail: '暂无可用题目',
+          questionsReady: 'Supabase 中已有 {n} 道题目（{c} 个{catWord}）',
+          catSingular: '分类',
+          catPlural: '分类',
+          categoryHeading: '分类',
+          allCategoriesName: '全部分类',
+          allCategoriesDesc: '智能混合所有已加载题目',
+          difficultyHeading: '难度等级',
+          diffAll: '全部 (1–10)',
+          diffBeginner: '初级 (1–3)',
+          diffIntermediate: '中级 (4–6)',
+          diffAdvanced: '高级 (7–8)',
+          diffExpert: '专家 (9–10)',
+          countHeading: '每轮题数',
+          countN: '{n} 题',
+          startPractice: '开始练习',
+          startPracticeCount: '开始练习（{a} / {b} 题）',
+          noQuestionsFilter: '该筛选条件下无题目',
+          noQuestionsFilterToast: '该筛选条件下没有可用题目。',
+          refreshingToast: '正在从 Supabase 刷新题目...',
+          levelWord: '等级',
+          checkBtn: '检查',
+          nextBtn: '下一题',
+          viewResultsBtn: '查看结果',
+          correctFeedback: '回答正确！识别非常准确。',
+          wrongFeedbackPrefix: '正确答案：',
+          translatingQuestion: '正在翻译题目...',
+          summaryGreat: '掌握得太棒了！',
+          summaryGood: '进步不错！',
+          summaryKeepGoing: '继续加油练习！',
+          summaryMixed: '混合轮次已完成。',
+          summarySystemDone: '{name} 已完成。',
+          statCorrect: '答对',
+          statAccuracy: '准确率',
+          statMaxStreak: '最高连对',
+          retryRoundBtn: '再来一轮',
+          changeCatBtn: '更换分类或难度',
+          fallbackAnatomy: '解剖学',
+          fallbackDesc: '解剖学题目'
+        },
+        fr: {
+          pageTitle: 'Prysma — Anatomie',
+          startBtn: 'Commencer',
+          alreadyHaveAccount: 'Déjà un compte ? Se connecter',
+          noAccountSignup: 'Pas encore de compte ? Créer un compte',
+          anatomyAria: "Connaissances d'anatomie",
+          anatomyHeading: "Quel est votre niveau d'anatomie ?",
+          anatomySub: 'Choisissez votre niveau de 1 à 10',
+          anatomySliderAria: "Niveau de connaissances d'anatomie de 1 à 10",
+          continueBtn: 'Continuer',
+          tierBeginner: 'Débutant',
+          tierIntermediate: 'Intermédiaire',
+          tierAdvanced: 'Avancé',
+          tierExpert: 'Expert',
+          authSignupTitle: 'Créez votre compte',
+          authSignupSub: 'Sauvegardez vos progrès avant de commencer',
+          authLoginTitle: 'Connexion',
+          authLoginSub: 'Connectez-vous à votre compte Prysma',
+          emailLabel: 'Adresse e-mail',
+          emailPlaceholder: 'vous@exemple.com',
+          passwordLabel: 'Mot de passe',
+          passwordPlaceholderSignup: 'Minimum 8 caractères',
+          passwordPlaceholderLogin: 'Votre mot de passe',
+          confirmPasswordLabel: 'Confirmer le mot de passe',
+          confirmPasswordPlaceholder: 'Répétez votre mot de passe',
+          pwRuleLength: 'Minimum 8 caractères',
+          pwRuleUpper: '1 majuscule (A-Z)',
+          pwRuleLower: '1 minuscule (a-z)',
+          pwRuleDigit: '1 chiffre (0-9)',
+          pwRuleSymbol: '1 symbole (!@#$)',
+          pwRuleMatch: 'Identiques',
+          termsPrefix: "J'accepte la",
+          privacyLink: 'Politique de confidentialité',
+          termsAnd: 'et les',
+          termsLink: 'Conditions générales',
+          createAccountBtn: 'Créer un compte',
+          loginBtn: 'Se connecter',
+          sendingCode: 'Envoi du code...',
+          loggingIn: 'Connexion...',
+          otpTitle: 'Confirmez votre e-mail',
+          otpSubPrefix: 'Saisissez le code envoyé à ',
+          otpVerifyBtn: 'Confirmer et entrer',
+          verifying: 'Vérification...',
+          changeEmailBtn: "Changer d'e-mail",
+          resendCodeBtn: 'Renvoyer le code',
+          resendCooldown: 'Renvoyer ({s}s)',
+          codeResentTo: 'Code renvoyé à {email}',
+          errAlreadyRegistered: 'Cet e-mail est déjà enregistré. Touchez « Se connecter » ci-dessous.',
+          errInvalidCreds: 'E-mail ou mot de passe incorrect.',
+          errEmailNotConfirmed: "Votre e-mail n'est pas encore confirmé. Vérifiez votre boîte de réception.",
+          errRateLimit: 'Trop de tentatives. Attendez une minute et réessayez.',
+          errInvalidOtp: 'Code invalide ou expiré. Vérifiez vos e-mails ou demandez-en un nouveau.',
+          errPw6: 'Le mot de passe doit contenir au moins 6 caractères.',
+          errGenericOp: "Impossible de terminer l'opération. Veuillez réessayer.",
+          errInvalidEmail: 'Saisissez une adresse e-mail valide.',
+          errAcceptTerms: 'Vous devez accepter la politique de confidentialité et les conditions générales.',
+          errPwLength: 'Le mot de passe doit contenir entre 8 et 32 caractères.',
+          errPwRules: 'Incluez au moins 1 majuscule, 1 minuscule, 1 chiffre et 1 symbole.',
+          errPwMatch: 'Les mots de passe ne correspondent pas.',
+          errEnterPw: 'Saisissez votre mot de passe.',
+          errNoSupabase: 'Pas de connexion à Supabase. Vérifiez votre internet et réessayez.',
+          errOtpShort: 'Saisissez le code complet reçu par e-mail.',
+          legalTitleDefault: 'Politiques et Conditions',
+          closeBtn: 'Fermer',
+          privacyBody1: 'Chez <strong>Prysma</strong>, nous collectons uniquement les données nécessaires pour créer votre compte et personnaliser votre apprentissage (e-mail, pseudo, avatar, âge, civilité et niveau).',
+          privacyBody2: 'Vos données sont stockées en toute sécurité sur Supabase et ne sont jamais vendues à des tiers. Vous pouvez vous déconnecter ou demander la suppression de votre compte à tout moment.',
+          termsBody1: 'En créant un compte sur <strong>Prysma</strong>, vous acceptez d’utiliser l’application à des fins éducatives et de respecter la communauté avec un pseudo et une photo appropriés.',
+          termsBody2: "Le contenu d'anatomie est éducatif et ne remplace ni un diagnostic ni un avis médical professionnel.",
+          onbStep1Title: 'Choisissez votre pseudo',
+          onbStep1Sub: 'C’est ainsi qu’on vous verra sur Prysma',
+          onbUsernameLabel: "Nom d'utilisateur",
+          onbUsernamePlaceholder: 'ex. dr_anatomie',
+          onbUserMin3: 'Minimum 3 caractères.',
+          onbUserChars: 'Lettres, chiffres, points ou tirets uniquement.',
+          onbUserChecking: 'Vérification...',
+          onbUserTaken: "Ce nom d'utilisateur est déjà pris.",
+          onbUserOk: '✓ Disponible',
+          onbStep2Title: 'Votre photo de profil',
+          onbStep2Sub: 'Choisissez un avatar ou importez une photo',
+          onbUploadPhoto: 'Importer une photo depuis mon appareil',
+          onbPhotoOptimizing: "Optimisation de l'image...",
+          onbPhotoReady: 'Photo prête ({kb} Ko)',
+          onbPhotoErr: 'Impossible de traiter la photo.',
+          onbStep3Title: 'Parlez-nous de vous',
+          onbStep3Sub: 'Pour personnaliser votre expérience',
+          onbAgeLabel: 'Quel âge avez-vous ?',
+          onbAgePlaceholder: 'Ex. 20',
+          onbGenderLabel: 'Comment souhaitez-vous être appelé ?',
+          genderMale: 'Homme',
+          genderFemale: 'Femme',
+          genderPreferNot: 'Préfère ne pas dire',
+          errValidAge: 'Saisissez un âge valide (entre 5 et 120).',
+          errSelectGender: 'Sélectionnez comment vous souhaitez être appelé.',
+          onbStep4Title: 'Comment avez-vous connu Prysma ?',
+          onbStep4Sub: 'Sélectionnez une option pour terminer',
+          discSocial: 'Réseaux sociaux',
+          discChat: 'WhatsApp ou Discord',
+          discWordOfMouth: 'Bouche-à-oreille',
+          discOwn: 'Découvert par moi-même',
+          errSelectDiscovery: 'Sélectionnez comment vous avez connu Prysma.',
+          onbFinishBtn: 'Commencer dans Prysma',
+          saving: 'Enregistrement...',
+          defaultUser: 'Utilisateur',
+          defaultGuest: 'Invité',
+          defaultUsername: '@utilisateur',
+          mainMenuLabel: 'Menu principal',
+          editAvatarBtn: "Modifier l'avatar",
+          logoutBtn: 'Se déconnecter',
+          loggedOutToast: 'Déconnecté',
+          startLessonBtn: 'Commencer la leçon',
+          drawerStreak: 'Voir la série',
+          drawerItems: 'Objets',
+          drawerKnowledge: 'Connaissances',
+          drawerSettings: 'Paramètres',
+          toastItemsSoon: 'Objets : bientôt disponible',
+          toastAnatomyLevel: "Votre niveau d'anatomie : {lvl}/10 ({tier})",
+          streakTitle: 'Votre série',
+          daySingular: 'jour',
+          dayPlural: 'jours',
+          streakStarted: 'Série commencée le {date}',
+          streakDoneToday: " · Terminé aujourd'hui !",
+          streakDoToday: " · Faites une leçon aujourd'hui pour la garder",
+          streakBroken: 'Vous avez perdu votre série en manquant un jour. Faites une leçon aujourd’hui pour recommencer !',
+          streakZero: "Vous n'avez pas encore commencé votre série. Terminez votre première leçon aujourd'hui.",
+          streakStartTag: 'Début',
+          streakRuleHint: 'Terminez une leçon chaque jour pour allumer la case du jour. Si vous manquez un jour, la série repart à zéro.',
+          shortMonths: ['jan', 'fév', 'mar', 'avr', 'mai', 'jun', 'jul', 'aoû', 'sep', 'oct', 'nov', 'déc'],
+          avatarUploadHint: 'Importer une photo (compressée < 100 Ko)',
+          avatarCompressing: 'Compression sous 100 Ko...',
+          avatarCompressed: 'Photo compressée ({kb} Ko)',
+          avatarProcessErr: "Impossible de traiter l'image.",
+          saveAvatarBtn: "Enregistrer l'avatar",
+          avatarUpdatedToast: 'Avatar mis à jour',
+          settingsTitle: 'Paramètres',
+          settingsLangHeading: 'Langue',
+          settingsLangDesc: "Change la langue de toute l'application et traduit automatiquement les questions et réponses sans dupliquer votre banque.",
+          settingsCacheInfo: 'Traductions en cache : {n}',
+          settingsClearCache: 'Vider le cache de traduction',
+          settingsCacheCleared: 'Cache de traduction vidé',
+          settingsLangChanged: 'Langue changée en {lang}',
+          exitPrompt: "Voulez-vous quitter l'application ?",
+          chooseLessonTitle: 'Choisir une leçon',
+          loadingBank: 'Chargement des questions...',
+          syncingSupabase: 'Synchronisation avec Supabase...',
+          noQuestionsSupabase: 'Aucune question trouvée dans Supabase.',
+          emptyBankHint: 'Vérifiez votre connexion ou ajoutez des questions à anatomy_questions.',
+          noQuestionsAvail: 'Aucune question disponible',
+          questionsReady: '{n} questions prêtes sur Supabase ({c} {catWord})',
+          catSingular: 'catégorie',
+          catPlural: 'catégories',
+          categoryHeading: 'Catégorie',
+          allCategoriesName: 'Toutes les catégories',
+          allCategoriesDesc: 'Mélange intelligent de tout le contenu',
+          difficultyHeading: 'Niveau de difficulté',
+          diffAll: 'Tous (1–10)',
+          diffBeginner: 'Débutant (1–3)',
+          diffIntermediate: 'Intermédiaire (4–6)',
+          diffAdvanced: 'Avancé (7–8)',
+          diffExpert: 'Expert (9–10)',
+          countHeading: 'Questions par série',
+          countN: '{n} questions',
+          startPractice: 'Lancer la pratique',
+          startPracticeCount: 'Lancer la pratique ({a} sur {b} questions)',
+          noQuestionsFilter: 'Aucune question pour ce filtre',
+          noQuestionsFilterToast: 'Aucune question disponible pour ce filtre.',
+          refreshingToast: 'Actualisation depuis Supabase...',
+          levelWord: 'Niveau',
+          checkBtn: 'Vérifier',
+          nextBtn: 'Suivant',
+          viewResultsBtn: 'Voir les résultats',
+          correctFeedback: 'Correct ! Très bien identifié.',
+          wrongFeedbackPrefix: 'Bonne réponse : ',
+          translatingQuestion: 'Traduction de la question...',
+          summaryGreat: 'Excellente maîtrise !',
+          summaryGood: 'Bon progrès !',
+          summaryKeepGoing: 'Continuez à pratiquer !',
+          summaryMixed: 'Série mixte terminée.',
+          summarySystemDone: '{name} terminé.',
+          statCorrect: 'Bonnes',
+          statAccuracy: 'Précision',
+          statMaxStreak: 'Série max.',
+          retryRoundBtn: 'Faire une autre série',
+          changeCatBtn: 'Changer de catégorie ou niveau',
+          fallbackAnatomy: 'Anatomie',
+          fallbackDesc: "Questions d'anatomie"
+        },
+        ja: {
+          pageTitle: 'Prysma — 解剖学',
+          startBtn: 'はじめる',
+          alreadyHaveAccount: 'アカウントをお持ちですか？ログイン',
+          noAccountSignup: 'アカウントがありませんか？新規登録',
+          anatomyAria: '解剖学の知識',
+          anatomyHeading: '解剖学をどれくらい知っていますか？',
+          anatomySub: '1〜10からレベルを選んでください',
+          anatomySliderAria: '1から10までの解剖学レベル',
+          continueBtn: '続ける',
+          tierBeginner: '初級',
+          tierIntermediate: '中級',
+          tierAdvanced: '上級',
+          tierExpert: 'エキスパート',
+          authSignupTitle: 'アカウント作成',
+          authSignupSub: '始める前に進捗を保存しましょう',
+          authLoginTitle: 'ログイン',
+          authLoginSub: 'Prysmaアカウントでログイン',
+          emailLabel: 'メールアドレス',
+          emailPlaceholder: 'you@example.com',
+          passwordLabel: 'パスワード',
+          passwordPlaceholderSignup: '8文字以上',
+          passwordPlaceholderLogin: 'パスワード',
+          confirmPasswordLabel: 'パスワード（確認）',
+          confirmPasswordPlaceholder: 'パスワードを再入力',
+          pwRuleLength: '8文字以上',
+          pwRuleUpper: '大文字1文字 (A-Z)',
+          pwRuleLower: '小文字1文字 (a-z)',
+          pwRuleDigit: '数字1文字 (0-9)',
+          pwRuleSymbol: '記号1文字 (!@#$)',
+          pwRuleMatch: '一致しています',
+          termsPrefix: '',
+          privacyLink: 'プライバシーポリシー',
+          termsAnd: 'と',
+          termsLink: '利用規約に同意します',
+          createAccountBtn: 'アカウントを作成',
+          loginBtn: 'ログイン',
+          sendingCode: 'コードを送信中...',
+          loggingIn: 'ログイン中...',
+          otpTitle: 'メールを確認',
+          otpSubPrefix: '次の宛先に送信したコードを入力してください：',
+          otpVerifyBtn: '確認して進む',
+          verifying: '確認中...',
+          changeEmailBtn: 'メールを変更',
+          resendCodeBtn: 'コードを再送',
+          resendCooldown: '再送 ({s}秒)',
+          codeResentTo: '{email} にコードを再送しました',
+          errAlreadyRegistered: 'このメールは既に登録されています。下の「ログイン」をタップしてください。',
+          errInvalidCreds: 'メールアドレスまたはパスワードが正しくありません。',
+          errEmailNotConfirmed: 'メールがまだ確認されていません。受信トレイを確認してください。',
+          errRateLimit: '試行回数が多すぎます。1分ほど待ってから再試行してください。',
+          errInvalidOtp: 'コードが無効または期限切れです。再確認するか再送してください。',
+          errPw6: 'パスワードは6文字以上にしてください。',
+          errGenericOp: '処理を完了できませんでした。もう一度お試しください。',
+          errInvalidEmail: '有効なメールアドレスを入力してください。',
+          errAcceptTerms: 'プライバシーポリシーと利用規約に同意してください。',
+          errPwLength: 'パスワードは8〜32文字にしてください。',
+          errPwRules: '大文字・小文字・数字・記号をそれぞれ1文字以上含めてください。',
+          errPwMatch: 'パスワードが一致しません。',
+          errEnterPw: 'パスワードを入力してください。',
+          errNoSupabase: 'Supabaseに接続できません。インターネット接続を確認してください。',
+          errOtpShort: 'メールに届いたコードをすべて入力してください。',
+          legalTitleDefault: 'ポリシーと利用規約',
+          closeBtn: '閉じる',
+          privacyBody1: '<strong>Prysma</strong>では、アカウント作成と学習の最適化に必要な情報（メール、ユーザー名、アバター、年齢、敬称、レベル）のみを収集します。',
+          privacyBody2: 'データはSupabaseに安全に保存され、第三者に販売されることはありません。いつでもログアウトやアカウント削除が可能です。',
+          termsBody1: '<strong>Prysma</strong>のアカウントを作成することで、本アプリを学習目的で利用し、適切なユーザー名とプロフィール写真を使用することに同意します。',
+          termsBody2: '解剖学コンテンツは学習目的であり、専門的な医療診断や助言に代わるものではありません。',
+          onbStep1Title: 'ユーザー名を選択',
+          onbStep1Sub: 'Prysma内で表示される名前です',
+          onbUsernameLabel: 'ユーザー名',
+          onbUsernamePlaceholder: '例: dr_anatomy',
+          onbUserMin3: '3文字以上入力してください。',
+          onbUserChars: '英数字、ピリオド、ハイフンのみ使用できます。',
+          onbUserChecking: '利用可能か確認中...',
+          onbUserTaken: 'このユーザー名は既に使われています。',
+          onbUserOk: '✓ 利用可能',
+          onbStep2Title: 'プロフィール写真',
+          onbStep2Sub: 'アバターを選ぶか写真をアップロード',
+          onbUploadPhoto: '端末から写真をアップロード',
+          onbPhotoOptimizing: '画像を最適化中...',
+          onbPhotoReady: '準備完了 ({kb} KB)',
+          onbPhotoErr: '写真を処理できませんでした。',
+          onbStep3Title: 'あなたについて',
+          onbStep3Sub: '体験をパーソナライズします',
+          onbAgeLabel: '年齢を教えてください',
+          onbAgePlaceholder: '例: 20',
+          onbGenderLabel: '性別・呼称を選択',
+          genderMale: '男性',
+          genderFemale: '女性',
+          genderPreferNot: '回答しない',
+          errValidAge: '有効な年齢（5〜120）を入力してください。',
+          errSelectGender: '項目を選択してください。',
+          onbStep4Title: 'Prysmaをどこで知りましたか？',
+          onbStep4Sub: '1つ選んで完了しましょう',
+          discSocial: 'SNS',
+          discChat: 'WhatsApp / Discord',
+          discWordOfMouth: '口コミ',
+          discOwn: '自分で見つけた',
+          errSelectDiscovery: 'どこで知ったか選択してください。',
+          onbFinishBtn: 'Prysmaを始める',
+          saving: '保存中...',
+          defaultUser: 'ユーザー',
+          defaultGuest: 'ゲスト',
+          defaultUsername: '@ユーザー',
+          mainMenuLabel: 'メインメニュー',
+          editAvatarBtn: 'アバターを変更',
+          logoutBtn: 'ログアウト',
+          loggedOutToast: 'ログアウトしました',
+          startLessonBtn: 'レッスンを始める',
+          drawerStreak: '連続記録',
+          drawerItems: 'アイテム',
+          drawerKnowledge: '知識レベル',
+          drawerSettings: '設定',
+          toastItemsSoon: 'アイテム：近日公開',
+          toastAnatomyLevel: '解剖学レベル：{lvl}/10 ({tier})',
+          streakTitle: '連続記録',
+          daySingular: '日',
+          dayPlural: '日',
+          streakStarted: '{date} から継続中',
+          streakDoneToday: ' · 今日は達成済み！',
+          streakDoToday: ' · 今日もレッスンして維持しよう',
+          streakBroken: '1日空いたため連続記録がリセットされました。今日レッスンして再スタート！',
+          streakZero: 'まだ連続記録がありません。今日最初のレッスンを完了しましょう。',
+          streakStartTag: '開始',
+          streakRuleHint: '毎日レッスンを完了するとその日が点灯します。1日休むとリセットされます。',
+          shortMonths: ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'],
+          avatarUploadHint: '写真をアップロード（100 KB未満に圧縮）',
+          avatarCompressing: '100 KB未満に圧縮中...',
+          avatarCompressed: '圧縮完了 ({kb} KB)',
+          avatarProcessErr: '画像を処理できませんでした。',
+          saveAvatarBtn: 'アバターを保存',
+          avatarUpdatedToast: 'アバターを更新しました',
+          settingsTitle: '設定',
+          settingsLangHeading: '言語',
+          settingsLangDesc: 'アプリ全体の言語を切り替え、問題バンクを複製せずに問題と回答を自動翻訳します。',
+          settingsCacheInfo: 'キャッシュ済み翻訳：{n}件',
+          settingsClearCache: '翻訳キャッシュをクリア',
+          settingsCacheCleared: '翻訳キャッシュをクリアしました',
+          settingsLangChanged: '言語を {lang} に変更しました',
+          exitPrompt: 'アプリを終了しますか？',
+          chooseLessonTitle: 'レッスンを選択',
+          loadingBank: '問題バンクを読み込み中...',
+          syncingSupabase: 'Supabaseと同期中...',
+          noQuestionsSupabase: 'Supabaseに問題が見つかりませんでした。',
+          emptyBankHint: '接続を確認するか、anatomy_questionsに問題を登録してください。',
+          noQuestionsAvail: '利用可能な問題がありません',
+          questionsReady: 'Supabaseに {n} 問準備完了（{c} {catWord}）',
+          catSingular: 'カテゴリー',
+          catPlural: 'カテゴリー',
+          categoryHeading: 'カテゴリー',
+          allCategoriesName: 'すべてのカテゴリー',
+          allCategoriesDesc: '全トピックからスマート出題',
+          difficultyHeading: '難易度',
+          diffAll: 'すべて (1–10)',
+          diffBeginner: '初級 (1–3)',
+          diffIntermediate: '中級 (4–6)',
+          diffAdvanced: '上級 (7–8)',
+          diffExpert: 'エキスパート (9–10)',
+          countHeading: '1ラウンドの問題数',
+          countN: '{n} 問',
+          startPractice: '練習を開始',
+          startPracticeCount: '練習を開始（{a} / {b} 問）',
+          noQuestionsFilter: 'この条件に合う問題がありません',
+          noQuestionsFilterToast: 'この条件に合う問題がありません。',
+          refreshingToast: 'Supabaseから問題を更新中...',
+          levelWord: 'レベル',
+          checkBtn: '解答を確認',
+          nextBtn: '次へ',
+          viewResultsBtn: '結果を見る',
+          correctFeedback: '正解！素晴らしい識別です。',
+          wrongFeedbackPrefix: '正解：',
+          translatingQuestion: '問題を翻訳中...',
+          summaryGreat: '素晴らしい習得度！',
+          summaryGood: '良い調子です！',
+          summaryKeepGoing: '練習を続けましょう！',
+          summaryMixed: 'ミックスラウンド完了。',
+          summarySystemDone: '{name} 完了。',
+          statCorrect: '正解数',
+          statAccuracy: '正答率',
+          statMaxStreak: '最大連続',
+          retryRoundBtn: 'もう一度練習する',
+          changeCatBtn: 'カテゴリー・難易度を変更',
+          fallbackAnatomy: '解剖学',
+          fallbackDesc: '解剖学の問題'
+        },
+        de: {
+          pageTitle: 'Prysma — Anatomie',
+          startBtn: 'Starten',
+          alreadyHaveAccount: 'Schon ein Konto? Anmelden',
+          noAccountSignup: 'Noch kein Konto? Registrieren',
+          anatomyAria: 'Anatomiekenntnisse',
+          anatomyHeading: 'Wie viel weißt du über Anatomie?',
+          anatomySub: 'Wähle dein Niveau von 1 bis 10',
+          anatomySliderAria: 'Anatomiekenntnisse von 1 bis 10',
+          continueBtn: 'Weiter',
+          tierBeginner: 'Anfänger',
+          tierIntermediate: 'Fortgeschritten',
+          tierAdvanced: 'Profi',
+          tierExpert: 'Experte',
+          authSignupTitle: 'Konto erstellen',
+          authSignupSub: 'Speichere deinen Fortschritt vor dem Start',
+          authLoginTitle: 'Anmelden',
+          authLoginSub: 'Melde dich mit deinem Prysma-Konto an',
+          emailLabel: 'E-Mail-Adresse',
+          emailPlaceholder: 'du@beispiel.de',
+          passwordLabel: 'Passwort',
+          passwordPlaceholderSignup: 'Mindestens 8 Zeichen',
+          passwordPlaceholderLogin: 'Dein Passwort',
+          confirmPasswordLabel: 'Passwort bestätigen',
+          confirmPasswordPlaceholder: 'Passwort wiederholen',
+          pwRuleLength: 'Mind. 8 Zeichen',
+          pwRuleUpper: '1 Großbuchstabe (A-Z)',
+          pwRuleLower: '1 Kleinbuchstabe (a-z)',
+          pwRuleDigit: '1 Zahl (0-9)',
+          pwRuleSymbol: '1 Symbol (!@#$)',
+          pwRuleMatch: 'Stimmen überein',
+          termsPrefix: 'Ich akzeptiere die',
+          privacyLink: 'Datenschutzrichtlinie',
+          termsAnd: 'und die',
+          termsLink: 'Nutzungsbedingungen',
+          createAccountBtn: 'Konto erstellen',
+          loginBtn: 'Anmelden',
+          sendingCode: 'Code wird gesendet...',
+          loggingIn: 'Anmeldung...',
+          otpTitle: 'E-Mail bestätigen',
+          otpSubPrefix: 'Gib den Code ein, den wir gesendet haben an ',
+          otpVerifyBtn: 'Bestätigen und starten',
+          verifying: 'Wird überprüft...',
+          changeEmailBtn: 'E-Mail ändern',
+          resendCodeBtn: 'Code erneut senden',
+          resendCooldown: 'Erneut senden ({s}s)',
+          codeResentTo: 'Code erneut gesendet an {email}',
+          errAlreadyRegistered: 'Diese E-Mail ist bereits registriert. Tippe unten auf „Anmelden“.',
+          errInvalidCreds: 'E-Mail oder Passwort falsch.',
+          errEmailNotConfirmed: 'Deine E-Mail wurde noch nicht bestätigt. Prüfe dein Postfach.',
+          errRateLimit: 'Zu viele Versuche. Warte eine Minute und versuche es erneut.',
+          errInvalidOtp: 'Ungültiger oder abgelaufener Code. Fordere einen neuen an.',
+          errPw6: 'Das Passwort muss mindestens 6 Zeichen lang sein.',
+          errGenericOp: 'Vorgang konnte nicht abgeschlossen werden. Bitte erneut versuchen.',
+          errInvalidEmail: 'Gib eine gültige E-Mail-Adresse ein.',
+          errAcceptTerms: 'Bitte akzeptiere Datenschutzrichtlinie und Nutzungsbedingungen.',
+          errPwLength: 'Das Passwort muss zwischen 8 und 32 Zeichen lang sein.',
+          errPwRules: 'Mindestens 1 Groß-, 1 Kleinbuchstabe, 1 Zahl und 1 Symbol.',
+          errPwMatch: 'Die Passwörter stimmen nicht überein.',
+          errEnterPw: 'Gib dein Passwort ein.',
+          errNoSupabase: 'Keine Verbindung zu Supabase. Prüfe dein Internet.',
+          errOtpShort: 'Gib den vollständigen Code aus deiner E-Mail ein.',
+          legalTitleDefault: 'Datenschutz & Bedingungen',
+          closeBtn: 'Schließen',
+          privacyBody1: 'Bei <strong>Prysma</strong> erfassen wir nur die Daten, die für dein Konto und dein personalisiertes Lernen nötig sind (E-Mail, Benutzername, Avatar, Alter, Anrede und Niveau).',
+          privacyBody2: 'Deine Daten werden sicher bei Supabase gespeichert und niemals an Dritte verkauft. Du kannst dich jederzeit abmelden oder dein Konto löschen lassen.',
+          termsBody1: 'Mit dem Erstellen eines <strong>Prysma</strong>-Kontos stimmst du zu, die App zu Lernzwecken zu nutzen und einen angemessenen Benutzernamen sowie ein passendes Profilbild zu wählen.',
+          termsBody2: 'Die Anatomie-Inhalte dienen ausschließlich Lernzwecken und ersetzen keine ärztliche Diagnose oder Beratung.',
+          onbStep1Title: 'Wähle deinen Benutzernamen',
+          onbStep1Sub: 'So wirst du in Prysma angezeigt',
+          onbUsernameLabel: 'Benutzername',
+          onbUsernamePlaceholder: 'z. B. dr_anatomie',
+          onbUserMin3: 'Mindestens 3 Zeichen.',
+          onbUserChars: 'Nur Buchstaben, Zahlen, Punkte oder Bindestriche.',
+          onbUserChecking: 'Verfügbarkeit wird geprüft...',
+          onbUserTaken: 'Dieser Benutzername ist bereits vergeben.',
+          onbUserOk: '✓ Verfügbar',
+          onbStep2Title: 'Dein Profilbild',
+          onbStep2Sub: 'Wähle einen Avatar oder lade ein Foto hoch',
+          onbUploadPhoto: 'Foto vom Gerät hochladen',
+          onbPhotoOptimizing: 'Bild wird optimiert...',
+          onbPhotoReady: 'Foto bereit ({kb} KB)',
+          onbPhotoErr: 'Foto konnte nicht verarbeitet werden.',
+          onbStep3Title: 'Erzähl uns von dir',
+          onbStep3Sub: 'Um dein Erlebnis anzupassen',
+          onbAgeLabel: 'Wie alt bist du?',
+          onbAgePlaceholder: 'z. B. 20',
+          onbGenderLabel: 'Wie möchtest du angesprochen werden?',
+          genderMale: 'Mann',
+          genderFemale: 'Frau',
+          genderPreferNot: 'Keine Angabe',
+          errValidAge: 'Gib ein gültiges Alter ein (5 bis 120).',
+          errSelectGender: 'Wähle aus, wie du angesprochen werden möchtest.',
+          onbStep4Title: 'Wie hast du von Prysma erfahren?',
+          onbStep4Sub: 'Wähle eine Option zum Abschließen',
+          discSocial: 'Soziale Medien',
+          discChat: 'WhatsApp oder Discord',
+          discWordOfMouth: 'Empfehlung',
+          discOwn: 'Selbst entdeckt',
+          errSelectDiscovery: 'Wähle aus, wie du Prysma gefunden hast.',
+          onbFinishBtn: 'In Prysma starten',
+          saving: 'Speichern...',
+          defaultUser: 'Benutzer',
+          defaultGuest: 'Gast',
+          defaultUsername: '@benutzer',
+          mainMenuLabel: 'Hauptmenü',
+          editAvatarBtn: 'Avatar ändern',
+          logoutBtn: 'Abmelden',
+          loggedOutToast: 'Abgemeldet',
+          startLessonBtn: 'Lektion starten',
+          drawerStreak: 'Serie ansehen',
+          drawerItems: 'Objekte',
+          drawerKnowledge: 'Wissen',
+          drawerSettings: 'Einstellungen',
+          toastItemsSoon: 'Objekte: demnächst',
+          toastAnatomyLevel: 'Dein Anatomieniveau: {lvl}/10 ({tier})',
+          streakTitle: 'Deine Serie',
+          daySingular: 'Tag',
+          dayPlural: 'Tage',
+          streakStarted: 'Serie gestartet am {date}',
+          streakDoneToday: ' · Heute abgeschlossen!',
+          streakDoToday: ' · Mach heute eine Lektion, um sie zu halten',
+          streakBroken: 'Du hast deine Serie durch einen verpassten Tag verloren. Schließe heute eine Lektion ab!',
+          streakZero: 'Du hast noch keine Serie gestartet. Schließe heute deine erste Lektion ab.',
+          streakStartTag: 'Start',
+          streakRuleHint: 'Schließe jeden Tag eine Lektion ab, um das Tagesfeld zu entzünden. Fehlt ein Tag, startet die Serie neu.',
+          shortMonths: ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'],
+          avatarUploadHint: 'Foto hochladen (komprimiert auf < 100 KB)',
+          avatarCompressing: 'Foto wird auf < 100 KB komprimiert...',
+          avatarCompressed: 'Foto komprimiert ({kb} KB)',
+          avatarProcessErr: 'Bild konnte nicht verarbeitet werden.',
+          saveAvatarBtn: 'Avatar speichern',
+          avatarUpdatedToast: 'Avatar aktualisiert',
+          settingsTitle: 'Einstellungen',
+          settingsLangHeading: 'Sprache',
+          settingsLangDesc: 'Ändert die Sprache der gesamten App und übersetzt Fragen und Antworten automatisch, ohne die Datenbank zu duplizieren.',
+          settingsCacheInfo: 'Gespeicherte Übersetzungen: {n}',
+          settingsClearCache: 'Übersetzungs-Cache leeren',
+          settingsCacheCleared: 'Übersetzungs-Cache geleert',
+          settingsLangChanged: 'Sprache geändert zu {lang}',
+          exitPrompt: 'Möchtest du die App beenden?',
+          chooseLessonTitle: 'Lektion wählen',
+          loadingBank: 'Fragenbank wird geladen...',
+          syncingSupabase: 'Synchronisiere mit Supabase...',
+          noQuestionsSupabase: 'Keine Fragen in Supabase gefunden.',
+          emptyBankHint: 'Prüfe deine Verbindung oder lade Fragen in anatomy_questions hoch.',
+          noQuestionsAvail: 'Keine Fragen verfügbar',
+          questionsReady: '{n} Fragen bereit in Supabase ({c} {catWord})',
+          catSingular: 'Kategorie',
+          catPlural: 'Kategorien',
+          categoryHeading: 'Kategorie',
+          allCategoriesName: 'Alle Kategorien',
+          allCategoriesDesc: 'Intelligenter Mix aus allen Themen',
+          difficultyHeading: 'Schwierigkeitsgrad',
+          diffAll: 'Alle (1–10)',
+          diffBeginner: 'Anfänger (1–3)',
+          diffIntermediate: 'Fortgeschritten (4–6)',
+          diffAdvanced: 'Profi (7–8)',
+          diffExpert: 'Experte (9–10)',
+          countHeading: 'Fragen pro Runde',
+          countN: '{n} Fragen',
+          startPractice: 'Übung starten',
+          startPracticeCount: 'Übung starten ({a} von {b} Fragen)',
+          noQuestionsFilter: 'Keine Fragen für diesen Filter',
+          noQuestionsFilterToast: 'Für diesen Filter sind keine Fragen verfügbar.',
+          refreshingToast: 'Fragen werden aus Supabase aktualisiert...',
+          levelWord: 'Stufe',
+          checkBtn: 'Prüfen',
+          nextBtn: 'Weiter',
+          viewResultsBtn: 'Ergebnisse ansehen',
+          correctFeedback: 'Richtig! Sehr gut erkannt.',
+          wrongFeedbackPrefix: 'Richtige Antwort: ',
+          translatingQuestion: 'Frage wird übersetzt...',
+          summaryGreat: 'Hervorragende Leistung!',
+          summaryGood: 'Guter Fortschritt!',
+          summaryKeepGoing: 'Weiter üben!',
+          summaryMixed: 'Gemischte Runde abgeschlossen.',
+          summarySystemDone: '{name} abgeschlossen.',
+          statCorrect: 'Richtig',
+          statAccuracy: 'Genauigkeit',
+          statMaxStreak: 'Max. Serie',
+          retryRoundBtn: 'Noch eine Runde üben',
+          changeCatBtn: 'Kategorie oder Stufe ändern',
+          fallbackAnatomy: 'Anatomie',
+          fallbackDesc: 'Anatomiefragen'
+        },
+        ru: {
+          pageTitle: 'Prysma — Анатомия',
+          startBtn: 'Начать',
+          alreadyHaveAccount: 'Уже есть аккаунт? Войти',
+          noAccountSignup: 'Нет аккаунта? Создать аккаунт',
+          anatomyAria: 'Знания анатомии',
+          anatomyHeading: 'Насколько хорошо вы знаете анатомию?',
+          anatomySub: 'Выберите свой уровень от 1 до 10',
+          anatomySliderAria: 'Уровень знаний анатомии от 1 до 10',
+          continueBtn: 'Продолжить',
+          tierBeginner: 'Новичок',
+          tierIntermediate: 'Средний',
+          tierAdvanced: 'Продвинутый',
+          tierExpert: 'Эксперт',
+          authSignupTitle: 'Создайте аккаунт',
+          authSignupSub: 'Сохраните прогресс перед началом',
+          authLoginTitle: 'Вход',
+          authLoginSub: 'Войдите в свой аккаунт Prysma',
+          emailLabel: 'Электронная почта',
+          emailPlaceholder: 'you@example.com',
+          passwordLabel: 'Пароль',
+          passwordPlaceholderSignup: 'Минимум 8 символов',
+          passwordPlaceholderLogin: 'Ваш пароль',
+          confirmPasswordLabel: 'Подтвердите пароль',
+          confirmPasswordPlaceholder: 'Повторите пароль',
+          pwRuleLength: 'Минимум 8 символов',
+          pwRuleUpper: '1 заглавная (A-Z)',
+          pwRuleLower: '1 строчная (a-z)',
+          pwRuleDigit: '1 цифра (0-9)',
+          pwRuleSymbol: '1 символ (!@#$)',
+          pwRuleMatch: 'Совпадают',
+          termsPrefix: 'Я принимаю',
+          privacyLink: 'Политику конфиденциальности',
+          termsAnd: 'и',
+          termsLink: 'Условия использования',
+          createAccountBtn: 'Создать аккаунт',
+          loginBtn: 'Войти',
+          sendingCode: 'Отправка кода...',
+          loggingIn: 'Вход...',
+          otpTitle: 'Подтвердите почту',
+          otpSubPrefix: 'Введите код, отправленный на ',
+          otpVerifyBtn: 'Подтвердить и войти',
+          verifying: 'Проверка...',
+          changeEmailBtn: 'Сменить почту',
+          resendCodeBtn: 'Отправить код снова',
+          resendCooldown: 'Повторить ({s}с)',
+          codeResentTo: 'Код отправлен повторно на {email}',
+          errAlreadyRegistered: 'Эта почта уже зарегистрирована. Нажмите «Войти» ниже.',
+          errInvalidCreds: 'Неверная почта или пароль.',
+          errEmailNotConfirmed: 'Почта ещё не подтверждена. Проверьте входящие.',
+          errRateLimit: 'Слишком много попыток подряд. Подождите минуту и повторите.',
+          errInvalidOtp: 'Неверный или истёкший код. Проверьте почту или запросите новый.',
+          errPw6: 'Пароль должен содержать не менее 6 символов.',
+          errGenericOp: 'Не удалось выполнить операцию. Попробуйте снова.',
+          errInvalidEmail: 'Введите корректный адрес электронной почты.',
+          errAcceptTerms: 'Необходимо принять политику конфиденциальности и условия использования.',
+          errPwLength: 'Пароль должен содержать от 8 до 32 символов.',
+          errPwRules: 'Добавьте минимум 1 заглавную, 1 строчную букву, 1 цифру и 1 символ.',
+          errPwMatch: 'Пароли не совпадают.',
+          errEnterPw: 'Введите пароль.',
+          errNoSupabase: 'Нет подключения к Supabase. Проверьте интернет и повторите.',
+          errOtpShort: 'Введите полный код из письма.',
+          legalTitleDefault: 'Политика и Условия',
+          closeBtn: 'Закрыть',
+          privacyBody1: 'В <strong>Prysma</strong> мы собираем только данные, необходимые для создания аккаунта и персонализации обучения (почта, имя пользователя, аватар, возраст, обращение и уровень анатомии).',
+          privacyBody2: 'Ваши данные надёжно хранятся в Supabase и никогда не продаются третьим лицам. Вы можете выйти или удалить аккаунт в любое время.',
+          termsBody1: 'Создавая аккаунт в <strong>Prysma</strong>, вы соглашаетесь использовать приложение в образовательных целях и выбирать корректное имя пользователя и фото.',
+          termsBody2: 'Материалы по анатомии носят учебный характер и не заменяют профессиональную медицинскую диагностику или консультацию.',
+          onbStep1Title: 'Выберите имя пользователя',
+          onbStep1Sub: 'Так вас будут видеть в Prysma',
+          onbUsernameLabel: 'Имя пользователя',
+          onbUsernamePlaceholder: 'напр. dr_anatomy',
+          onbUserMin3: 'Минимум 3 символа.',
+          onbUserChars: 'Только буквы, цифры, точки и дефисы.',
+          onbUserChecking: 'Проверка доступности...',
+          onbUserTaken: 'Это имя пользователя уже занято.',
+          onbUserOk: '✓ Доступно',
+          onbStep2Title: 'Фото профиля',
+          onbStep2Sub: 'Выберите аватар или загрузите фото',
+          onbUploadPhoto: 'Загрузить фото с устройства',
+          onbPhotoOptimizing: 'Оптимизация изображения...',
+          onbPhotoReady: 'Фото готово ({kb} КБ)',
+          onbPhotoErr: 'Не удалось обработать фото.',
+          onbStep3Title: 'Расскажите о себе',
+          onbStep3Sub: 'Чтобы настроить приложение под вас',
+          onbAgeLabel: 'Сколько вам лет?',
+          onbAgePlaceholder: 'Напр. 20',
+          onbGenderLabel: 'Как к вам обращаться?',
+          genderMale: 'Мужчина',
+          genderFemale: 'Женщина',
+          genderPreferNot: 'Предпочитаю не указывать',
+          errValidAge: 'Введите корректный возраст (от 5 до 120).',
+          errSelectGender: 'Выберите вариант обращения.',
+          onbStep4Title: 'Откуда вы узнали о Prysma?',
+          onbStep4Sub: 'Выберите вариант для завершения',
+          discSocial: 'Соцсети',
+          discChat: 'WhatsApp или Discord',
+          discWordOfMouth: 'От знакомых',
+          discOwn: 'Нашёл самостоятельно',
+          errSelectDiscovery: 'Выберите, откуда вы узнали о Prysma.',
+          onbFinishBtn: 'Начать в Prysma',
+          saving: 'Сохранение...',
+          defaultUser: 'Пользователь',
+          defaultGuest: 'Гость',
+          defaultUsername: '@пользователь',
+          mainMenuLabel: 'Главное меню',
+          editAvatarBtn: 'Изменить аватар',
+          logoutBtn: 'Выйти',
+          loggedOutToast: 'Вы вышли из аккаунта',
+          startLessonBtn: 'Начать урок',
+          drawerStreak: 'Серия дней',
+          drawerItems: 'Предметы',
+          drawerKnowledge: 'Знания',
+          drawerSettings: 'Настройки',
+          toastItemsSoon: 'Предметы: скоро',
+          toastAnatomyLevel: 'Ваш уровень анатомии: {lvl}/10 ({tier})',
+          streakTitle: 'Ваша серия',
+          daySingular: 'день',
+          dayPlural: 'дней',
+          streakStarted: 'Серия начата {date}',
+          streakDoneToday: ' · Выполнено сегодня!',
+          streakDoToday: ' · Пройдите урок сегодня, чтобы сохранить её',
+          streakBroken: 'Серия прервалась из-за пропущенного дня. Пройдите урок сегодня, чтобы начать заново!',
+          streakZero: 'Вы ещё не начали серию. Пройдите первый урок сегодня.',
+          streakStartTag: 'Старт',
+          streakRuleHint: 'Проходите по уроку каждый день, чтобы зажигать огонёк. Если пропустить день, серия обнулится.',
+          shortMonths: ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'],
+          avatarUploadHint: 'Загрузить фото (сжатие до < 100 КБ)',
+          avatarCompressing: 'Сжатие фото до 100 КБ...',
+          avatarCompressed: 'Фото сжато ({kb} КБ)',
+          avatarProcessErr: 'Не удалось обработать изображение.',
+          saveAvatarBtn: 'Сохранить аватар',
+          avatarUpdatedToast: 'Аватар обновлён',
+          settingsTitle: 'Настройки',
+          settingsLangHeading: 'Язык',
+          settingsLangDesc: 'Меняет язык всего приложения и автоматически переводит вопросы и ответы без дублирования базы.',
+          settingsCacheInfo: 'Переводов в кэше: {n}',
+          settingsClearCache: 'Очистить кэш переводов',
+          settingsCacheCleared: 'Кэш переводов очищен',
+          settingsLangChanged: 'Язык изменён на {lang}',
+          exitPrompt: 'Выйти из приложения?',
+          chooseLessonTitle: 'Выбор урока',
+          loadingBank: 'Загрузка банка вопросов...',
+          syncingSupabase: 'Синхронизация с Supabase...',
+          noQuestionsSupabase: 'Вопросы в Supabase не найдены.',
+          emptyBankHint: 'Проверьте подключение или загрузите вопросы в anatomy_questions.',
+          noQuestionsAvail: 'Нет доступных вопросов',
+          questionsReady: '{n} вопросов готово в Supabase ({c} {catWord})',
+          catSingular: 'категория',
+          catPlural: 'категорий',
+          categoryHeading: 'Категория',
+          allCategoriesName: 'Все категории',
+          allCategoriesDesc: 'Умная подборка по всем темам',
+          difficultyHeading: 'Уровень сложности',
+          diffAll: 'Все (1–10)',
+          diffBeginner: 'Новичок (1–3)',
+          diffIntermediate: 'Средний (4–6)',
+          diffAdvanced: 'Продвинутый (7–8)',
+          diffExpert: 'Эксперт (9–10)',
+          countHeading: 'Вопросов в раунде',
+          countN: '{n} вопросов',
+          startPractice: 'Начать практику',
+          startPracticeCount: 'Начать практику ({a} из {b})',
+          noQuestionsFilter: 'Нет вопросов по этому фильтру',
+          noQuestionsFilterToast: 'Для этого фильтра нет доступных вопросов.',
+          refreshingToast: 'Обновление вопросов из Supabase...',
+          levelWord: 'Уровень',
+          checkBtn: 'Проверить',
+          nextBtn: 'Далее',
+          viewResultsBtn: 'Показать результаты',
+          correctFeedback: 'Верно! Отличное определение.',
+          wrongFeedbackPrefix: 'Правильный ответ: ',
+          translatingQuestion: 'Перевод вопроса...',
+          summaryGreat: 'Превосходный результат!',
+          summaryGood: 'Хороший прогресс!',
+          summaryKeepGoing: 'Продолжайте практиковаться!',
+          summaryMixed: 'Смешанный раунд завершён.',
+          summarySystemDone: '{name}: завершено.',
+          statCorrect: 'Верно',
+          statAccuracy: 'Точность',
+          statMaxStreak: 'Макс. серия',
+          retryRoundBtn: 'Пройти ещё раунд',
+          changeCatBtn: 'Сменить категорию или уровень',
+          fallbackAnatomy: 'Анатомия',
+          fallbackDesc: 'Вопросы по анатомии'
+        },
+        it: {
+          pageTitle: 'Prysma — Anatomia',
+          startBtn: 'Inizia',
+          alreadyHaveAccount: 'Hai già un account? Accedi',
+          noAccountSignup: 'Non hai un account? Registrati',
+          anatomyAria: 'Conoscenze di anatomia',
+          anatomyHeading: 'Quanto conosci l’anatomia?',
+          anatomySub: 'Scegli il tuo livello da 1 a 10',
+          anatomySliderAria: 'Livello di conoscenze di anatomia da 1 a 10',
+          continueBtn: 'Continua',
+          tierBeginner: 'Principiante',
+          tierIntermediate: 'Intermedio',
+          tierAdvanced: 'Avanzato',
+          tierExpert: 'Esperto',
+          authSignupTitle: 'Crea il tuo account',
+          authSignupSub: 'Salva i tuoi progressi prima di iniziare',
+          authLoginTitle: 'Accedi',
+          authLoginSub: 'Accedi con il tuo account Prysma',
+          emailLabel: 'Email',
+          emailPlaceholder: 'tu@esempio.it',
+          passwordLabel: 'Password',
+          passwordPlaceholderSignup: 'Minimo 8 caratteri',
+          passwordPlaceholderLogin: 'La tua password',
+          confirmPasswordLabel: 'Conferma password',
+          confirmPasswordPlaceholder: 'Ripeti la password',
+          pwRuleLength: 'Minimo 8 caratteri',
+          pwRuleUpper: '1 maiuscola (A-Z)',
+          pwRuleLower: '1 minuscola (a-z)',
+          pwRuleDigit: '1 numero (0-9)',
+          pwRuleSymbol: '1 simbolo (!@#$)',
+          pwRuleMatch: 'Corrispondono',
+          termsPrefix: 'Accetto la',
+          privacyLink: 'Informativa sulla privacy',
+          termsAnd: 'e i',
+          termsLink: 'Termini e condizioni',
+          createAccountBtn: 'Crea account',
+          loginBtn: 'Accedi',
+          sendingCode: 'Invio codice...',
+          loggingIn: 'Accesso...',
+          otpTitle: 'Conferma la tua email',
+          otpSubPrefix: 'Inserisci il codice inviato a ',
+          otpVerifyBtn: 'Conferma ed entra',
+          verifying: 'Verifica...',
+          changeEmailBtn: 'Cambia email',
+          resendCodeBtn: 'Invia di nuovo il codice',
+          resendCooldown: 'Reinvia ({s}s)',
+          codeResentTo: 'Codice reinviato a {email}',
+          errAlreadyRegistered: 'Questa email è già registrata. Tocca "Accedi" in basso.',
+          errInvalidCreds: 'Email o password non corretti.',
+          errEmailNotConfirmed: 'La tua email non è ancora stata confermata. Controlla la posta.',
+          errRateLimit: 'Troppi tentativi consecutivi. Attendi un minuto e riprova.',
+          errInvalidOtp: 'Codice non valido o scaduto. Controlla l’email o richiedine uno nuovo.',
+          errPw6: 'La password deve avere almeno 6 caratteri.',
+          errGenericOp: 'Impossibile completare l’operazione. Riprova.',
+          errInvalidEmail: 'Inserisci un indirizzo email valido.',
+          errAcceptTerms: 'Devi accettare la privacy e i termini e condizioni.',
+          errPwLength: 'La password deve essere tra 8 e 32 caratteri.',
+          errPwRules: 'Includi almeno 1 maiuscola, 1 minuscola, 1 numero e 1 simbolo.',
+          errPwMatch: 'Le password non coincidono.',
+          errEnterPw: 'Inserisci la tua password.',
+          errNoSupabase: 'Nessuna connessione a Supabase. Controlla internet e riprova.',
+          errOtpShort: 'Inserisci il codice completo ricevuto via email.',
+          legalTitleDefault: 'Privacy e Termini',
+          closeBtn: 'Chiudi',
+          privacyBody1: 'Su <strong>Prysma</strong> raccogliamo solo i dati necessari per creare il tuo account e personalizzare l’apprendimento (email, username, avatar, età, genere e livello di anatomia).',
+          privacyBody2: 'I tuoi dati sono archiviati in sicurezza su Supabase e non vengono mai venduti a terzi. Puoi uscire o richiedere la cancellazione dell’account in qualsiasi momento.',
+          termsBody1: 'Creando un account su <strong>Prysma</strong> accetti di usare l’app a scopo educativo e di rispettare la community scegliendo un nome utente e una foto appropriati.',
+          termsBody2: 'I contenuti di anatomia hanno scopo didattico e di studio; non sostituiscono diagnosi né consulenze mediche professionali.',
+          onbStep1Title: 'Scegli il tuo nome utente',
+          onbStep1Sub: 'Così ti vedranno dentro Prysma',
+          onbUsernameLabel: 'Nome utente',
+          onbUsernamePlaceholder: 'es. dr_anatomia',
+          onbUserMin3: 'Minimo 3 caratteri.',
+          onbUserChars: 'Solo lettere, numeri, punti o trattini.',
+          onbUserChecking: 'Verifica disponibilità...',
+          onbUserTaken: 'Questo nome utente è già in uso.',
+          onbUserOk: '✓ Disponibile',
+          onbStep2Title: 'La tua foto profilo',
+          onbStep2Sub: 'Scegli un avatar o carica una foto',
+          onbUploadPhoto: 'Carica foto dal dispositivo',
+          onbPhotoOptimizing: 'Ottimizzazione immagine...',
+          onbPhotoReady: 'Foto pronta ({kb} KB)',
+          onbPhotoErr: 'Impossibile elaborare la foto.',
+          onbStep3Title: 'Parlaci di te',
+          onbStep3Sub: 'Per personalizzare la tua esperienza',
+          onbAgeLabel: 'Quanti anni hai?',
+          onbAgePlaceholder: 'Es. 20',
+          onbGenderLabel: 'Come preferisci essere trattato?',
+          genderMale: 'Uomo',
+          genderFemale: 'Donna',
+          genderPreferNot: 'Preferisco non dirlo',
+          errValidAge: 'Inserisci un’età valida (tra 5 e 120).',
+          errSelectGender: 'Seleziona come preferisci essere trattato.',
+          onbStep4Title: 'Come hai conosciuto Prysma?',
+          onbStep4Sub: 'Seleziona un’opzione per terminare',
+          discSocial: 'Social media',
+          discChat: 'WhatsApp o Discord',
+          discWordOfMouth: 'Passaparola',
+          discOwn: 'L’ho scoperta da solo',
+          errSelectDiscovery: 'Seleziona come hai conosciuto Prysma.',
+          onbFinishBtn: 'Inizia su Prysma',
+          saving: 'Salvataggio...',
+          defaultUser: 'Utente',
+          defaultGuest: 'Ospite',
+          defaultUsername: '@utente',
+          mainMenuLabel: 'Menu principale',
+          editAvatarBtn: 'Modifica avatar',
+          logoutBtn: 'Esci',
+          loggedOutToast: 'Disconnesso',
+          startLessonBtn: 'Inizia lezione',
+          drawerStreak: 'Vedi serie',
+          drawerItems: 'Oggetti',
+          drawerKnowledge: 'Conoscenze',
+          drawerSettings: 'Impostazioni',
+          toastItemsSoon: 'Oggetti: in arrivo',
+          toastAnatomyLevel: 'Il tuo livello di anatomia: {lvl}/10 ({tier})',
+          streakTitle: 'La tua serie',
+          daySingular: 'giorno',
+          dayPlural: 'giorni',
+          streakStarted: 'Serie iniziata il {date}',
+          streakDoneToday: ' · Completata oggi!',
+          streakDoToday: ' · Fai una lezione oggi per non perderla',
+          streakBroken: 'Hai perso la serie saltando un giorno. Completa una lezione oggi per ricominciare!',
+          streakZero: 'Non hai ancora iniziato la tua serie. Completa la prima lezione oggi.',
+          streakStartTag: 'Inizio',
+          streakRuleHint: 'Completa una lezione ogni giorno per accendere la casella del giorno. Se salti un giorno, la serie si azzera.',
+          shortMonths: ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'],
+          avatarUploadHint: 'Carica foto (compressa a < 100 KB)',
+          avatarCompressing: 'Compressione foto sotto i 100 KB...',
+          avatarCompressed: 'Foto compressa ({kb} KB)',
+          avatarProcessErr: 'Impossibile elaborare l’immagine.',
+          saveAvatarBtn: 'Salva avatar',
+          avatarUpdatedToast: 'Avatar aggiornato',
+          settingsTitle: 'Impostazioni',
+          settingsLangHeading: 'Lingua',
+          settingsLangDesc: 'Cambia la lingua di tutta l’app e traduce automaticamente domande e risposte senza duplicare il tuo database.',
+          settingsCacheInfo: 'Traduzioni in cache: {n}',
+          settingsClearCache: 'Svuota cache traduzioni',
+          settingsCacheCleared: 'Cache traduzioni svuotata',
+          settingsLangChanged: 'Lingua cambiata in {lang}',
+          exitPrompt: 'Vuoi uscire dall’applicazione?',
+          chooseLessonTitle: 'Scegli lezione',
+          loadingBank: 'Caricamento banca domande...',
+          syncingSupabase: 'Sincronizzazione con Supabase...',
+          noQuestionsSupabase: 'Nessuna domanda trovata su Supabase.',
+          emptyBankHint: 'Controlla la connessione o carica domande in anatomy_questions.',
+          noQuestionsAvail: 'Nessuna domanda disponibile',
+          questionsReady: '{n} domande pronte su Supabase ({c} {catWord})',
+          catSingular: 'categoria',
+          catPlural: 'categorie',
+          categoryHeading: 'Categoria',
+          allCategoriesName: 'Tutte le categorie',
+          allCategoriesDesc: 'Mix intelligente di tutto il contenuto',
+          difficultyHeading: 'Livello di difficoltà',
+          diffAll: 'Tutti (1–10)',
+          diffBeginner: 'Principiante (1–3)',
+          diffIntermediate: 'Intermedio (4–6)',
+          diffAdvanced: 'Avanzato (7–8)',
+          diffExpert: 'Esperto (9–10)',
+          countHeading: 'Domande per round',
+          countN: '{n} domande',
+          startPractice: 'Inizia pratica',
+          startPracticeCount: 'Inizia pratica ({a} di {b} domande)',
+          noQuestionsFilter: 'Nessuna domanda in questo filtro',
+          noQuestionsFilterToast: 'Nessuna domanda disponibile per questo filtro.',
+          refreshingToast: 'Aggiornamento domande da Supabase...',
+          levelWord: 'Livello',
+          checkBtn: 'Verifica',
+          nextBtn: 'Avanti',
+          viewResultsBtn: 'Vedi risultati',
+          correctFeedback: 'Corretto! Ottima identificazione.',
+          wrongFeedbackPrefix: 'Risposta corretta: ',
+          translatingQuestion: 'Traduzione della domanda...',
+          summaryGreat: 'Ottima padronanza!',
+          summaryGood: 'Buon progresso!',
+          summaryKeepGoing: 'Continua a esercitarti!',
+          summaryMixed: 'Round misto completato.',
+          summarySystemDone: '{name} completato.',
+          statCorrect: 'Corrette',
+          statAccuracy: 'Precisione',
+          statMaxStreak: 'Serie max.',
+          retryRoundBtn: 'Fai un altro round',
+          changeCatBtn: 'Cambia categoria o livello',
+          fallbackAnatomy: 'Anatomia',
+          fallbackDesc: 'Domande di anatomia'
+        }
+      };
+
+      // Nombres y descripciones localizados para todas las categorías de Prysma
+      const CATEGORY_META = {
+        muscular: {
+          icon: '💪',
+          name: { es: 'Sistema Muscular', en: 'Muscular System', pt: 'Sistema Muscular', zh: '肌肉系统', fr: 'Système Musculaire', ja: '筋系', de: 'Muskelsystem', ru: 'Мышечная система', it: 'Sistema Muscolare' },
+          desc: { es: 'Músculos, acciones, inserciones y clínica', en: 'Muscles, actions, insertions & clinical pearls', pt: 'Músculos, ações, inserções e clínica', zh: '肌肉、功能、起止点与临床', fr: 'Muscles, actions, insertions et clinique', ja: '筋肉、作用、起始停止と臨床', de: 'Muskeln, Funktionen, Ansätze & Klinik', ru: 'Мышцы, функции, прикрепления и клиника', it: 'Muscoli, azioni, inserzioni e clinica' }
+        },
+        oseo: {
+          icon: '🦴',
+          name: { es: 'Sistema Óseo', en: 'Skeletal System', pt: 'Sistema Ósseo', zh: '骨骼系统', fr: 'Système Squelettique', ja: '骨格系', de: 'Skelettsystem', ru: 'Костная система', it: 'Sistema Scheletrico' },
+          desc: { es: 'Huesos, relieves palpables y osteología clínica', en: 'Bones, bony landmarks & clinical osteology', pt: 'Ossos, relevos palpáveis e osteologia clínica', zh: '骨骼、骨性标志与临床骨学', fr: 'Os, reliefs palpables et ostéologie clinique', ja: '骨、触診指標、臨床骨学', de: 'Knochen, tastbare Strukturen & Osteologie', ru: 'Кости, ориентиры и клиническая остеология', it: 'Ossa, reperi palpabili e osteologia clinica' }
+        },
+        articular: {
+          icon: '⚙️',
+          name: { es: 'Sistema Articular', en: 'Articular System', pt: 'Sistema Articular', zh: '关节系统', fr: 'Système Articulaire', ja: '関節系', de: 'Gelenksystem', ru: 'Суставная система', it: 'Sistema Articolare' },
+          desc: { es: 'Articulaciones, ligamentos y biomecánica', en: 'Joints, ligaments & biomechanics', pt: 'Articulações, ligamentos e biomecânica', zh: '关节、韧带与生物力学', fr: 'Articulations, ligaments et biomécanique', ja: '関節、靱帯とバイオメカニクス', de: 'Gelenke, Bänder & Biomechanik', ru: 'Суставы, связки и биомеханика', it: 'Articolazioni, legamenti e biomeccanica' }
+        },
+        articulaciones: {
+          icon: '⚙️',
+          name: { es: 'Articulaciones', en: 'Joints & Ligaments', pt: 'Articulações', zh: '关节与韧带', fr: 'Articulations', ja: '関節と靱帯', de: 'Gelenke & Bänder', ru: 'Суставы и связки', it: 'Articolazioni' },
+          desc: { es: 'Clasificación articular, cápsulas y ligamentos', en: 'Joint types, capsules & ligaments', pt: 'Classificação articular, cápsulas e ligamentos', zh: '关节分类、关节囊与韧带', fr: 'Types articulaires, capsules et ligaments', ja: '関節の分類、関節包と靱帯', de: 'Gelenktypen, Kapseln & Bänder', ru: 'Типы суставов, капсулы и связки', it: 'Tipi articolari, capsule e legamenti' }
+        },
+        nervioso: {
+          icon: '⚡',
+          name: { es: 'Sistema Nervioso', en: 'Nervous System', pt: 'Sistema Nervoso', zh: '神经系统', fr: 'Système Nerveux', ja: '神経系', de: 'Nervensystem', ru: 'Нервная система', it: 'Sistema Nervoso' },
+          desc: { es: 'Plexos, nervios periféricos y dermatomas', en: 'Plexuses, peripheral nerves & dermatomes', pt: 'Plexos, nervos periféricos e dermátomos', zh: '神经丛、周围神经与皮节', fr: 'Plexus, nerfs périphériques et dermatomes', ja: '神経叢、末梢神経とデルマトーム', de: 'Plexus, periphere Nerven & Dermatome', ru: 'Сплетения, периферические нервы и дерматомы', it: 'Plessi, nervi periferici e dermatomeri' }
+        },
+        cardiovascular: {
+          icon: '❤️',
+          name: { es: 'Sistema Cardiovascular', en: 'Cardiovascular System', pt: 'Sistema Cardiovascular', zh: '心血管系统', fr: 'Système Cardiovasculaire', ja: '循環器系', de: 'Herz-Kreislauf-System', ru: 'Сердечно-сосудистая система', it: 'Sistema Cardiovascolare' },
+          desc: { es: 'Corazón, arterias y circulación', en: 'Heart, arteries & circulation', pt: 'Coração, artérias e circulação', zh: '心脏、动脉与血液循环', fr: 'Cœur, artères et circulation', ja: '心臓、動脈と血液循環', de: 'Herz, Arterien & Kreislauf', ru: 'Сердце, артерии и кровообращение', it: 'Cuore, arterie e circolazione' }
+        },
+        respiratorio: {
+          icon: '🫁',
+          name: { es: 'Sistema Respiratorio', en: 'Respiratory System', pt: 'Sistema Respiratório', zh: '呼吸系统', fr: 'Système Respiratoire', ja: '呼吸器系', de: 'Atmungssystem', ru: 'Дыхательная система', it: 'Sistema Respiratorio' },
+          desc: { es: 'Vías aéreas y mecánica ventilatoria', en: 'Airways & ventilatory mechanics', pt: 'Vias aéreas e mecânica ventilatória', zh: '呼吸道与通气力学', fr: 'Voies aériennes et mécanique ventilatoire', ja: '気道と換気力学', de: 'Atemwege & Atemmechanik', ru: 'Дыхательные пути и механика дыхания', it: 'Vie aeree e meccanica ventilatoria' }
+        },
+        odontologia: {
+          icon: '🦷',
+          name: { es: 'Odontología', en: 'Dentistry & Oral Anatomy', pt: 'Odontologia', zh: '口腔与牙科解剖', fr: 'Odontologie', ja: '歯科・口腔解剖', de: 'Zahnmedizin', ru: 'Стоматология', it: 'Odontoiatria' },
+          desc: { es: 'Dientes, raíces, pulpa, nervios y periodonto', en: 'Teeth, roots, pulp, nerves & periodontium', pt: 'Dentes, raízes, polpa, nervos e periodonto', zh: '牙齿、牙根、牙髓、神经与牙周', fr: 'Dents, racines, pulpe, nerfs et parodonte', ja: '歯、歯根、歯髄、神経と歯周組織', de: 'Zähne, Wurzeln, Pulpa, Nerven & Parodont', ru: 'Зубы, корни, пульпа, нервы и пародонт', it: 'Denti, radici, polpa, nervi e parodonto' }
+        },
+        biomecanica: {
+          icon: '📐',
+          name: { es: 'Biomecánica', en: 'Biomechanics', pt: 'Biomecânica', zh: '生物力学', fr: 'Biomécanique', ja: 'バイオメカニクス', de: 'Biomechanik', ru: 'Биомеханика', it: 'Biomeccanica' },
+          desc: { es: 'Palancas, torques, marcha y kinesiología', en: 'Levers, torque, gait & kinesiology', pt: 'Alavancas, torque, marcha e cinesiologia', zh: '杠杆、力矩、步态与运动学', fr: 'Leviers, couples, marche et kinésiologie', ja: 'てこ、トルク、歩行と運動学', de: 'Hebel, Drehmoment, Gang & Kinesiologie', ru: 'Рычаги, момент силы, походка и кинезиология', it: 'Leve, torque, cammino e chinesiologia' }
+        },
+        electroterapia: {
+          icon: '🔌',
+          name: { es: 'Electroterapia', en: 'Electrotherapy', pt: 'Eletroterapia', zh: '电疗与理疗', fr: 'Électrothérapie', ja: '電気療法', de: 'Elektrotherapie', ru: 'Электротерапия', it: 'Elettroterapia' },
+          desc: { es: 'TENS, EMS, corrientes y dosificación clínica', en: 'TENS, EMS, currents & clinical dosing', pt: 'TENS, EMS, correntes e dosagem clínica', zh: 'TENS、EMS、电流与临床参数', fr: 'TENS, EMS, courants et dosage clinique', ja: 'TENS、EMS、電流と臨床設定', de: 'TENS, EMS, Stromformen & Dosierung', ru: 'TENS, EMS, токи и клиническая дозировка', it: 'TENS, EMS, correnti e dosaggio clinico' }
+        },
+        casos_clinicos: {
+          icon: '🩺',
+          name: { es: 'Casos Clínicos', en: 'Clinical Cases', pt: 'Casos Clínicos', zh: '临床病例', fr: 'Cas Cliniques', ja: '臨床症例', de: 'Klinische Fälle', ru: 'Клинические случаи', it: 'Casi Clinici' },
+          desc: { es: 'Diagnóstico funcional y razonamiento clínico', en: 'Functional diagnosis & clinical reasoning', pt: 'Diagnóstico funcional e raciocínio clínico', zh: '功能诊断与临床推理', fr: 'Diagnostic fonctionnel et raisonnement clinique', ja: '機能診断と臨床推論', de: 'Funktionsdiagnostik & klinisches Denken', ru: 'Функциональная диагностика и клиника', it: 'Diagnosi funzionale e ragionamento clinico' }
+        },
+        movimiento_basico: {
+          icon: '🏃',
+          name: { es: 'Movimiento Básico', en: 'Basic Movement', pt: 'Movimento Básico', zh: '基础运动', fr: 'Mouvement de Base', ja: '基本動作', de: 'Grundbewegungen', ru: 'Базовые движения', it: 'Movimento di Base' },
+          desc: { es: 'Planos, ejes y movimientos fundamentales', en: 'Planes, axes & fundamental movements', pt: 'Planos, eixos e movimentos fundamentais', zh: '解剖面、轴与基本运动', fr: 'Plans, axes et mouvements fondamentaux', ja: '運動面、軸と基本運動', de: 'Ebenen, Achsen & Grundbewegungen', ru: 'Плоскости, оси и основные движения', it: 'Piani, assi e movimenti fondamentali' }
+        },
+        reproductor: {
+          icon: '🧬',
+          name: { es: 'Sistema Reproductor', en: 'Reproductive System', pt: 'Sistema Reprodutor', zh: '生殖系统', fr: 'Système Reproducteur', ja: '生殖器系', de: 'Fortpflanzungssystem', ru: 'Репродуктивная система', it: 'Sistema Riproduttivo' },
+          desc: { es: 'Anatomía pélvica y órganos reproductores', en: 'Pelvic anatomy & reproductive organs', pt: 'Anatomia pélvica e órgãos reprodutores', zh: '盆腔解剖与生殖器官', fr: 'Anatomie pelvienne et organes reproducteurs', ja: '骨盤解剖と生殖器官', de: 'Beckenanatomie & Fortpflanzungsorgane', ru: 'Анатомия таза и репродуктивные органы', it: 'Anatomia pelvica e organi riproduttivi' }
+        },
+        sentidos: {
+          icon: '👁️',
+          name: { es: 'Órganos de los Sentidos', en: 'Sensory Organs', pt: 'Órgãos dos Sentidos', zh: '感觉器官', fr: 'Organes des Sens', ja: '感覚器', de: 'Sinnesorgane', ru: 'Органы чувств', it: 'Organi di Senso' },
+          desc: { es: 'Ojo, oído, olfato, gusto y vías sensitivas', en: 'Eye, ear, smell, taste & sensory pathways', pt: 'Olho, ouvido, olfato, paladar e vias sensitivas', zh: '眼、耳、嗅觉、味觉与感觉传导路', fr: 'Œil, oreille, odorat, goût et voies sensorielles', ja: '眼、耳、嗅覚、味覚と感覚路', de: 'Auge, Ohr, Geruch, Geschmack & Bahnen', ru: 'Глаз, ухо, обоняние, вкус и пути', it: 'Occhio, orecchio, olfatto, gusto e vie sensitive' }
+        },
+        cavidades: {
+          icon: '🩻',
+          name: { es: 'Cavidades Corporales', en: 'Body Cavities', pt: 'Cavidades Corporais', zh: '体腔', fr: 'Cavités Corporelles', ja: '体腔', de: 'Körperhöhlen', ru: 'Полости тела', it: 'Cavità Corporee' },
+          desc: { es: 'Cavidad craneal, torácica, abdominal y pélvica', en: 'Cranial, thoracic, abdominal & pelvic cavities', pt: 'Cavidades craniana, torácica, abdominal e pélvica', zh: '颅腔、胸腔、腹腔与盆腔', fr: 'Cavités crânienne, thoracique, abdominale et pelvienne', ja: '頭蓋腔、胸腔、腹腔、骨盤腔', de: 'Schädel-, Brust-, Bauch- & Beckenhöhle', ru: 'Черепная, грудная, брюшная и тазовая полости', it: 'Cavità cranica, toracica, addominale e pelvica' }
+        },
+        terminologia: {
+          icon: '📖',
+          name: { es: 'Terminología Anatómica', en: 'Anatomical Terminology', pt: 'Terminologia Anatômica', zh: '解剖学术语', fr: 'Terminologie Anatomique', ja: '解剖学用語', de: 'Anatomische Terminologie', ru: 'Анатомическая терминология', it: 'Terminologia Anatomica' },
+          desc: { es: 'Posición anatómica, direcciones y prefijos', en: 'Anatomical position, directions & prefixes', pt: 'Posição anatômica, direções e prefixos', zh: '解剖姿势、方位术语与词根', fr: 'Position anatomique, directions et préfixes', ja: '解剖学的立位、方向用語と接頭辞', de: 'Anatomische Lage, Richtungen & Präfixe', ru: 'Анатомическое положение, направления и термины', it: 'Posizione anatomica, direzioni e prefissi' }
+        },
+        superficie: {
+          icon: '✋',
+          name: { es: 'Anatomía de Superficie', en: 'Surface Anatomy', pt: 'Anatomia de Superfície', zh: '体表解剖', fr: 'Anatomie de Surface', ja: '体表解剖学', de: 'Oberflächenanatomie', ru: 'Поверхностная анатомия', it: 'Anatomia di Superficie' },
+          desc: { es: 'Reparos palpables y referencias externas', en: 'Palpable landmarks & external references', pt: 'Marcos palpáveis e referências externas', zh: '体表标志与触诊定位', fr: 'Repères palpables et références externes', ja: '触診可能な指標と体表基準', de: 'Tastbare Orientierungspunkte', ru: 'Пальпируемые ориентиры поверхности тела', it: 'Reperi palpabili e riferimenti esterni' }
+        },
+        regiones: {
+          icon: '🗺️',
+          name: { es: 'Regiones Corporales', en: 'Body Regions', pt: 'Regiões Corporais', zh: '人体分区', fr: 'Régions Corporelles', ja: '身体部位', de: 'Körperregionen', ru: 'Области тела', it: 'Regioni Corporee' },
+          desc: { es: 'Topografía regional y cuadrantes corporales', en: 'Regional topography & body quadrants', pt: 'Topografia regional e quadrantes corporais', zh: '局部解剖分区与象限', fr: 'Topographie régionale et quadrants', ja: '局所解剖と身体区分', de: 'Regionale Topografie & Quadranten', ru: 'Региональная топография и квадранты', it: 'Topografia regionale e quadranti' }
+        },
+        miembro_superior: {
+          icon: '🦾',
+          name: { es: 'Miembro Superior', en: 'Upper Limb', pt: 'Membro Superior', zh: '上肢解剖', fr: 'Membre Supérieur', ja: '上肢', de: 'Obere Extremität', ru: 'Верхняя конечность', it: 'Arto Superiore' },
+          desc: { es: 'Hombro, brazo, codo, antebrazo y mano', en: 'Shoulder, arm, elbow, forearm & hand', pt: 'Ombro, braço, cotovelo, antebraço e mão', zh: '肩、上臂、肘、前臂与手', fr: 'Épaule, bras, coude, avant-bras et main', ja: '肩、上腕、肘、前腕、手', de: 'Schulter, Arm, Ellenbogen, Unterarm & Hand', ru: 'Плечо, предплечье, локоть и кисть', it: 'Spalla, braccio, gomito, avambraccio e mano' }
+        },
+        miembro_inferior: {
+          icon: '🦵',
+          name: { es: 'Miembro Inferior', en: 'Lower Limb', pt: 'Membro Inferior', zh: '下肢解剖', fr: 'Membre Inférieur', ja: '下肢', de: 'Untere Extremität', ru: 'Нижняя конечность', it: 'Arto Inferiore' },
+          desc: { es: 'Cadera, muslo, rodilla, pierna y pie', en: 'Hip, thigh, knee, leg & foot', pt: 'Quadril, coxa, joelho, perna e pé', zh: '髋、大腿、膝、小腿与足', fr: 'Hanche, cuisse, genou, jambe et pied', ja: '股関節、大腿、膝、下腿、足', de: 'Hüfte, Oberschenkel, Knie, Unterschenkel & Fuß', ru: 'Тазобедренный сустав, бедро, колено и стопа', it: 'Anca, coscia, ginocchio, gamba e piede' }
+        },
+        columna_tronco: {
+          icon: '🧍',
+          name: { es: 'Columna y Tronco', en: 'Spine & Trunk', pt: 'Coluna e Tronco', zh: '脊柱与躯干', fr: 'Colonne et Tronc', ja: '脊柱・体幹', de: 'Wirbelsäule & Rumpf', ru: 'Позвоночник и туловище', it: 'Colonna e Tronco' },
+          desc: { es: 'Vértebras, discos, tórax y pared abdominal', en: 'Vertebrae, discs, thorax & abdominal wall', pt: 'Vértebras, discos, tórax e parede abdominal', zh: '椎骨、椎间盘、胸廓与腹壁', fr: 'Vertèbres, disques, thorax et paroi abdominale', ja: '椎骨、椎間板、胸郭、腹壁', de: 'Wirbel, Bandscheiben, Thorax & Bauchwand', ru: 'Позвонки, диски, грудная клетка и живот', it: 'Vertebre, dischi, torace e parete addominale' }
+        },
+        cabeza_cuello: {
+          icon: '🧠',
+          name: { es: 'Cabeza y Cuello', en: 'Head & Neck', pt: 'Cabeça e Pescoço', zh: '头颈部解剖', fr: 'Tête et Cou', ja: '頭頸部', de: 'Kopf & Hals', ru: 'Голова и шея', it: 'Testa e Collo' },
+          desc: { es: 'Cráneo, cara, pares craneales y triángulos cervicales', en: 'Skull, face, cranial nerves & neck triangles', pt: 'Crânio, face, nervos cranianos e triângulos cervicais', zh: '颅骨、面部、脑神经与颈三角', fr: 'Crâne, face, nerfs crâniens et triangles du cou', ja: '頭蓋、顔面、脳神経、頸部三角', de: 'Schädel, Gesicht, Hirnnerven & Halsdreiecke', ru: 'Череп, лицо, черепные нервы и шея', it: 'Cranio, volto, nervi cranici e collo' }
+        },
+        histologia: {
+          icon: '🔬',
+          name: { es: 'Histología', en: 'Histology', pt: 'Histologia', zh: '组织学', fr: 'Histologie', ja: '組織学', de: 'Histologie', ru: 'Гистология', it: 'Istologia' },
+          desc: { es: 'Tejidos epitelial, conectivo, muscular y nervioso', en: 'Epithelial, connective, muscle & nervous tissues', pt: 'Tecidos epitelial, conjuntivo, muscular e nervoso', zh: '上皮、结缔、肌肉与神经组织', fr: 'Tissus épithélial, conjonctif, musculaire et nerveux', ja: '上皮・結合・筋・神経組織', de: 'Epithel-, Binde-, Muskel- & Nervengewebe', ru: 'Эпителиальная, соединительная, мышечная и нервная ткани', it: 'Tessuti epiteliale, connettivo, muscolare e nervoso' }
+        },
+        tegumentario: {
+          icon: '🩹',
+          name: { es: 'Sistema Tegumentario', en: 'Integumentary System', pt: 'Sistema Tegumentar', zh: '被皮系统', fr: 'Système Tégumentaire', ja: '外皮系', de: 'Hautsystem', ru: 'Покровная система', it: 'Sistema Tegumentario' },
+          desc: { es: 'Piel, dermis, anexos y receptores cutáneos', en: 'Skin, dermis, appendages & cutaneous receptors', pt: 'Pele, derme, anexos e receptores cutâneos', zh: '皮肤、真皮、附属器与感受器', fr: 'Peau, derme, annexes et récepteurs cutanés', ja: '皮膚、真皮、付属器と受容器', de: 'Haut, Dermis, Anhangsgebilde & Rezeptoren', ru: 'Кожа, дерма, придатки и рецепторы', it: 'Pelle, derma, annessi e recettori cutanei' }
+        },
+        linfatico: {
+          icon: '🛡️',
+          name: { es: 'Sistema Linfático', en: 'Lymphatic System', pt: 'Sistema Linfático', zh: '淋巴系统', fr: 'Système Lymphatique', ja: 'リンパ系', de: 'Lymphsystem', ru: 'Лимфатическая система', it: 'Sistema Linfatico' },
+          desc: { es: 'Ganglios, vasos linfáticos y drenaje inmune', en: 'Lymph nodes, vessels & immune drainage', pt: 'Linfonodos, vasos linfáticos e drenagem imune', zh: '淋巴结、淋巴管与免疫引流', fr: 'Ganglions, vaisseaux lymphatiques et drainage', ja: 'リンパ節、リンパ管と免疫排出', de: 'Lymphknoten, Lymphgefäße & Drainage', ru: 'Лимфоузлы, сосуды и иммунный дренаж', it: 'Linfonodi, vasi linfatici e drenaggio' }
+        },
+        digestivo: {
+          icon: '🍽️',
+          name: { es: 'Sistema Digestivo', en: 'Digestive System', pt: 'Sistema Digestório', zh: '消化系统', fr: 'Système Digestif', ja: '消化器系', de: 'Verdauungssystem', ru: 'Пищеварительная система', it: 'Sistema Digerente' },
+          desc: { es: 'Tubo digestivo, hígado, páncreas y peritoneo', en: 'GI tract, liver, pancreas & peritoneum', pt: 'Trato digestório, fígado, pâncreas e peritônio', zh: '消化道、肝、胰腺与腹膜', fr: 'Tube digestif, foie, pancréas et péritoine', ja: '消化管、肝臓、膵臓、腹膜', de: 'Verdauungstrakt, Leber, Pankreas & Peritoneum', ru: 'ЖКТ, печень, поджелудочная железа и брюшина', it: 'Apparato digerente, fegato, pancreas e peritoneo' }
+        },
+        urinario: {
+          icon: '💧',
+          name: { es: 'Sistema Urinario', en: 'Urinary System', pt: 'Sistema Urinário', zh: '泌尿系统', fr: 'Système Urinaire', ja: '泌尿器系', de: 'Harnsystem', ru: 'Мочевыделительная система', it: 'Sistema Urinario' },
+          desc: { es: 'Riñones, uréteres, vejiga y nefrona', en: 'Kidneys, ureters, bladder & nephron', pt: 'Rins, ureteres, bexiga e néfron', zh: '肾脏、输尿管、膀胱与肾单位', fr: 'Reins, uretères, vessie et néphron', ja: '腎臓、尿管、膀胱、ネフロン', de: 'Nieren, Harnleiter, Blase & Nephron', ru: 'Почки, мочеточники, мочевой пузырь и нефрон', it: 'Reni, ureteri, vescica e nefrone' }
+        },
+        endocrino: {
+          icon: '🧪',
+          name: { es: 'Sistema Endocrino', en: 'Endocrine System', pt: 'Sistema Endócrino', zh: '内分泌系统', fr: 'Système Endocrinien', ja: '内分泌系', de: 'Endokrines System', ru: 'Эндокринная система', it: 'Sistema Endocrino' },
+          desc: { es: 'Glándulas, ejes hormonales y regulación', en: 'Glands, hormonal axes & regulation', pt: 'Glândulas, eixos hormonais e regulação', zh: '内分泌腺、激素轴与调节', fr: 'Glandes, axes hormonaux et régulation', ja: '内分泌腺、ホルモン軸と調節', de: 'Drüsen, Hormonachsen & Regulation', ru: 'Железы, гормональные оси и регуляция', it: 'Ghiandole, assi ormonali e regolazione' }
+        }
+      };
+
+      let currentLang = 'es';
+      try {
+        const savedLang = localStorage.getItem(LANG_STORAGE_KEY);
+        if (savedLang && I18N[savedLang]) currentLang = savedLang;
+      } catch (e) {}
+
+      function t(key, vars) {
+        const dict = I18N[currentLang] || I18N.es;
+        let str = (dict[key] !== undefined) ? dict[key] : (I18N.es[key] !== undefined ? I18N.es[key] : key);
+        if (vars && typeof str === 'string') {
+          Object.keys(vars).forEach((k) => {
+            str = str.replace(new RegExp('\\{' + k + '\\}', 'g'), String(vars[k]));
+          });
+        }
+        return str;
+      }
+
+      function getLangInfo(code) {
+        return SUPPORTED_LANGUAGES.find((l) => l.code === code) || SUPPORTED_LANGUAGES[0];
+      }
+
+      // --- Caché y motor de traducción automática para preguntas y respuestas ---
+      const qTransMemoryCache = {};
+      const qTransInflight = new Map();
+
+      function loadLangTransCache(lang) {
+        if (qTransMemoryCache[lang]) return qTransMemoryCache[lang];
+        let parsed = {};
+        try {
+          const raw = localStorage.getItem(QTRANS_STORAGE_PREFIX + lang);
+          if (raw) parsed = JSON.parse(raw) || {};
+        } catch (e) {}
+        qTransMemoryCache[lang] = parsed;
+        return parsed;
+      }
+
+      function saveLangTransCache(lang) {
+        const map = qTransMemoryCache[lang];
+        if (!map) return;
+        const keys = Object.keys(map);
+        if (keys.length > MAX_CACHED_Q_PER_LANG) {
+          const dropCount = keys.length - MAX_CACHED_Q_PER_LANG;
+          for (let i = 0; i < dropCount; i++) {
+            delete map[keys[i]];
+          }
+        }
+        try {
+          localStorage.setItem(QTRANS_STORAGE_PREFIX + lang, JSON.stringify(map));
+        } catch (e) {}
+      }
+
+      function getTotalCachedTranslations() {
+        let total = 0;
+        SUPPORTED_LANGUAGES.forEach((l) => {
+          if (l.code === 'es') return;
+          const map = loadLangTransCache(l.code);
+          total += Object.keys(map).length;
+        });
+        return total;
+      }
+
+      function clearAllTranslationCaches() {
+        SUPPORTED_LANGUAGES.forEach((l) => {
+          qTransMemoryCache[l.code] = {};
+          try {
+            localStorage.removeItem(QTRANS_STORAGE_PREFIX + l.code);
+          } catch (e) {}
+        });
+        qTransInflight.clear();
+      }
+
+      function getQuestionCacheKey(q, opts) {
+        if (q && q.id !== undefined && q.id !== null && String(q.id).trim() !== '') {
+          return 'id_' + String(q.id).trim();
+        }
+        const raw = String((q && q.question) || '') + '|' + (opts || []).join('|');
+        let h = 2166136261;
+        for (let i = 0; i < raw.length; i++) {
+          h ^= raw.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return 'h_' + (h >>> 0).toString(36);
+      }
+
+      async function translateSingleViaGTX(text, apiLang) {
+        const url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=es&tl=' +
+          encodeURIComponent(apiLang) + '&dt=t&q=' + encodeURIComponent(text);
+        const resp = await fetch(url);
+        if (!resp.ok) throw new Error('GTX HTTP ' + resp.status);
+        const data = await resp.json();
+        if (!Array.isArray(data) || !Array.isArray(data[0])) throw new Error('GTX bad payload');
+        return data[0].map((seg) => (Array.isArray(seg) && seg[0] ? seg[0] : '')).join('').trim();
+      }
+
+      async function translateSingleViaMyMemory(text, apiLang) {
+        const url = 'https://api.mymemory.translated.net/get?q=' +
+          encodeURIComponent(text) + '&langpair=es|' + encodeURIComponent(apiLang);
+        const resp = await fetch(url);
+        if (!resp.ok) throw new Error('MyMemory HTTP ' + resp.status);
+        const data = await resp.json();
+        const out = data && data.responseData && data.responseData.translatedText;
+        if (!out || typeof out !== 'string') throw new Error('MyMemory bad payload');
+        return out.trim();
+      }
+
+      async function translateTextSafe(text, apiLang) {
+        const clean = String(text || '').trim();
+        if (!clean) return '';
+        try {
+          const r1 = await translateSingleViaGTX(clean, apiLang);
+          if (r1) return r1;
+        } catch (e) {}
+        try {
+          const r2 = await translateSingleViaMyMemory(clean, apiLang);
+          if (r2) return r2;
+        } catch (e) {}
+        return clean;
+      }
+
+      async function translateBatchTexts(texts, lang) {
+        const apiLang = getLangInfo(lang).apiCode;
+        const cleanList = texts.map((s) => String(s || '').trim());
+        const SEP = '\n§§§\n';
+        try {
+          const combined = await translateSingleViaGTX(cleanList.join(SEP), apiLang);
+          const parts = combined.split(/\s*§§§\s*/).map((s) => s.trim());
+          if (parts.length === cleanList.length && parts.every((p, idx) => p.length > 0 || cleanList[idx] === '')) {
+            return parts;
+          }
+        } catch (e) {}
+        // Fallback fiable: traducir cada texto en paralelo si el separador varió
+        return Promise.all(cleanList.map((txt) => translateTextSafe(txt, apiLang)));
+      }
+
+      async function translateQuestionItem(q, opts, lang) {
+        if (!q || lang === 'es') {
+          return { question: String((q && q.question) || ''), options: opts.slice() };
+        }
+        const cache = loadLangTransCache(lang);
+        const key = getQuestionCacheKey(q, opts);
+        if (cache[key] && Array.isArray(cache[key].options) && cache[key].options.length === opts.length) {
+          return cache[key];
+        }
+        const inflightKey = lang + ':' + key;
+        if (qTransInflight.has(inflightKey)) {
+          return qTransInflight.get(inflightKey);
+        }
+        const promise = (async () => {
+          const translatedAll = await translateBatchTexts([q.question || '', ...opts], lang);
+          const result = {
+            question: translatedAll[0] || String(q.question || ''),
+            options: opts.map((orig, i) => translatedAll[i + 1] || orig)
+          };
+          cache[key] = result;
+          saveLangTransCache(lang);
+          return result;
+        })().finally(() => {
+          qTransInflight.delete(inflightKey);
+        });
+        qTransInflight.set(inflightKey, promise);
+        return promise;
+      }
+
+      function prefetchRoundTranslations(pool, lang) {
+        if (!Array.isArray(pool) || lang === 'es') return;
+        const items = pool.slice(1);
+        let cursor = 0;
+        const concurrency = 2;
+        function runWorker() {
+          if (currentLang !== lang) return;
+          if (cursor >= items.length) return;
+          const q = items[cursor++];
+          const opts = parseOptions(q.options);
+          translateQuestionItem(q, opts, lang).catch(() => {}).finally(runWorker);
+        }
+        for (let i = 0; i < Math.min(concurrency, items.length); i++) {
+          runWorker();
+        }
       }
 
       // Motor de sonido suave tipo autotune (Web Audio API, sin archivos externos)
@@ -2600,6 +4784,13 @@
         return 'white';
       }
 
+      function getTierLabel(tier) {
+        if (tier === 'red') return t('tierBeginner');
+        if (tier === 'royal-blue') return t('tierIntermediate');
+        if (tier === 'black') return t('tierAdvanced');
+        return t('tierExpert');
+      }
+
       const tierConfig = {
         'red': {
           glowClass: 'glow-red',
@@ -2713,7 +4904,7 @@
           customTrack.style.backgroundColor = cfg.trackBg;
           customFill.style.backgroundColor = cfg.fillColor;
           customThumb.style.backgroundColor = cfg.fillColor;
-          anatomyBadge.textContent = cfg.badgeText;
+          anatomyBadge.textContent = getTierLabel(tier);
           anatomyBadge.className = cfg.badgeClass;
 
           if (newTickColorTarget(val)) {
@@ -2821,24 +5012,24 @@
       function translateSupabaseError(err) {
         const raw = (err && err.message ? err.message : String(err || '')).toLowerCase();
         if (raw.includes('already registered') || raw.includes('already exists')) {
-          return 'Este correo ya está registrado. Toca "Inicia sesión" abajo.';
+          return t('errAlreadyRegistered');
         }
         if (raw.includes('invalid login credentials')) {
-          return 'Correo o contraseña incorrectos.';
+          return t('errInvalidCreds');
         }
         if (raw.includes('email not confirmed')) {
-          return 'Tu correo aún no ha sido confirmado. Revisa tu bandeja de entrada.';
+          return t('errEmailNotConfirmed');
         }
         if (raw.includes('rate limit') || raw.includes('security purposes') || raw.includes('too many requests')) {
-          return 'Demasiados intentos seguidos. Espera un minuto y vuelve a intentar.';
+          return t('errRateLimit');
         }
         if (raw.includes('token has expired') || raw.includes('invalid') || raw.includes('otp')) {
-          return 'Código inválido o vencido. Revisa el correo o pide uno nuevo.';
+          return t('errInvalidOtp');
         }
         if (raw.includes('password') && raw.includes('6')) {
-          return 'La contraseña debe tener al menos 6 caracteres.';
+          return t('errPw6');
         }
-        return (err && err.message) ? err.message : 'No se pudo completar la operación. Intenta de nuevo.';
+        return (err && err.message) ? err.message : t('errGenericOp');
       }
 
       if (!window.prysmaSupabaseReady) {
@@ -2915,27 +5106,27 @@
         authMode = mode;
         setInlineError(authError, '');
         if (mode === 'signup') {
-          authTitle.textContent = 'Crea tu cuenta';
-          authSubtitle.textContent = 'Guarda tu progreso antes de entrar';
+          authTitle.textContent = t('authSignupTitle');
+          authSubtitle.textContent = t('authSignupSub');
           authConfirmWrap.classList.remove('hidden');
           if (pwRulesBox) pwRulesBox.classList.remove('hidden');
           authPassword.setAttribute('autocomplete', 'new-password');
-          authPassword.setAttribute('placeholder', 'Mínimo 8 caracteres');
-          authSubmitBtn.textContent = 'Crear cuenta';
-          authToggleModeBtn.textContent = '¿Ya tienes cuenta? Inicia sesión';
+          authPassword.setAttribute('placeholder', t('passwordPlaceholderSignup'));
+          authSubmitBtn.textContent = t('createAccountBtn');
+          authToggleModeBtn.textContent = t('alreadyHaveAccount');
           if (termsWrap) termsWrap.classList.remove('hidden');
           evaluatePasswordRules(authPassword.value, authPasswordConfirm.value);
           syncAuthSubmitState();
         } else {
-          authTitle.textContent = 'Inicia sesión';
-          authSubtitle.textContent = 'Entra con tu cuenta de Prysma';
+          authTitle.textContent = t('authLoginTitle');
+          authSubtitle.textContent = t('authLoginSub');
           authConfirmWrap.classList.add('hidden');
           if (pwRulesBox) pwRulesBox.classList.add('hidden');
           if (termsWrap) termsWrap.classList.add('hidden');
           authPassword.setAttribute('autocomplete', 'current-password');
-          authPassword.setAttribute('placeholder', 'Tu contraseña');
-          authSubmitBtn.textContent = 'Iniciar sesión';
-          authToggleModeBtn.textContent = '¿No tienes cuenta? Crear cuenta';
+          authPassword.setAttribute('placeholder', t('passwordPlaceholderLogin'));
+          authSubmitBtn.textContent = t('loginBtn');
+          authToggleModeBtn.textContent = t('noAccountSignup');
           syncAuthSubmitState();
         }
       }
@@ -2955,15 +5146,15 @@
         clearInterval(resendCooldownTimer);
         let remaining = seconds;
         authResendBtn.disabled = true;
-        authResendBtn.textContent = 'Reenviar (' + remaining + 's)';
+        authResendBtn.textContent = t('resendCooldown', { s: remaining });
         resendCooldownTimer = setInterval(() => {
           remaining -= 1;
           if (remaining <= 0) {
             clearInterval(resendCooldownTimer);
             authResendBtn.disabled = false;
-            authResendBtn.textContent = 'Reenviar código';
+            authResendBtn.textContent = t('resendCodeBtn');
           } else {
-            authResendBtn.textContent = 'Reenviar (' + remaining + 's)';
+            authResendBtn.textContent = t('resendCooldown', { s: remaining });
           }
         }, 1000);
       }
@@ -2993,17 +5184,15 @@
         termsCheckbox.addEventListener('change', syncAuthSubmitState);
       }
 
+      let lastLegalKind = 'privacy';
       function openLegalModal(kind) {
+        lastLegalKind = kind;
         if (kind === 'privacy') {
-          legalModalTitle.textContent = 'Políticas de privacidad';
-          legalModalBody.innerHTML =
-            '<p>En <strong>Prysma</strong> recopilamos únicamente los datos necesarios para crear tu cuenta y personalizar tu aprendizaje (correo electrónico, nombre de usuario, avatar, edad, trato preferido y nivel de anatomía).</p>' +
-            '<p>Tus datos se almacenan de forma segura en Supabase y nunca se venden a terceros. Puedes cerrar sesión o solicitar la eliminación de tu cuenta en cualquier momento.</p>';
+          legalModalTitle.textContent = t('privacyLink');
+          legalModalBody.innerHTML = '<p>' + t('privacyBody1') + '</p><p>' + t('privacyBody2') + '</p>';
         } else {
-          legalModalTitle.textContent = 'Términos y condiciones';
-          legalModalBody.innerHTML =
-            '<p>Al crear una cuenta en <strong>Prysma</strong> aceptas usar la aplicación con fines educativos y respetar a la comunidad eligiendo un nombre de usuario y foto de perfil apropiados.</p>' +
-            '<p>El contenido de anatomía tiene carácter educativo y de estudio; no sustituye diagnóstico ni asesoría médica profesional.</p>';
+          legalModalTitle.textContent = t('termsLink');
+          legalModalBody.innerHTML = '<p>' + t('termsBody1') + '</p><p>' + t('termsBody2') + '</p>';
         }
         legalModal.classList.add('visible');
         legalModal.setAttribute('aria-hidden', 'false');
@@ -3253,17 +5442,17 @@
         onbStep1NextBtn.classList.add('auth-submit-locked');
 
         if (clean.length < 3) {
-          onbUsernameStatus.textContent = clean.length ? 'Mínimo 3 caracteres.' : '';
+          onbUsernameStatus.textContent = clean.length ? t('onbUserMin3') : '';
           onbUsernameStatus.className = 'username-status checking';
           return;
         }
         if (!/^[a-zA-Z0-9._-]+$/.test(clean)) {
-          onbUsernameStatus.textContent = 'Solo letras, números, puntos o guiones.';
+          onbUsernameStatus.textContent = t('onbUserChars');
           onbUsernameStatus.className = 'username-status taken';
           return;
         }
 
-        onbUsernameStatus.textContent = 'Verificando disponibilidad...';
+        onbUsernameStatus.textContent = t('onbUserChecking');
         onbUsernameStatus.className = 'username-status checking';
 
         const sb = await getSupabaseClient();
@@ -3275,7 +5464,7 @@
               .ilike('username', clean)
               .limit(1);
             if (!error && Array.isArray(data) && data.length > 0) {
-              onbUsernameStatus.textContent = 'Ese nombre de usuario ya está en uso.';
+              onbUsernameStatus.textContent = t('onbUserTaken');
               onbUsernameStatus.className = 'username-status taken';
               return;
             }
@@ -3283,7 +5472,7 @@
         }
 
         onbUsernameValid = true;
-        onbUsernameStatus.textContent = '✓ Disponible';
+        onbUsernameStatus.textContent = t('onbUserOk');
         onbUsernameStatus.className = 'username-status ok';
         onbStep1NextBtn.disabled = false;
         onbStep1NextBtn.classList.remove('auth-submit-locked');
@@ -3307,15 +5496,15 @@
       onbPhotoInput.addEventListener('change', async () => {
         const file = onbPhotoInput.files && onbPhotoInput.files[0];
         if (!file) return;
-        onbPhotoInfo.textContent = 'Optimizando imagen...';
+        onbPhotoInfo.textContent = t('onbPhotoOptimizing');
         try {
           const { dataUrl, byteSize } = await compressImageUnder100KB(file);
           onbSelectedAvatar = { type: 'photo', value: dataUrl };
           syncAvatarGridSelection(onbAvatarGrid, 'photo', '');
           renderAvatarContent(onbAvatarPreview, 'photo', dataUrl, false);
-          onbPhotoInfo.textContent = 'Foto lista (' + Math.max(1, Math.round(byteSize / 1024)) + ' KB)';
+          onbPhotoInfo.textContent = t('onbPhotoReady', { kb: Math.max(1, Math.round(byteSize / 1024)) });
         } catch (err) {
-          onbPhotoInfo.textContent = 'No se pudo procesar la foto.';
+          onbPhotoInfo.textContent = t('onbPhotoErr');
         }
         onbPhotoInput.value = '';
       });
@@ -3333,11 +5522,11 @@
       onbStep3NextBtn.addEventListener('click', () => {
         const ageNum = parseInt(onbAgeInput.value, 10);
         if (!ageNum || ageNum < 5 || ageNum > 120) {
-          setInlineError(onbStep3Error, 'Ingresa una edad válida (entre 5 y 120).');
+          setInlineError(onbStep3Error, t('errValidAge'));
           return;
         }
         if (!onbSelectedGender) {
-          setInlineError(onbStep3Error, 'Selecciona cómo quieres ser tratado.');
+          setInlineError(onbStep3Error, t('errSelectGender'));
           return;
         }
         setInlineError(onbStep3Error, '');
@@ -3354,12 +5543,12 @@
 
       onbFinishBtn.addEventListener('click', async () => {
         if (!onbSelectedDiscovery) {
-          setInlineError(onbStep4Error, 'Selecciona cómo conociste Prysma.');
+          setInlineError(onbStep4Error, t('errSelectDiscovery'));
           return;
         }
         setInlineError(onbStep4Error, '');
         onbFinishBtn.disabled = true;
-        onbFinishBtn.textContent = 'Guardando...';
+        onbFinishBtn.textContent = t('saving');
 
         const username = onbUsernameInput.value.trim();
         const age = parseInt(onbAgeInput.value, 10);
@@ -3412,11 +5601,11 @@
         }
 
         onbFinishBtn.disabled = false;
-        onbFinishBtn.textContent = 'Comenzar en Prysma';
+        onbFinishBtn.textContent = t('onbFinishBtn');
         onboardingView.classList.add('hidden');
         profileUsernameText.textContent = '@' + username;
         applyAvatarToHeader();
-        openMainMenu(onbPendingEmail || 'Usuario');
+        openMainMenu(onbPendingEmail || t('defaultUser'));
       });
 
       // --- Modal de edición de avatar desde el menú de cuenta ---
@@ -3469,15 +5658,15 @@
       modalPhotoInput.addEventListener('change', async () => {
         const file = modalPhotoInput.files && modalPhotoInput.files[0];
         if (!file) return;
-        modalPhotoInfo.textContent = 'Comprimiendo foto a menos de 100 KB...';
+        modalPhotoInfo.textContent = t('avatarCompressing');
         try {
           const { dataUrl, byteSize } = await compressImageUnder100KB(file);
           modalDraftAvatar = { type: 'photo', value: dataUrl };
           syncAvatarGridSelection(modalAvatarGrid, 'photo', '');
           renderAvatarContent(modalAvatarPreview, 'photo', dataUrl, false);
-          modalPhotoInfo.textContent = 'Foto comprimida (' + Math.max(1, Math.round(byteSize / 1024)) + ' KB)';
+          modalPhotoInfo.textContent = t('avatarCompressed', { kb: Math.max(1, Math.round(byteSize / 1024)) });
         } catch (err) {
-          modalPhotoInfo.textContent = 'No se pudo procesar la imagen.';
+          modalPhotoInfo.textContent = t('avatarProcessErr');
         }
         modalPhotoInput.value = '';
       });
@@ -3487,7 +5676,7 @@
         currentUserProfile.avatarValue = modalDraftAvatar.value;
         applyAvatarToHeader();
         closeAvatarModal();
-        showToast('Avatar actualizado');
+        showToast(t('avatarUpdatedToast'));
 
         const sb = await getSupabaseClient();
         if (sb) {
@@ -3571,13 +5760,13 @@
       function formatShortDateEs(key) {
         const d = parseLocalDateKey(key);
         if (!d) return '';
-        return d.getDate() + ' ' + SHORT_MONTHS_ES[d.getMonth()];
+        const months = (I18N[currentLang] && I18N[currentLang].shortMonths) || SHORT_MONTHS_ES; return d.getDate() + ' ' + months[d.getMonth()];
       }
 
       function formatFullDateEs(key) {
         const d = parseLocalDateKey(key);
         if (!d) return '';
-        return d.getDate() + ' ' + SHORT_MONTHS_ES[d.getMonth()] + ' ' + d.getFullYear();
+        const months = (I18N[currentLang] && I18N[currentLang].shortMonths) || SHORT_MONTHS_ES; return d.getDate() + ' ' + months[d.getMonth()] + ' ' + d.getFullYear();
       }
 
       function getFlameSvg(size, active) {
@@ -3644,16 +5833,16 @@
         const hasActive = currentStreak.count > 0;
 
         streakHeroFlame.innerHTML = getFlameSvg(54, hasActive);
-        streakCountText.textContent = currentStreak.count + (currentStreak.count === 1 ? ' día' : ' días');
+        streakCountText.textContent = currentStreak.count + ' ' + (currentStreak.count === 1 ? t('daySingular') : t('dayPlural'));
 
         if (hasActive && currentStreak.startDate) {
           const doneToday = currentStreak.lastCompletedDate === todayKey;
-          streakStartInfo.textContent = 'Racha iniciada el ' + formatFullDateEs(currentStreak.startDate) +
-            (doneToday ? ' · ¡Completaste hoy!' : ' · Haz una lección hoy para no perderla');
+          streakStartInfo.textContent = t('streakStarted', { date: formatFullDateEs(currentStreak.startDate) }) +
+            (doneToday ? t('streakDoneToday') : t('streakDoToday'));
         } else if (currentStreak.wasBroken) {
-          streakStartInfo.textContent = 'Perdiste tu racha por faltar un día. ¡Completa una lección hoy para iniciarla de nuevo!';
+          streakStartInfo.textContent = t('streakBroken');
         } else {
-          streakStartInfo.textContent = 'Aún no has iniciado tu racha. Completa tu primera lección hoy.';
+          streakStartInfo.textContent = t('streakZero');
         }
 
         // Línea de 7 recuadritos: empieza en la fecha de inicio de la racha (o hoy si está en 0)
@@ -3690,7 +5879,7 @@
           if (isStartDay) {
             const tag = document.createElement('span');
             tag.className = 'streak-start-tag';
-            tag.textContent = 'Inicio';
+            tag.textContent = t('streakStartTag');
             col.appendChild(tag);
           }
 
@@ -3738,6 +5927,73 @@
         if (e.target === streakModal) closeStreakModal();
       });
 
+      const settingsModal = document.getElementById('settingsModal');
+      const closeSettingsModalBtn = document.getElementById('closeSettingsModalBtn');
+      const settingsLangGrid = document.getElementById('settingsLangGrid');
+      const settingsCurrentLangPill = document.getElementById('settingsCurrentLangPill');
+      const settingsCacheInfo = document.getElementById('settingsCacheInfo');
+      const clearTransCacheBtn = document.getElementById('clearTransCacheBtn');
+      const drawerLangBadge = document.getElementById('drawerLangBadge');
+
+      function updateSettingsCacheLabel() {
+        if (settingsCacheInfo) {
+          settingsCacheInfo.textContent = t('settingsCacheInfo', { n: getTotalCachedTranslations() });
+        }
+      }
+
+      function renderLanguageGrid() {
+        if (!settingsLangGrid) return;
+        settingsLangGrid.innerHTML = '';
+        SUPPORTED_LANGUAGES.forEach((langObj) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'lang-tile-btn' + (langObj.code === currentLang ? ' active' : '');
+          btn.setAttribute('role', 'radio');
+          btn.setAttribute('aria-checked', langObj.code === currentLang ? 'true' : 'false');
+          btn.dataset.langCode = langObj.code;
+          btn.innerHTML =
+            '<span class="lang-tile-check" aria-hidden="true">✓</span>' +
+            '<span class="lang-tile-flag" aria-hidden="true">' + langObj.flag + '</span>' +
+            '<span class="lang-tile-name">' + langObj.native + '</span>' +
+            '<span class="lang-tile-code">' + langObj.code.toUpperCase() + '</span>';
+          btn.addEventListener('click', () => {
+            if (langObj.code === currentLang) return;
+            playAutotuneTone(523.25, 440.00, 0.14, 0.34, 0);
+            setAppLanguage(langObj.code, true);
+          });
+          settingsLangGrid.appendChild(btn);
+        });
+        if (settingsCurrentLangPill) {
+          settingsCurrentLangPill.textContent = getLangInfo(currentLang).native;
+        }
+        if (drawerLangBadge) {
+          drawerLangBadge.textContent = currentLang.toUpperCase();
+        }
+        updateSettingsCacheLabel();
+      }
+
+      function openSettingsModal() {
+        renderLanguageGrid();
+        settingsModal.classList.add('visible');
+        settingsModal.setAttribute('aria-hidden', 'false');
+      }
+
+      function closeSettingsModal() {
+        settingsModal.classList.remove('visible');
+        settingsModal.setAttribute('aria-hidden', 'true');
+      }
+
+      closeSettingsModalBtn.addEventListener('click', closeSettingsModal);
+      settingsModal.addEventListener('pointerdown', (e) => {
+        if (e.target === settingsModal) closeSettingsModal();
+      });
+
+      clearTransCacheBtn.addEventListener('click', () => {
+        clearAllTranslationCaches();
+        updateSettingsCacheLabel();
+        showToast(t('settingsCacheCleared'));
+      });
+
       sideDrawer.querySelectorAll('[data-drawer-action]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const action = btn.dataset.drawerAction;
@@ -3746,13 +6002,13 @@
           if (action === 'streak') {
             openStreakModal();
           } else if (action === 'items') {
-            showToast('Objetos: próximamente');
+            showToast(t('toastItemsSoon'));
           } else if (action === 'knowledge') {
             const lvl = currentUserProfile.anatomyLevel || Number(anatomySlider.value) || 5;
-            const tierName = tierConfig[getTier(lvl)].badgeText;
-            showToast('Tu nivel de anatomía: ' + lvl + '/10 (' + tierName + ')');
+            const tierName = getTierLabel(getTier(lvl));
+            showToast(t('toastAnatomyLevel', { lvl, tier: tierName }));
           } else if (action === 'settings') {
-            showToast('Configuración: próximamente');
+            openSettingsModal();
           }
         });
       });
@@ -3777,6 +6033,13 @@
         currentUserProfile.discovery = (dbRow && dbRow.discovery_source) || meta.discovery_source || '';
         currentUserProfile.userId = (user && user.id) ? user.id : 'guest';
         currentUserProfile.anatomyLevel = savedLevel;
+        if (meta.preferred_lang && I18N[meta.preferred_lang] && meta.preferred_lang !== currentLang) {
+          let hasLocalLang = false;
+          try { hasLocalLang = !!localStorage.getItem(LANG_STORAGE_KEY); } catch (e) {}
+          if (!hasLocalLang) {
+            setAppLanguage(meta.preferred_lang, false);
+          }
+        }
 
         let localStreak = null;
         try {
@@ -3793,7 +6056,7 @@
         if (drawerKnowledgeBadge) {
           drawerKnowledgeBadge.textContent = savedLevel + '/10';
         }
-        profileUsernameText.textContent = currentUserProfile.username ? ('@' + currentUserProfile.username) : '@usuario';
+        profileUsernameText.textContent = currentUserProfile.username ? ('@' + currentUserProfile.username) : t('defaultUsername');
         applyAvatarToHeader();
         return !!(meta.onboarding_completed || (dbRow && dbRow.username));
       }
@@ -3842,41 +6105,41 @@
         const confirm = authPasswordConfirm.value;
 
         if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-          setInlineError(authError, 'Ingresa un correo electrónico válido.');
+          setInlineError(authError, t('errInvalidEmail'));
           return;
         }
         if (authMode === 'signup') {
           if (!termsCheckbox || !termsCheckbox.checked) {
-            setInlineError(authError, 'Debes aceptar las políticas de privacidad y los términos y condiciones.');
+            setInlineError(authError, t('errAcceptTerms'));
             return;
           }
           const checks = evaluatePasswordRules(password, confirm);
           if (!checks.length) {
-            setInlineError(authError, 'La contraseña debe tener entre 8 y 32 caracteres.');
+            setInlineError(authError, t('errPwLength'));
             return;
           }
           if (!checks.upper || !checks.lower || !checks.digit || !checks.symbol) {
-            setInlineError(authError, 'Incluye al menos 1 mayúscula, 1 minúscula, 1 número y 1 símbolo.');
+            setInlineError(authError, t('errPwRules'));
             return;
           }
           if (!checks.match) {
-            setInlineError(authError, 'Las contraseñas no coinciden.');
+            setInlineError(authError, t('errPwMatch'));
             return;
           }
         } else if (password.length < 6) {
-          setInlineError(authError, 'Ingresa tu contraseña.');
+          setInlineError(authError, t('errEnterPw'));
           return;
         }
 
         const sb = await getSupabaseClient();
         if (!sb) {
-          setInlineError(authError, 'Sin conexión con Supabase. Revisa tu internet e intenta de nuevo.');
+          setInlineError(authError, t('errNoSupabase'));
           return;
         }
 
         const originalLabel = authSubmitBtn.textContent;
         authSubmitBtn.disabled = true;
-        authSubmitBtn.textContent = authMode === 'signup' ? 'Enviando código...' : 'Entrando...';
+        authSubmitBtn.textContent = authMode === 'signup' ? t('sendingCode') : t('loggingIn');
 
         try {
           if (authMode === 'signup') {
@@ -3922,18 +6185,18 @@
 
         const token = authOtpCode.value.replace(/\s+/g, '');
         if (token.length < 6) {
-          setInlineError(authOtpError, 'Ingresa el código completo que llegó a tu correo.');
+          setInlineError(authOtpError, t('errOtpShort'));
           return;
         }
 
         const sb = await getSupabaseClient();
         if (!sb) {
-          setInlineError(authOtpError, 'Sin conexión con Supabase. Intenta de nuevo.');
+          setInlineError(authOtpError, t('errNoSupabase'));
           return;
         }
 
         authVerifyBtn.disabled = true;
-        authVerifyBtn.textContent = 'Verificando...';
+        authVerifyBtn.textContent = t('verifying');
 
         try {
           const { data, error } = await sb.auth.verifyOtp({
@@ -3952,7 +6215,7 @@
           setInlineError(authOtpError, translateSupabaseError(err));
         } finally {
           authVerifyBtn.disabled = false;
-          authVerifyBtn.textContent = 'Confirmar y entrar';
+          authVerifyBtn.textContent = t('otpVerifyBtn');
         }
       });
 
@@ -3969,7 +6232,7 @@
           if (error) {
             setInlineError(authOtpError, translateSupabaseError(error));
           } else {
-            showToast('Código reenviado a ' + pendingAuthEmail);
+            showToast(t('codeResentTo', { email: pendingAuthEmail }));
             startResendCooldown(60);
           }
         } catch (err) {
@@ -4009,15 +6272,6 @@
       const quizRetryBtn = document.getElementById('quizRetryBtn');
       const quizBackSetupBtn = document.getElementById('quizBackSetupBtn');
 
-      const SYSTEM_LABELS = {
-        muscular: { name: 'Sistema Muscular', icon: '💪', desc: 'Músculos, acciones, inserciones y clínica' },
-        oseo: { name: 'Sistema Óseo', icon: '🦴', desc: 'Huesos, relieves palpables y osteología clínica' },
-        articular: { name: 'Sistema Articular', icon: '⚙️', desc: 'Articulaciones, ligamentos y biomecánica' },
-        nervioso: { name: 'Sistema Nervioso', icon: '⚡', desc: 'Plexos, nervios periféricos y dermatomas' },
-        cardiovascular: { name: 'Sistema Cardiovascular', icon: '❤️', desc: 'Corazón, arterias y circulación' },
-        respiratorio: { name: 'Sistema Respiratorio', icon: '🫁', desc: 'Vías aéreas y mecánica ventilatoria' },
-      };
-
       const quizState = {
         selectedSystem: 'all',
         selectedDiff: 'all',
@@ -4029,13 +6283,22 @@
         correctCount: 0,
         currentStreak: 0,
         maxStreak: 0,
+        renderToken: 0,
+        currentTranslatedCorrect: '',
       };
 
       function getSystemMeta(key) {
         const k = String(key || '').toLowerCase().trim();
-        if (SYSTEM_LABELS[k]) return SYSTEM_LABELS[k];
-        const pretty = k ? k.charAt(0).toUpperCase() + k.slice(1) : 'Anatomía';
-        return { name: pretty, icon: '🧬', desc: 'Preguntas de anatomía' };
+        const entry = CATEGORY_META[k];
+        if (entry) {
+          return {
+            name: (entry.name && (entry.name[currentLang] || entry.name.es)) || k,
+            icon: entry.icon || '🧬',
+            desc: (entry.desc && (entry.desc[currentLang] || entry.desc.es)) || t('fallbackDesc')
+          };
+        }
+        const pretty = k ? k.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase()) : t('fallbackAnatomy');
+        return { name: pretty, icon: '🧬', desc: t('fallbackDesc') };
       }
 
       function shuffleArr(arr) {
@@ -4096,10 +6359,10 @@
       function renderLessonSetup() {
         const all = Array.isArray(window.prysmaQuestions) ? window.prysmaQuestions : [];
         if (all.length === 0) {
-          lessonSetupSubtitle.textContent = 'No se encontraron preguntas en Supabase.';
-          lessonCategoryList.innerHTML = '<div class="p-4 rounded-2xl border border-slate-300 dark:border-white/10 text-xs opacity-75 text-center">Verifica tu conexión o que la tabla <code>anatomy_questions</code> tenga filas cargadas.</div>';
+          lessonSetupSubtitle.textContent = t('noQuestionsSupabase');
+          lessonCategoryList.innerHTML = '<div class="p-4 rounded-2xl border border-slate-300 dark:border-white/10 text-xs opacity-75 text-center">' + t('emptyBankHint') + '</div>';
           launchQuizBtn.disabled = true;
-          launchQuizBtn.textContent = 'Sin preguntas disponibles';
+          launchQuizBtn.textContent = t('noQuestionsAvail');
           return;
         }
 
@@ -4114,10 +6377,14 @@
           quizState.selectedSystem = 'all';
         }
 
-        lessonSetupSubtitle.textContent = all.length + ' preguntas listas en Supabase (' + systems.length + (systems.length === 1 ? ' categoría)' : ' categorías)');
+        lessonSetupSubtitle.textContent = t('questionsReady', {
+          n: all.length,
+          c: systems.length,
+          catWord: systems.length === 1 ? t('catSingular') : t('catPlural')
+        });
 
         const cards = [
-          { key: 'all', icon: '✨', name: 'Todas las categorías', desc: 'Mezcla inteligente de todo lo cargado', count: all.length },
+          { key: 'all', icon: '✨', name: t('allCategoriesName'), desc: t('allCategoriesDesc'), count: all.length },
           ...systems.map((s) => {
             const meta = getSystemMeta(s);
             return { key: s, icon: meta.icon, name: meta.name, desc: meta.desc, count: countsBySystem[s] };
@@ -4153,20 +6420,23 @@
         launchQuizBtn.disabled = filtered.length === 0;
         launchQuizBtn.textContent =
           filtered.length > 0
-            ? 'Iniciar práctica (' + actualCount + ' de ' + filtered.length + ' preguntas)'
-            : 'Sin preguntas en este filtro';
+            ? t('startPracticeCount', { a: actualCount, b: filtered.length })
+            : t('noQuestionsFilter');
       }
 
       async function openLessonSetup() {
         lessonSetupView.classList.remove('hidden');
-        lessonSetupSubtitle.textContent = 'Sincronizando con Supabase...';
+        lessonSetupSubtitle.textContent = t('syncingSupabase');
         await ensureQuestionsLoaded(false);
         renderLessonSetup();
       }
 
-      function renderCurrentQuestion() {
+      async function renderCurrentQuestion() {
         const q = quizState.pool[quizState.index];
         if (!q) return;
+
+        const token = ++quizState.renderToken;
+        const langAtStart = currentLang;
 
         quizState.selectedOption = null;
         quizState.checked = false;
@@ -4176,8 +6446,7 @@
         quizProgressFill.style.width = ((quizState.index / total) * 100) + '%';
 
         const sysMeta = getSystemMeta(q.system_name);
-        quizMetaBadge.textContent = sysMeta.name + ' · Nivel ' + (q.difficulty || 1);
-        quizQuestionText.textContent = q.question || '';
+        quizMetaBadge.textContent = sysMeta.name + ' · ' + t('levelWord') + ' ' + (q.difficulty || 1);
 
         if (q.image_url) {
           quizImageFrame.classList.remove('hidden');
@@ -4197,37 +6466,73 @@
           quizImage.src = '';
         }
 
-        const opts = shuffleArr(parseOptions(q.options));
+        quizFeedbackBar.className = 'quiz-feedback-bar';
+        quizFeedbackBar.textContent = '';
+        quizActionBtn.disabled = true;
+        quizActionBtn.textContent = t('checkBtn');
+
+        const rawOpts = parseOptions(q.options);
+        let displayQuestion = q.question || '';
+        let displayOpts = rawOpts.slice();
+
+        if (langAtStart !== 'es') {
+          const cache = loadLangTransCache(langAtStart);
+          const key = getQuestionCacheKey(q, rawOpts);
+          if (cache[key] && Array.isArray(cache[key].options) && cache[key].options.length === rawOpts.length) {
+            displayQuestion = cache[key].question;
+            displayOpts = cache[key].options;
+          } else {
+            quizQuestionText.innerHTML = '<span class="quiz-translating-pill">' + t('translatingQuestion') + '</span>';
+            quizOptionsList.innerHTML = '';
+            try {
+              const translated = await translateQuestionItem(q, rawOpts, langAtStart);
+              if (token !== quizState.renderToken || currentLang !== langAtStart) return;
+              displayQuestion = translated.question;
+              displayOpts = translated.options;
+            } catch (e) {
+              if (token !== quizState.renderToken) return;
+            }
+          }
+        }
+
+        if (token !== quizState.renderToken) return;
+
+        quizQuestionText.textContent = displayQuestion;
+
+        const paired = rawOpts.map((orig, i) => ({
+          original: orig,
+          display: displayOpts[i] || orig
+        }));
+        const correctOrig = String(q.correct_answer || '').trim();
+        const correctPair = paired.find((p) => String(p.original).trim() === correctOrig);
+        quizState.currentTranslatedCorrect = correctPair ? correctPair.display : correctOrig;
+
+        const shuffled = shuffleArr(paired);
         const letters = ['A', 'B', 'C', 'D'];
         quizOptionsList.innerHTML = '';
-        opts.forEach((optText, idx) => {
+        shuffled.forEach((item, idx) => {
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'quiz-option-btn';
-          btn.dataset.value = optText;
+          btn.dataset.value = item.original;
           btn.innerHTML = `<span class="quiz-option-letter">${letters[idx] || idx + 1}</span><span class="flex-1 leading-snug"></span>`;
-          btn.querySelector('span:last-child').textContent = optText;
+          btn.querySelector('span:last-child').textContent = item.display;
           btn.addEventListener('click', () => {
             if (quizState.checked) return;
             playAutotuneTone(392, 440, 0.08, 0.2, 0);
-            quizState.selectedOption = optText;
+            quizState.selectedOption = item.original;
             quizOptionsList.querySelectorAll('.quiz-option-btn').forEach((b) => b.classList.remove('selected'));
             btn.classList.add('selected');
             quizActionBtn.disabled = false;
           });
           quizOptionsList.appendChild(btn);
         });
-
-        quizFeedbackBar.className = 'quiz-feedback-bar';
-        quizFeedbackBar.textContent = '';
-        quizActionBtn.disabled = true;
-        quizActionBtn.textContent = 'Comprobar';
       }
 
       function startQuizRound() {
         const filtered = getFilteredQuestions();
         if (filtered.length === 0) {
-          showToast('No hay preguntas disponibles para ese filtro.');
+          showToast(t('noQuestionsFilterToast'));
           return;
         }
         quizState.pool = shuffleArr(filtered).slice(0, quizState.selectedCount);
@@ -4242,6 +6547,7 @@
         quizQuestionStage.classList.remove('hidden');
         quizView.classList.remove('hidden');
         renderCurrentQuestion();
+        prefetchRoundTranslations(quizState.pool, currentLang);
       }
 
       function showQuizSummary() {
@@ -4252,11 +6558,11 @@
         quizSummaryStage.classList.remove('hidden');
         quizSummaryStage.classList.add('flex');
 
-        quizSummaryTitle.textContent = pct >= 80 ? '¡Excelente dominio!' : pct >= 50 ? '¡Buen progreso!' : '¡Sigue practicando!';
+        quizSummaryTitle.textContent = pct >= 80 ? t('summaryGreat') : pct >= 50 ? t('summaryGood') : t('summaryKeepGoing');
         quizSummarySub.textContent =
           quizState.selectedSystem === 'all'
-            ? 'Ronda mixta completada.'
-            : getSystemMeta(quizState.selectedSystem).name + ' completado.';
+            ? t('summaryMixed')
+            : t('summarySystemDone', { name: getSystemMeta(quizState.selectedSystem).name });
         sumCorrectVal.textContent = quizState.correctCount + '/' + total;
         sumAccuracyVal.textContent = pct + '%';
         sumStreakVal.textContent = String(quizState.maxStreak);
@@ -4282,7 +6588,7 @@
       });
 
       refreshQuestionsBtn.addEventListener('click', async () => {
-        showToast('Actualizando preguntas desde Supabase...');
+        showToast(t('refreshingToast'));
         await ensureQuestionsLoaded(true);
         renderLessonSetup();
       });
@@ -4325,17 +6631,17 @@
             quizState.currentStreak += 1;
             quizState.maxStreak = Math.max(quizState.maxStreak, quizState.currentStreak);
             quizFeedbackBar.className = 'quiz-feedback-bar show is-correct';
-            quizFeedbackBar.textContent = '¡Correcto! Muy bien identificado.';
+            quizFeedbackBar.textContent = t('correctFeedback');
             playAutotuneTone(523.25, 659.25, 0.18, 0.4, 0);
           } else {
             quizState.currentStreak = 0;
             quizFeedbackBar.className = 'quiz-feedback-bar show is-wrong';
-            quizFeedbackBar.textContent = 'Respuesta correcta: ' + q.correct_answer;
+            quizFeedbackBar.textContent = t('wrongFeedbackPrefix') + (quizState.currentTranslatedCorrect || q.correct_answer);
             playAutotuneTone(246.94, 196.0, 0.22, 0.35, 0);
           }
 
           quizActionBtn.textContent =
-            quizState.index + 1 >= quizState.pool.length ? 'Ver resultados' : 'Siguiente';
+            quizState.index + 1 >= quizState.pool.length ? t('viewResultsBtn') : t('nextBtn');
           return;
         }
 
@@ -4400,7 +6706,7 @@
         authOtpPanel.classList.add('hidden');
         authFormPanel.classList.remove('hidden');
         authView.classList.remove('hidden');
-        showToast('Sesión cerrada');
+        showToast(t('loggedOutToast'));
       });
 
       if (window.matchMedia) {
@@ -4419,7 +6725,215 @@
         }
       }
 
-      // Inicializar estado de la barra y decidir pantalla inicial según sesión guardada
+
+      // =========================================================================
+      // APLICAR IDIOMA A TODOS LOS TEXTOS DE LA APP EN TIEMPO REAL
+      // =========================================================================
+      function setText(sel, val) {
+        const el = typeof sel === 'string' ? document.querySelector(sel) : sel;
+        if (el) el.textContent = val;
+      }
+
+      function applyLanguage() {
+        const langInfo = getLangInfo(currentLang);
+        document.documentElement.lang = langInfo.apiCode;
+        document.title = t('pageTitle');
+
+        // Vista 1: Inicio
+        setText('#startBtn span', t('startBtn'));
+        setText('#startLoginLink', t('alreadyHaveAccount'));
+
+        // Vista 2: Nivel de anatomía
+        if (anatomyView) anatomyView.setAttribute('aria-label', t('anatomyAria'));
+        setText('#anatomyView h1', t('anatomyHeading'));
+        setText('#anatomyView p', t('anatomySub'));
+        if (anatomySlider) anatomySlider.setAttribute('aria-label', t('anatomySliderAria'));
+        setText('#anatomyConfirmBtn', t('continueBtn'));
+        if (anatomyBadge) anatomyBadge.textContent = getTierLabel(getTier(Number(anatomySlider.value) || 5));
+
+        // Vista 2.5: Auth
+        setText('label[for="authEmail"]', t('emailLabel'));
+        if (authEmail) authEmail.setAttribute('placeholder', t('emailPlaceholder'));
+        setText('label[for="authPassword"]', t('passwordLabel'));
+        setText('label[for="authPasswordConfirm"]', t('confirmPasswordLabel'));
+        if (authPasswordConfirm) authPasswordConfirm.setAttribute('placeholder', t('confirmPasswordPlaceholder'));
+        setText('#pwRulesBox [data-rule="length"] span:last-child', t('pwRuleLength'));
+        setText('#pwRulesBox [data-rule="upper"] span:last-child', t('pwRuleUpper'));
+        setText('#pwRulesBox [data-rule="lower"] span:last-child', t('pwRuleLower'));
+        setText('#pwRulesBox [data-rule="digit"] span:last-child', t('pwRuleDigit'));
+        setText('#pwRulesBox [data-rule="symbol"] span:last-child', t('pwRuleSymbol'));
+        setText('#pwRulesBox [data-rule="match"] span:last-child', t('pwRuleMatch'));
+
+        const termsLabel = document.querySelector('#termsWrap label[for="termsCheckbox"]');
+        if (termsLabel) {
+          termsLabel.innerHTML =
+            (t('termsPrefix') ? t('termsPrefix') + ' ' : '') +
+            '<button type="button" id="openPrivacyBtn" class="terms-inline-link">' + t('privacyLink') + '</button> ' +
+            t('termsAnd') + ' ' +
+            '<button type="button" id="openTermsBtn" class="terms-inline-link">' + t('termsLink') + '</button>.';
+          const pBtn = document.getElementById('openPrivacyBtn');
+          const tBtn = document.getElementById('openTermsBtn');
+          if (pBtn) pBtn.addEventListener('click', () => openLegalModal('privacy'));
+          if (tBtn) tBtn.addEventListener('click', () => openLegalModal('terms'));
+        }
+        setAuthMode(authMode);
+
+        // OTP Panel
+        setText('#authOtpPanel h2', t('otpTitle'));
+        const otpSubP = document.querySelector('#authOtpPanel p');
+        if (otpSubP) {
+          otpSubP.innerHTML = t('otpSubPrefix') + '<strong id="authOtpEmailLabel"></strong>';
+          const newLbl = document.getElementById('authOtpEmailLabel');
+          if (newLbl) newLbl.textContent = pendingAuthEmail || '';
+        }
+        setText('#authVerifyBtn', t('otpVerifyBtn'));
+        setText('#authBackToFormBtn', t('changeEmailBtn'));
+        if (authResendBtn && !authResendBtn.disabled) {
+          authResendBtn.textContent = t('resendCodeBtn');
+        }
+
+        // Vista 2.8: Onboarding
+        setText('#onbStep1 h2', t('onbStep1Title'));
+        setText('#onbStep1 p', t('onbStep1Sub'));
+        setText('label[for="onbUsernameInput"]', t('onbUsernameLabel'));
+        if (onbUsernameInput) onbUsernameInput.setAttribute('placeholder', t('onbUsernamePlaceholder'));
+        setText('#onbStep1NextBtn', t('continueBtn'));
+
+        setText('#onbStep2 h2', t('onbStep2Title'));
+        setText('#onbStep2 p', t('onbStep2Sub'));
+        setText('#onbUploadPhotoBtn span', t('onbUploadPhoto'));
+        setText('#onbStep2NextBtn', t('continueBtn'));
+
+        setText('#onbStep3 h2', t('onbStep3Title'));
+        setText('#onbStep3 > div.text-center p', t('onbStep3Sub'));
+        setText('label[for="onbAgeInput"]', t('onbAgeLabel'));
+        if (onbAgeInput) onbAgeInput.setAttribute('placeholder', t('onbAgePlaceholder'));
+        setText('#onbStep3 .mb-4:nth-of-type(3) > p', t('onbGenderLabel'));
+        setText('#onbGenderGroup [data-gender="Hombre"]', t('genderMale'));
+        setText('#onbGenderGroup [data-gender="Mujer"]', t('genderFemale'));
+        setText('#onbGenderGroup [data-gender="Prefiero no decir"]', t('genderPreferNot'));
+        setText('#onbStep3NextBtn', t('continueBtn'));
+
+        setText('#onbStep4 h2', t('onbStep4Title'));
+        setText('#onbStep4 p', t('onbStep4Sub'));
+        setText('#onbDiscoveryGroup [data-discovery="Redes sociales"]', t('discSocial'));
+        setText('#onbDiscoveryGroup [data-discovery="WhatsApp o Discord"]', t('discChat'));
+        setText('#onbDiscoveryGroup [data-discovery="Boca a boca"]', t('discWordOfMouth'));
+        setText('#onbDiscoveryGroup [data-discovery="La descubrí por mi cuenta"]', t('discOwn'));
+        setText('#onbFinishBtn', t('onbFinishBtn'));
+
+        // Main Menu & Popover
+        if (!currentUserProfile.username) {
+          setText('#profileUsernameText', t('defaultUsername'));
+        }
+        if (profileEmailText && (profileEmailText.textContent === 'Invitado' || !profileEmailText.textContent.includes('@'))) {
+          profileEmailText.textContent = t('defaultGuest');
+        }
+        setText('#openAvatarEditorBtn', t('editAvatarBtn'));
+        setText('#logoutBtn', t('logoutBtn'));
+        setText('#startLessonBtn .lesson-card-title', t('startLessonBtn'));
+
+        // Side Drawer
+        setText('#sideDrawer .text-\\[11px\\]', t('mainMenuLabel'));
+        setText('[data-drawer-action="streak"] span:last-child', t('drawerStreak'));
+        setText('[data-drawer-action="items"] span:last-child', t('drawerItems'));
+        setText('[data-drawer-action="knowledge"] span:nth-of-type(2)', t('drawerKnowledge'));
+        setText('#drawerSettingsLabel', t('drawerSettings'));
+        if (drawerLangBadge) drawerLangBadge.textContent = currentLang.toUpperCase();
+
+        // Modales: Racha, Avatar, Legal, Configuración
+        setText('#streakModal h3', t('streakTitle'));
+        setText('#closeStreakModalBtn', t('closeBtn'));
+        setText('#streakRuleHint', t('streakRuleHint'));
+        if (streakModal && streakModal.classList.contains('visible')) {
+          renderStreakModal();
+        }
+
+        setText('#avatarModal h3', t('editAvatarBtn'));
+        setText('#closeAvatarModalBtn', t('closeBtn'));
+        setText('#modalUploadPhotoBtn span', t('avatarUploadHint'));
+        setText('#saveAvatarModalBtn', t('saveAvatarBtn'));
+
+        setText('#closeLegalModalBtn', t('closeBtn'));
+        if (legalModal && legalModal.classList.contains('visible')) {
+          openLegalModal(lastLegalKind);
+        } else {
+          setText('#legalModalTitle', t('legalTitleDefault'));
+        }
+
+        setText('#settingsModalTitle', t('settingsTitle'));
+        setText('#closeSettingsModalBtn', t('closeBtn'));
+        setText('#settingsLangHeading', t('settingsLangHeading'));
+        setText('#settingsLangDesc', t('settingsLangDesc'));
+        setText('#clearTransCacheBtn', t('settingsClearCache'));
+        renderLanguageGrid();
+
+        // Exit prompt
+        setText('#exitPromptBtn', t('exitPrompt'));
+
+        // Lesson Setup
+        setText('#lessonSetupView h2', t('chooseLessonTitle'));
+        const setupHeadings = lessonSetupView ? lessonSetupView.querySelectorAll('p.uppercase') : [];
+        if (setupHeadings[0]) setupHeadings[0].textContent = t('categoryHeading');
+        if (setupHeadings[1]) setupHeadings[1].textContent = t('difficultyHeading');
+        if (setupHeadings[2]) setupHeadings[2].textContent = t('countHeading');
+
+        setText('#lessonDiffChips [data-diff="all"]', t('diffAll'));
+        setText('#lessonDiffChips [data-diff="1-3"]', t('diffBeginner'));
+        setText('#lessonDiffChips [data-diff="4-6"]', t('diffIntermediate'));
+        setText('#lessonDiffChips [data-diff="7-8"]', t('diffAdvanced'));
+        setText('#lessonDiffChips [data-diff="9-10"]', t('diffExpert'));
+
+        setText('#lessonCountChips [data-count="5"]', t('countN', { n: 5 }));
+        setText('#lessonCountChips [data-count="10"]', t('countN', { n: 10 }));
+        setText('#lessonCountChips [data-count="20"]', t('countN', { n: 20 }));
+
+        if (lessonSetupView && !lessonSetupView.classList.contains('hidden')) {
+          renderLessonSetup();
+        }
+
+        // Quiz Summary labels
+        const sumCards = quizSummaryStage ? quizSummaryStage.querySelectorAll('.grid > div p:first-child') : [];
+        if (sumCards[0]) sumCards[0].textContent = t('statCorrect');
+        if (sumCards[1]) sumCards[1].textContent = t('statAccuracy');
+        if (sumCards[2]) sumCards[2].textContent = t('statMaxStreak');
+        setText('#quizRetryBtn', t('retryRoundBtn'));
+        setText('#quizBackSetupBtn', t('changeCatBtn'));
+
+        // Si el usuario está en medio de un quiz, retraducir la pregunta actual al nuevo idioma
+        if (quizView && !quizView.classList.contains('hidden')) {
+          if (quizSummaryStage && !quizSummaryStage.classList.contains('hidden')) {
+            showQuizSummary();
+          } else {
+            renderCurrentQuestion();
+            prefetchRoundTranslations(quizState.pool, currentLang);
+          }
+        }
+      }
+
+      async function setAppLanguage(langCode, persistRemote) {
+        if (!I18N[langCode]) return;
+        currentLang = langCode;
+        try {
+          localStorage.setItem(LANG_STORAGE_KEY, langCode);
+        } catch (e) {}
+        applyLanguage();
+        if (persistRemote) {
+          showToast(t('settingsLangChanged', { lang: getLangInfo(langCode).native }));
+          const sb = await getSupabaseClient();
+          if (sb) {
+            try {
+              const { data } = await sb.auth.getSession();
+              if (data && data.session && data.session.user) {
+                await sb.auth.updateUser({ data: { preferred_lang: langCode } }).catch(() => {});
+              }
+            } catch (e) {}
+          }
+        }
+      }
+
+      // Inicializar idioma, estado de la barra y decidir pantalla inicial según sesión guardada
+      applyLanguage();
       applyAnatomyState(anatomySlider.value, false);
 
       const startLoginLink = document.getElementById('startLoginLink');
@@ -4535,6 +7049,11 @@
         }
         if (streakModal && streakModal.classList.contains('visible')) {
           closeStreakModal();
+          try { history.pushState({ prysmaExitGuard: true }, '', location.href); } catch (e) {}
+          return;
+        }
+        if (settingsModal && settingsModal.classList.contains('visible')) {
+          closeSettingsModal();
           try { history.pushState({ prysmaExitGuard: true }, '', location.href); } catch (e) {}
           return;
         }
