@@ -1619,14 +1619,15 @@
     .quiz-option-btn {
       width: 100%;
       text-align: left;
-      padding: 13px 15px;
-      border-radius: 16px;
+      padding: 9px 12px;
+      border-radius: 13px;
       border: 1.5px solid rgba(15, 23, 42, 0.14);
       background: rgba(15, 23, 42, 0.025);
       display: flex;
       align-items: center;
-      gap: 12px;
-      font-size: 0.93rem;
+      gap: 9px;
+      font-size: 0.84rem;
+      line-height: 1.25;
       font-weight: 600;
       transition: transform 0.12s ease, border-color 0.16s ease, background 0.16s ease;
     }
@@ -1636,13 +1637,13 @@
     }
     .quiz-option-btn:active:not(:disabled) { transform: scale(0.985); }
     .quiz-option-letter {
-      width: 28px;
-      height: 28px;
-      border-radius: 9px;
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 0.78rem;
+      font-size: 0.72rem;
       font-weight: 800;
       flex-shrink: 0;
       background: rgba(15, 23, 42, 0.08);
@@ -2196,49 +2197,123 @@
     }
 
     /* --- Menú de Conocimientos: Glow por nivel + Línea de tiempo 3 zonas + Cerebrito --- */
+    #knowledgeModal.prysma-modal-overlay {
+      padding: 0 !important;
+      align-items: stretch;
+      justify-content: stretch;
+    }
     .knowledge-modal-card {
-      max-width: 440px;
-      max-height: 88vh;
+      width: 100% !important;
+      max-width: none !important;
+      min-height: 100dvh;
+      height: 100dvh;
+      max-height: 100dvh;
+      border-radius: 0 !important;
+      border: none !important;
       overflow-y: auto;
-      transition: box-shadow 0.35s ease, border-color 0.35s ease;
+      display: flex;
+      flex-direction: column;
+      padding: 1.25rem 1.25rem 2rem !important;
+      background: #ffffff;
+      color: #0f172a;
+      transition: box-shadow 0.35s ease, background 0.35s ease;
+    }
+    html.dark .knowledge-modal-card {
+      background: #0a0a0f;
+      color: #f8fafc;
     }
     .knowledge-modal-card.kglow-red {
-      border-color: rgba(239, 68, 68, 0.7) !important;
-      box-shadow: 0 0 38px rgba(220, 38, 38, 0.5), 0 18px 46px rgba(0, 0, 0, 0.42) !important;
+      box-shadow: inset 0 0 58px rgba(220, 38, 38, 0.34) !important;
     }
     .knowledge-modal-card.kglow-royal-blue {
-      border-color: rgba(59, 130, 246, 0.7) !important;
-      box-shadow: 0 0 38px rgba(29, 78, 216, 0.5), 0 18px 46px rgba(0, 0, 0, 0.42) !important;
+      box-shadow: inset 0 0 58px rgba(29, 78, 216, 0.34) !important;
     }
     .knowledge-modal-card.kglow-black {
-      border-color: rgba(100, 116, 139, 0.72) !important;
-      box-shadow: 0 0 38px rgba(15, 23, 42, 0.65), 0 18px 46px rgba(0, 0, 0, 0.55) !important;
+      box-shadow: inset 0 0 58px rgba(15, 23, 42, 0.44) !important;
     }
     html.dark .knowledge-modal-card.kglow-black {
-      border-color: rgba(203, 213, 225, 0.45) !important;
-      box-shadow: 0 0 36px rgba(148, 163, 184, 0.35), 0 18px 46px rgba(0, 0, 0, 0.7) !important;
+      box-shadow: inset 0 0 58px rgba(148, 163, 184, 0.25) !important;
     }
     .knowledge-modal-card.kglow-white {
-      border-color: rgba(255, 255, 255, 0.92) !important;
-      box-shadow: 0 0 46px rgba(255, 255, 255, 0.72), 0 18px 46px rgba(0, 0, 0, 0.45) !important;
+      box-shadow: inset 0 0 64px rgba(255, 255, 255, 0.45) !important;
+    }
+    .knowledge-inner-shell {
+      width: 100%;
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+    /* Botones estilo menú inicial (negro con blanco en claro, blanco con negro en oscuro) */
+    .knowledge-start-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #0a0a0a 0%, #171717 55%, #262626 100%);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 8px 22px -6px rgba(0, 0, 0, 0.42), 0 2px 6px rgba(0, 0, 0, 0.2);
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      transition: transform 0.18s ease, box-shadow 0.25s ease;
+    }
+    html.dark .knowledge-start-pill {
+      background: linear-gradient(135deg, #ffffff 0%, #f1f5f9 60%, #e2e8f0 100%);
+      color: #0a0a0a;
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      box-shadow: 0 8px 22px -6px rgba(255, 255, 255, 0.22), 0 2px 8px rgba(0, 0, 0, 0.45);
+    }
+    .knowledge-hero-brain-btn {
+      width: 64px;
+      height: 64px;
+      cursor: pointer;
+    }
+    .knowledge-hero-brain-btn:active {
+      transform: scale(0.94);
+    }
+    .knowledge-hero-brain-btn.is-gold-ready {
+      background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 55%, #fef08a 100%) !important;
+      color: #111827 !important;
+      border-color: #fde68a !important;
+      box-shadow: 0 0 28px rgba(250, 204, 21, 0.78), 0 8px 22px rgba(217, 119, 6, 0.45) !important;
+      animation: knowledgeHeartbeat 1.25s ease-in-out infinite;
+    }
+    .knowledge-hero-brain-btn.is-black-down {
+      background: linear-gradient(135deg, #09090b 0%, #18181b 100%) !important;
+      color: #f87171 !important;
+      border-color: rgba(239, 68, 68, 0.65) !important;
+      box-shadow: 0 0 22px rgba(239, 68, 68, 0.45) !important;
+    }
+    .knowledge-goal-pill {
+      padding: 0.5rem 1.25rem;
+      font-size: 0.85rem;
+      cursor: default;
+    }
+    .knowledge-timeline-wrap {
+      position: relative;
+      width: 100%;
+      border-radius: 20px;
+      border: 2px solid #000000;
+      overflow: hidden;
+      background: rgba(15, 23, 42, 0.03);
+    }
+    html.dark .knowledge-timeline-wrap {
+      border-color: rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.03);
     }
     .knowledge-timeline-scroll {
       position: relative;
       width: 100%;
       overflow-x: auto;
       overflow-y: hidden;
-      border-radius: 18px;
-      border: 1px solid rgba(15, 23, 42, 0.12);
-      background: rgba(15, 23, 42, 0.03);
       -webkit-overflow-scrolling: touch;
-    }
-    html.dark .knowledge-timeline-scroll {
-      border-color: rgba(255, 255, 255, 0.14);
-      background: rgba(255, 255, 255, 0.03);
     }
     .knowledge-timeline-stage {
       position: relative;
-      height: 230px;
+      height: 290px;
       min-width: 100%;
     }
     .knowledge-zone-band {
@@ -2250,19 +2325,35 @@
     .knowledge-zone-green {
       top: 0;
       height: 33.33%;
-      background: linear-gradient(180deg, rgba(16, 185, 129, 0.22) 0%, rgba(16, 185, 129, 0.06) 100%);
-      border-bottom: 1px dashed rgba(16, 185, 129, 0.32);
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.26) 0%, rgba(16, 185, 129, 0.1) 100%);
+      border-bottom: 2px solid #000000;
     }
     .knowledge-zone-blue {
       top: 33.33%;
       height: 33.34%;
-      background: rgba(59, 130, 246, 0.11);
+      background: rgba(59, 130, 246, 0.14);
     }
     .knowledge-zone-red {
       bottom: 0;
       height: 33.33%;
-      background: linear-gradient(0deg, rgba(239, 68, 68, 0.24) 0%, rgba(239, 68, 68, 0.06) 100%);
-      border-top: 1px dashed rgba(239, 68, 68, 0.32);
+      background: linear-gradient(0deg, rgba(239, 68, 68, 0.26) 0%, rgba(239, 68, 68, 0.1) 100%);
+      border-top: 2px solid #000000;
+    }
+    .knowledge-zone-pill {
+      position: absolute;
+      right: 10px;
+      z-index: 6;
+      padding: 0.28rem 0.72rem;
+      font-size: 0.68rem;
+      line-height: 1.15;
+      pointer-events: none;
+      user-select: none;
+    }
+    .knowledge-zone-pill.zone-up {
+      top: 10px;
+    }
+    .knowledge-zone-pill.zone-down {
+      bottom: 10px;
     }
     .knowledge-axis-tag {
       position: sticky;
@@ -2558,6 +2649,329 @@
       background: #4f46e5;
       border-color: #4f46e5;
       color: #ffffff;
+    }
+
+    /* === V7: Compact Quiz Layout, Timer Bar, Transitions, Hard Splash, Fullscreen Modes, Onboarding Interests, Heatmap & Offline === */
+    .quiz-image-frame {
+      max-height: 155px !important;
+      margin-bottom: 0.5rem !important;
+    }
+    .quiz-image-frame img {
+      max-height: 155px !important;
+      object-fit: contain;
+    }
+    .quiz-question-text {
+      font-size: 0.96rem !important;
+      line-height: 1.3 !important;
+      margin-top: 0.35rem !important;
+      margin-bottom: 0.55rem !important;
+    }
+    .quiz-options-list {
+      gap: 0.45rem !important;
+    }
+    .quiz-feedback-bar.is-doubtful {
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.48);
+      color: #b45309;
+    }
+    html.dark .quiz-feedback-bar.is-doubtful {
+      color: #fcd34d;
+    }
+
+    /* Barra de tiempo al lado del contador en Contrarreloj */
+    .quiz-timer-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .quiz-timer-bar-wrap {
+      width: 58px;
+      height: 8px;
+      border-radius: 9999px;
+      background: rgba(15, 23, 42, 0.14);
+      overflow: hidden;
+    }
+    html.dark .quiz-timer-bar-wrap {
+      background: rgba(255, 255, 255, 0.16);
+    }
+    .quiz-timer-bar-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #10b981, #f59e0b);
+      transition: width 0.95s linear, background-color 0.3s ease;
+    }
+    .quiz-timer-bar-fill.warn {
+      background: #f59e0b;
+    }
+    .quiz-timer-bar-fill.danger {
+      background: #ef4444;
+    }
+
+    /* Transiciones fluidas de pregunta y resumen animado */
+    @keyframes quizStageOut {
+      0% { opacity: 1; transform: translateX(0) scale(1); }
+      100% { opacity: 0; transform: translateX(-22px) scale(0.98); }
+    }
+    @keyframes quizStageIn {
+      0% { opacity: 0; transform: translateX(22px) scale(0.985); }
+      100% { opacity: 1; transform: translateX(0) scale(1); }
+    }
+    .quiz-stage-exit {
+      animation: quizStageOut 170ms cubic-bezier(0.4, 0, 1, 1) forwards;
+    }
+    .quiz-stage-enter {
+      animation: quizStageIn 260ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes summaryCelebrateIn {
+      0% { opacity: 0; transform: translateY(26px) scale(0.9); }
+      65% { opacity: 1; transform: translateY(-4px) scale(1.02); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes summaryIconPulse {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      40% { transform: scale(1.16) rotate(-6deg); }
+      70% { transform: scale(1.08) rotate(5deg); }
+    }
+    #quizSummaryStage.is-celebrating {
+      animation: summaryCelebrateIn 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    #quizSummaryStage.is-celebrating > div:first-child {
+      animation: summaryIconPulse 750ms ease-out 120ms;
+    }
+
+    /* Banner animado rojo: Pregunta difícil */
+    @keyframes hardFlashAnim {
+      0% { opacity: 0; transform: scale(0.76); }
+      18% { opacity: 1; transform: scale(1.06); }
+      32% { opacity: 1; transform: scale(1); }
+      82% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(0.94); }
+    }
+    .hard-question-flash {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      background: radial-gradient(circle, rgba(220, 38, 38, 0.28) 0%, rgba(0, 0, 0, 0.38) 100%);
+      backdrop-filter: blur(4px);
+    }
+    .hard-question-flash.hidden {
+      display: none !important;
+    }
+    .hard-question-pill {
+      padding: 0.95rem 1.8rem;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+      color: #ffffff;
+      font-size: 1.15rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      box-shadow: 0 0 36px rgba(239, 68, 68, 0.85), 0 12px 30px rgba(0, 0, 0, 0.45);
+      border: 2px solid rgba(254, 202, 202, 0.7);
+      animation: hardFlashAnim 1150ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Selector de modos a PANTALLA COMPLETA */
+    #lessonModesModal.prysma-modal-overlay {
+      padding: 0 !important;
+      align-items: stretch;
+      justify-content: stretch;
+    }
+    #lessonModesModal .prysma-modal-card {
+      width: 100% !important;
+      max-width: none !important;
+      min-height: 100dvh;
+      height: 100dvh;
+      max-height: 100dvh;
+      border-radius: 0 !important;
+      border: none !important;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      padding: 1.5rem 1.25rem 2.25rem !important;
+      background: #ffffff;
+      color: #0f172a;
+    }
+    html.dark #lessonModesModal .prysma-modal-card {
+      background: #0a0a0f;
+      color: #f8fafc;
+    }
+    .lesson-modes-fullscreen-shell {
+      width: 100%;
+      max-width: 640px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      justify-content: center;
+    }
+
+    /* Onboarding Paso 5: 8 temas con imagen */
+    .onb-interest-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.55rem;
+      max-height: 330px;
+      overflow-y: auto;
+      padding: 2px;
+    }
+    .onb-interest-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 0.4rem;
+      padding: 0.65rem 0.5rem;
+      border-radius: 1rem;
+      border: 1.5px solid rgba(15, 23, 42, 0.12);
+      background: rgba(255, 255, 255, 0.78);
+      color: #0f172a;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+    html.dark .onb-interest-card {
+      border-color: rgba(255, 255, 255, 0.14);
+      background: rgba(15, 23, 42, 0.68);
+      color: #f8fafc;
+    }
+    .onb-interest-card:active {
+      transform: scale(0.96);
+    }
+    .onb-interest-card.selected {
+      border-color: #dc2626;
+      background: rgba(220, 38, 38, 0.1);
+      box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.25);
+    }
+    html.dark .onb-interest-card.selected {
+      border-color: #f87171;
+      background: rgba(239, 68, 68, 0.2);
+      box-shadow: 0 0 0 2px rgba(248, 113, 113, 0.3);
+    }
+    .onb-interest-art {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      box-shadow: 0 6px 14px -4px rgba(0, 0, 0, 0.28);
+    }
+    .onb-interest-check {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 900;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .onb-interest-card.selected .onb-interest-check {
+      display: inline-flex;
+    }
+
+    /* Mapa de calor por categoría en Menú de Conocimientos */
+    .knowledge-heatmap-box {
+      margin-top: 1.15rem;
+      text-align: left;
+    }
+    .knowledge-heatmap-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 0.45rem;
+      margin-top: 0.55rem;
+    }
+    .heatmap-cat-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+      padding: 0.45rem 0.65rem;
+      border-radius: 0.85rem;
+      font-size: 0.74rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+    .heatmap-cat-pill.zone-red {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.55);
+      color: #b91c1c;
+    }
+    html.dark .heatmap-cat-pill.zone-red {
+      background: rgba(239, 68, 68, 0.22);
+      color: #fca5a5;
+    }
+    .heatmap-cat-pill.zone-amber {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #b45309;
+    }
+    html.dark .heatmap-cat-pill.zone-amber {
+      color: #fde68a;
+    }
+    .heatmap-cat-pill.zone-green {
+      background: rgba(16, 185, 129, 0.13);
+      border-color: rgba(16, 185, 129, 0.4);
+      color: #047857;
+    }
+    html.dark .heatmap-cat-pill.zone-green {
+      color: #6ee7b7;
+    }
+
+    /* Pantalla bloqueadora sin internet (fondo difuminado elegante) */
+    .offline-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      background: radial-gradient(circle at 20% 20%, rgba(220, 38, 38, 0.22), transparent 55%),
+                  radial-gradient(circle at 80% 80%, rgba(59, 130, 246, 0.22), transparent 55%),
+                  rgba(248, 250, 252, 0.76);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      transition: opacity 0.25s ease;
+    }
+    html.dark .offline-overlay {
+      background: radial-gradient(circle at 20% 20%, rgba(220, 38, 38, 0.28), transparent 55%),
+                  radial-gradient(circle at 80% 80%, rgba(59, 130, 246, 0.26), transparent 55%),
+                  rgba(9, 9, 14, 0.82);
+    }
+    .offline-overlay.hidden {
+      display: none !important;
+    }
+    .offline-card {
+      width: 100%;
+      max-width: 360px;
+      padding: 1.85rem 1.5rem;
+      border-radius: 1.75rem;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      box-shadow: 0 24px 60px -12px rgba(15, 23, 42, 0.28);
+      color: #0f172a;
+    }
+    html.dark .offline-card {
+      background: rgba(15, 23, 42, 0.86);
+      border-color: rgba(255, 255, 255, 0.14);
+      color: #f8fafc;
+      box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.7);
     }
   </style>
 </head>
@@ -2939,6 +3353,24 @@
           <div id="onbStep4Error" class="auth-error hidden mb-3"></div>
 
           <button
+            id="onbStep4NextBtn"
+            type="button"
+            class="btn-start w-full inline-flex items-center justify-center px-7 py-3.5 rounded-full text-white font-medium text-base tracking-wide"
+          >
+            Continuar
+          </button>
+        </div>
+
+        <!-- Paso 5: Intereses anatómicos (8 temas con imagen, selección múltiple) -->
+        <div id="onbStep5" class="hidden">
+          <div class="text-center mb-4">
+            <h2 id="onbStep5Title" class="text-xl sm:text-2xl font-bold text-slate-900 leading-tight">¿Qué temas de anatomía te interesan más?</h2>
+            <p id="onbStep5Sub" class="text-xs sm:text-sm text-slate-600 mt-1">Elige los que quieras: serán el 80% de tus preguntas</p>
+          </div>
+
+          <div id="onbInterestGrid" class="onb-interest-grid mb-4"></div>
+
+          <button
             id="onbFinishBtn"
             type="button"
             class="btn-start w-full inline-flex items-center justify-center px-7 py-3.5 rounded-full text-white font-medium text-base tracking-wide"
@@ -3094,7 +3526,12 @@
           <div class="quiz-progress-track">
             <div id="quizProgressFill" class="quiz-progress-fill"></div>
           </div>
-          <span id="quizTimerPill" class="quiz-timer-pill hidden">⏱ 60s</span>
+          <div id="quizTimerGroup" class="quiz-timer-group hidden">
+            <span id="quizTimerPill" class="quiz-timer-pill">⏱ 60s</span>
+            <div id="quizTimerBarWrap" class="quiz-timer-bar-wrap" aria-hidden="true">
+              <div id="quizTimerBarFill" class="quiz-timer-bar-fill"></div>
+            </div>
+          </div>
           <span id="quizCounterPill" class="quiz-counter-pill">1 / 10</span>
         </div>
 
@@ -3447,42 +3884,67 @@
   <!-- Modal de Conocimientos (Cerebrito + Línea de tiempo 3 zonas) -->
   <div id="knowledgeModal" class="prysma-modal-overlay" aria-hidden="true">
     <div id="knowledgeModalCard" class="prysma-modal-card knowledge-modal-card kglow-royal-blue text-center">
-      <div class="flex items-center justify-between mb-3">
-        <div class="flex items-center gap-2.5">
-          <span class="w-9 h-9 rounded-xl bg-red-500/15 text-red-500 inline-flex items-center justify-center">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-1.54Z"></path><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-1.54Z"></path></svg>
-          </span>
+      <div class="knowledge-inner-shell">
+        <div class="flex items-center justify-between mb-4">
           <div class="text-left">
-            <h3 id="knowledgeModalTitle" class="text-base font-extrabold leading-tight">Conocimientos</h3>
-            <p id="knowledgeLevelSummary" class="text-xs opacity-75">Nivel 5/10 · Intermedio</p>
+            <h3 id="knowledgeModalTitle" class="text-lg sm:text-xl font-extrabold leading-tight">Conocimientos</h3>
+            <p id="knowledgeLevelSummary" class="text-xs sm:text-sm opacity-75">Nivel 5/10 · Intermedio</p>
+          </div>
+          <button id="closeKnowledgeModalBtn" type="button" class="text-sm font-bold opacity-80 px-3 py-1.5 rounded-full border border-slate-300/70 dark:border-white/20">Cerrar</button>
+        </div>
+
+        <!-- Centro arriba: icono del cerebro en un botón y abajo la meta de puntos en un botón -->
+        <div class="flex flex-col items-center justify-center gap-2.5 mb-5">
+          <button
+            id="knowledgeHeroBrainBtn"
+            type="button"
+            class="knowledge-start-pill knowledge-hero-brain-btn"
+            aria-label="Conocimientos"
+          >
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-1.54Z"></path><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-1.54Z"></path></svg>
+          </button>
+          <button
+            id="knowledgePointsPill"
+            type="button"
+            class="knowledge-start-pill knowledge-goal-pill"
+          >0 / 100 pts</button>
+          <span id="knowledgeRuleShort" class="text-[11px] font-semibold opacity-65">+1 ✓ · -0.25 ✗</span>
+        </div>
+
+        <!-- Línea de tiempo horizontal (solo separadores negros + botones decorativos a la derecha) -->
+        <div class="knowledge-timeline-wrap">
+          <button id="knowledgeZoneUpPill" type="button" class="knowledge-start-pill knowledge-zone-pill zone-up" tabindex="-1" aria-hidden="true">Subir de nivel</button>
+          <button id="knowledgeZoneDownPill" type="button" class="knowledge-start-pill knowledge-zone-pill zone-down" tabindex="-1" aria-hidden="true">Bajar de nivel</button>
+          <div id="knowledgeTimelineScroll" class="knowledge-timeline-scroll">
+            <div id="knowledgeTimelineStage" class="knowledge-timeline-stage"></div>
           </div>
         </div>
-        <button id="closeKnowledgeModalBtn" type="button" class="text-sm font-semibold opacity-70 px-2 py-1">Cerrar</button>
-      </div>
 
-      <div class="flex items-center justify-between text-xs font-bold mb-2 px-1">
-        <span id="knowledgePointsPill" class="px-2.5 py-1 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-300">0 / 100 pts</span>
-        <span id="knowledgeRuleShort" class="text-[11px] opacity-65">+1 ✓ · -0.25 ✗</span>
-      </div>
+        <p id="knowledgeNodeDetail" class="text-xs sm:text-sm opacity-75 mt-3.5 min-h-[20px]"></p>
+        <div id="knowledgeStatusBanner" class="knowledge-banner hidden mt-2"></div>
 
-      <div id="knowledgeTimelineScroll" class="knowledge-timeline-scroll">
-        <div id="knowledgeTimelineStage" class="knowledge-timeline-stage"></div>
+        <!-- Mapa de calor por categoría (Recomendación inteligente) -->
+        <div id="knowledgeHeatmapBox" class="knowledge-heatmap-box">
+          <div class="flex items-center justify-between gap-2">
+            <h4 id="knowledgeHeatmapTitle" class="text-xs sm:text-sm font-extrabold uppercase tracking-wider opacity-80">Mapa de calor por categoría</h4>
+            <span id="knowledgeHeatmapLegend" class="text-[11px] font-semibold opacity-65">&lt;60% zona roja</span>
+          </div>
+          <div id="knowledgeHeatmapGrid" class="knowledge-heatmap-grid"></div>
+        </div>
       </div>
-
-      <p id="knowledgeNodeDetail" class="text-xs opacity-75 mt-2.5 min-h-[20px]"></p>
-      <div id="knowledgeStatusBanner" class="knowledge-banner hidden"></div>
     </div>
   </div>
 
   <!-- Modal selector de 4 modos de lección -->
   <div id="lessonModesModal" class="prysma-modal-overlay" aria-hidden="true">
-    <div class="prysma-modal-card settings-modal-card text-left">
-      <div class="flex items-center justify-between mb-3.5">
+    <div class="prysma-modal-card text-left">
+      <div class="lesson-modes-fullscreen-shell">
+      <div class="flex items-center justify-between mb-6">
         <div>
-          <h3 id="lessonModesTitle" class="text-lg font-extrabold leading-tight">Elige un modo</h3>
-          <p id="lessonModesSub" class="text-xs opacity-65 mt-0.5">Selecciona cómo quieres practicar hoy</p>
+          <h3 id="lessonModesTitle" class="text-2xl font-extrabold leading-tight">Elige un modo</h3>
+          <p id="lessonModesSub" class="text-sm opacity-70 mt-1">Selecciona cómo quieres practicar hoy</p>
         </div>
-        <button id="closeLessonModesBtn" type="button" class="text-sm font-semibold opacity-70 px-2 py-1">Cerrar</button>
+        <button id="closeLessonModesBtn" type="button" class="text-sm font-bold opacity-80 px-3.5 py-1.5 rounded-full border border-slate-300/70 dark:border-white/20">Cerrar</button>
       </div>
 
       <div class="lesson-modes-grid">
@@ -3525,6 +3987,7 @@
             <div id="mode3dSub" class="lesson-mode-sub">Atlas interactivo</div>
           </div>
         </button>
+      </div>
       </div>
     </div>
   </div>
@@ -3682,6 +4145,33 @@
       </div>
     </div>
   </section>
+
+  <!-- Banner animado rojo: Pregunta difícil -->
+  <div id="hardQuestionFlash" class="hard-question-flash hidden" aria-live="assertive">
+    <div id="hardQuestionPill" class="hard-question-pill">🔥 ¡Pregunta difícil!</div>
+  </div>
+
+  <!-- Bloqueo de pantalla sin conexión a internet -->
+  <div id="offlineOverlay" class="offline-overlay hidden" role="alertdialog" aria-modal="true" aria-labelledby="offlineTitle">
+    <div class="offline-card">
+      <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-red-500/15 text-red-500 flex items-center justify-center">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="1" y1="1" x2="23" y2="23"></line>
+          <path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"></path>
+          <path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"></path>
+          <path d="M10.71 5.05A16 16 0 0 1 22.58 9"></path>
+          <path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"></path>
+          <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+          <line x1="12" y1="20" x2="12.01" y2="20"></line>
+        </svg>
+      </div>
+      <h2 id="offlineTitle" class="text-xl font-extrabold mb-2">Sin conexión a internet</h2>
+      <p id="offlineSub" class="text-sm opacity-75 mb-5">No hay conexión a internet en este momento y es necesaria para usar la aplicación.</p>
+      <button id="offlineRetryBtn" type="button" class="btn-start w-full py-3 rounded-full text-white font-bold text-sm">
+        Reintentar conexión
+      </button>
+    </div>
+  </div>
 
   <!-- Overlay viñeta + recuadro traslúcido centrado de confirmación de salida -->
   <div id="exitPromptOverlay" class="exit-prompt-overlay" aria-hidden="true">
@@ -7098,8 +7588,12 @@
         document.getElementById('onbStep1'),
         document.getElementById('onbStep2'),
         document.getElementById('onbStep3'),
-        document.getElementById('onbStep4')
+        document.getElementById('onbStep4'),
+        document.getElementById('onbStep5')
       ];
+      const onbStep4NextBtn = document.getElementById('onbStep4NextBtn');
+      const onbInterestGrid = document.getElementById('onbInterestGrid');
+      let onbSelectedInterests = [];
       const onbUsernameInput = document.getElementById('onbUsernameInput');
       const onbUsernameStatus = document.getElementById('onbUsernameStatus');
       const onbStep1NextBtn = document.getElementById('onbStep1NextBtn');
@@ -7130,7 +7624,7 @@
           if (el) el.classList.toggle('hidden', idx !== stepNum - 1);
         });
         if (onbProgressFill) {
-          onbProgressFill.style.width = (stepNum * 25) + '%';
+          onbProgressFill.style.width = (stepNum * 20) + '%';
         }
       }
 
@@ -7146,6 +7640,7 @@
         onbSelectedAvatar = { type: 'preset', value: 'heart' };
         onbSelectedGender = '';
         onbSelectedDiscovery = '';
+        onbSelectedInterests = [];
         onbAgeInput.value = '';
         setInlineError(onbStep3Error, '');
         setInlineError(onbStep4Error, '');
@@ -7283,12 +7778,23 @@
         });
       });
 
+      if (onbStep4NextBtn) {
+        onbStep4NextBtn.addEventListener('click', () => {
+          if (!onbSelectedDiscovery) {
+            setInlineError(onbStep4Error, t('errSelectDiscovery'));
+            return;
+          }
+          setInlineError(onbStep4Error, '');
+          if (typeof renderOnboardingInterests === 'function') renderOnboardingInterests();
+          showOnboardingStep(5);
+        });
+      }
+
       onbFinishBtn.addEventListener('click', async () => {
-        if (!onbSelectedDiscovery) {
-          setInlineError(onbStep4Error, t('errSelectDiscovery'));
-          return;
+        if (typeof adaptiveState !== 'undefined') {
+          adaptiveState.interests = Array.isArray(onbSelectedInterests) ? onbSelectedInterests.slice() : [];
+          if (typeof saveAdaptiveState === 'function') saveAdaptiveState();
         }
-        setInlineError(onbStep4Error, '');
         onbFinishBtn.disabled = true;
         onbFinishBtn.textContent = t('saving');
 
@@ -8317,6 +8823,47 @@
       // =========================================================================
       const FLASH_SECONDS_BY_LEVEL = { 1: 8, 2: 6, 3: 5, 4: 4 };
       let currentFlashLevel = 1;
+      const FLASH_WEEKLY_MAX = 3;
+
+      function getFlashWeekKey() {
+        const now = new Date();
+        const d = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+        const dayNum = d.getUTCDay() || 7;
+        d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+        const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+        const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+        return d.getUTCFullYear() + '-W' + String(weekNo).padStart(2, '0');
+      }
+
+      let flashWeeklyUsage = { weekKey: getFlashWeekKey(), count: 0 };
+
+      function getFlashWeeklyKey() {
+        return 'prysma_flash_week_' + (currentUserProfile.userId || 'guest');
+      }
+      function getFlashWeeklyRemaining() {
+        const wk = getFlashWeekKey();
+        if (!flashWeeklyUsage || flashWeeklyUsage.weekKey !== wk) {
+          flashWeeklyUsage = { weekKey: wk, count: 0 };
+        }
+        return Math.max(0, FLASH_WEEKLY_MAX - (Number(flashWeeklyUsage.count) || 0));
+      }
+      function updateFlashModeCardSub() {
+        const rem = getFlashWeeklyRemaining();
+        if (rem > 0) {
+          setText('#modeFlashSub', t('flashWeeklySub', { rem: rem, max: FLASH_WEEKLY_MAX }));
+        } else {
+          setText('#modeFlashSub', t('flashWeeklyLimitSub', { max: FLASH_WEEKLY_MAX }));
+        }
+      }
+      async function saveFlashWeeklyUsage() {
+        try { localStorage.setItem(getFlashWeeklyKey(), JSON.stringify(flashWeeklyUsage)); } catch (e) {}
+        const sb = await getSupabaseClient();
+        if (sb) {
+          try {
+            await sb.auth.updateUser({ data: { flash_weekly_usage: flashWeeklyUsage } }).catch(() => {});
+          } catch (e) {}
+        }
+      }
 
       function getFlashLevelKey() {
         return 'prysma_flash_lvl_' + (currentUserProfile.userId || 'guest');
@@ -8341,6 +8888,17 @@
       }
 
       function loadLocalFlashAndKnowledge() {
+        const wk = getFlashWeekKey();
+        flashWeeklyUsage = { weekKey: wk, count: 0 };
+        try {
+          const rawW = localStorage.getItem(getFlashWeeklyKey());
+          if (rawW) {
+            const parsedW = JSON.parse(rawW);
+            if (parsedW && parsedW.weekKey === wk) {
+              flashWeeklyUsage = { weekKey: wk, count: Math.max(0, Number(parsedW.count) || 0) };
+            }
+          }
+        } catch (e) {}
         try {
           const fl = Number(localStorage.getItem(getFlashLevelKey()));
           if (fl >= 1 && fl <= 4) currentFlashLevel = fl;
@@ -8474,15 +9032,15 @@
         const ptsDisplay = (knowledgeProgress.points > 0 ? '+' : '') + knowledgeProgress.points;
         knowledgePointsPill.textContent = t('knowledgePointsMeta', { pts: ptsDisplay, target });
 
-        // Construir línea de tiempo horizontal de 3 zonas
+        // Construir línea de tiempo horizontal de 3 zonas (solo líneas negras separadoras, sin etiquetas a la izquierda)
         const hist = knowledgeProgress.history || [];
         const stepX = 56;
         const startX = 48;
-        const totalW = Math.max(360, startX + (hist.length + 1) * stepX + 54);
-        const H = 230;
-        const yTop = 28;      // Línea verde (+target)
-        const yMid = 115;     // Centro azul (0)
-        const yBot = 202;     // Línea roja (-redLimit)
+        const totalW = Math.max(360, startX + (hist.length + 1) * stepX + 110);
+        const H = 290;
+        const yTop = 44;      // Zona verde (+target)
+        const yMid = 145;     // Centro azul (0)
+        const yBot = 246;     // Zona roja (-redLimit)
 
         function scoreToY(sc) {
           if (sc >= 0) {
@@ -8511,16 +9069,10 @@
           '<div class="knowledge-zone-band knowledge-zone-blue"></div>' +
           '<div class="knowledge-zone-band knowledge-zone-red"></div>' +
           '<svg width="' + totalW + '" height="' + H + '" style="position:absolute;inset:0;z-index:2;pointer-events:none;">' +
-            '<line x1="0" y1="' + yTop + '" x2="' + totalW + '" y2="' + yTop + '" stroke="#10b981" stroke-width="2" stroke-dasharray="5 5" opacity="0.75" />' +
-            '<line x1="0" y1="' + yMid + '" x2="' + totalW + '" y2="' + yMid + '" stroke="#3b82f6" stroke-width="1.8" opacity="0.65" />' +
-            '<line x1="0" y1="' + yBot + '" x2="' + totalW + '" y2="' + yBot + '" stroke="#ef4444" stroke-width="2" stroke-dasharray="5 5" opacity="0.75" />' +
             (coords.length > 1
               ? '<polyline fill="none" stroke="' + (knowledgeProgress.points >= 0 ? '#10b981' : '#ef4444') + '" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" points="' + polyPts + '" />'
               : '') +
-          '</svg>' +
-          '<span class="knowledge-axis-tag" style="position:absolute;top:6px;left:8px;background:rgba(16,185,129,0.22);color:#059669;">' + t('knowledgeZoneUp', { n: target }) + '</span>' +
-          '<span class="knowledge-axis-tag" style="position:absolute;top:' + (yMid - 10) + 'px;left:8px;background:rgba(59,130,246,0.2);color:#2563eb;">' + t('knowledgeZoneCenter') + '</span>' +
-          '<span class="knowledge-axis-tag" style="position:absolute;bottom:6px;left:8px;background:rgba(239,68,68,0.22);color:#dc2626;">' + t('knowledgeZoneDown', { n: redLimit }) + '</span>';
+          '</svg>';
 
         // Nodos de resumen de actividades previas (todos excepto el último si coincide con el cerebro? No, mostrar todos; si coincide con head, desplazar el cerebro ligeramente a la derecha)
         hist.forEach((item, idx) => {
@@ -8612,6 +9164,15 @@
           }
         });
         knowledgeTimelineStage.appendChild(brainBtn);
+
+        if (typeof renderKnowledgeHeatmap === 'function') renderKnowledgeHeatmap();
+        const heroBrainBtn = document.getElementById('knowledgeHeroBrainBtn');
+        if (heroBrainBtn) {
+          heroBrainBtn.classList.remove('is-gold-ready', 'is-black-down');
+          if (isGold) heroBrainBtn.classList.add('is-gold-ready');
+          else if (isBlack) heroBrainBtn.classList.add('is-black-down');
+          heroBrainBtn.onclick = () => brainBtn.click();
+        }
 
         if (hist.length === 0) {
           knowledgeNodeDetail.textContent = t('knowledgeEmptyHint');
@@ -8709,6 +9270,17 @@
           sb.from('profiles').update({ last_seen_at: new Date().toISOString() }).eq('id', user.id).then(() => {}).catch(() => {});
         }
         loadLocalFlashAndKnowledge();
+        if (meta.flash_weekly_usage && typeof meta.flash_weekly_usage === 'object') {
+          const wk = getFlashWeekKey();
+          if (meta.flash_weekly_usage.weekKey === wk) {
+            flashWeeklyUsage = {
+              weekKey: wk,
+              count: Math.max(flashWeeklyUsage.count || 0, Number(meta.flash_weekly_usage.count) || 0)
+            };
+          }
+        }
+        updateFlashModeCardSub();
+        if (typeof hydrateAdaptiveState === 'function') hydrateAdaptiveState(meta);
         if (meta.flash_level && Number(meta.flash_level) >= 1 && Number(meta.flash_level) <= 4) {
           currentFlashLevel = Math.max(currentFlashLevel, Number(meta.flash_level));
         }
@@ -9145,6 +9717,12 @@
 
         quizState.selectedOption = null;
         quizState.checked = false;
+        quizState.questionShownAt = performance.now();
+        if (quizQuestionStage) {
+          quizQuestionStage.classList.remove('quiz-stage-exit', 'quiz-stage-enter');
+          void quizQuestionStage.offsetWidth;
+          quizQuestionStage.classList.add('quiz-stage-enter');
+        }
 
         const total = quizState.pool.length;
         quizCounterPill.textContent = (quizState.index + 1) + ' / ' + total;
@@ -9235,26 +9813,48 @@
       }
 
       function startQuizRound() {
-        const filtered = getFilteredQuestions();
-        if (filtered.length === 0) {
-          showToast(t('noQuestionsFilterToast'));
-          return;
+        const all = Array.isArray(window.prysmaQuestions) ? window.prysmaQuestions : [];
+        let pool = [];
+        if (typeof buildAdaptiveQuestionPool === 'function' && all.length > 0) {
+          pool = buildAdaptiveQuestionPool(all, quizState.selectedCount, {
+            selectedSystem: quizState.selectedSystem,
+            selectedDiff: quizState.selectedDiff,
+            mode: quizState.mode
+          });
         }
-        quizState.pool = shuffleArr(filtered).slice(0, quizState.selectedCount);
+        if (pool.length === 0) {
+          const filtered = getFilteredQuestions();
+          if (filtered.length === 0) {
+            showToast(t('noQuestionsFilterToast'));
+            return;
+          }
+          pool = shuffleArr(filtered).slice(0, quizState.selectedCount);
+        }
+        quizState.pool = pool;
         quizState.index = 0;
         quizState.correctCount = 0;
+        quizState.confidentCorrectCount = 0;
+        quizState.doubtfulCount = 0;
         quizState.wrongCount = 0;
         quizState.answeredCount = 0;
         quizState.timedOut = false;
         quizState.currentStreak = 0;
+        quizState.goodStreak = 0;
+        quizState.errorStreak = 0;
         quizState.maxStreak = 0;
+        quizState.questionShownAt = performance.now();
 
         lessonSetupView.classList.add('hidden');
         quizSummaryStage.classList.add('hidden');
-        quizSummaryStage.classList.remove('flex');
+        quizSummaryStage.classList.remove('flex', 'is-celebrating');
         quizQuestionStage.classList.remove('hidden');
         quizView.classList.remove('hidden');
-        renderCurrentQuestion();
+        const firstQ = quizState.pool[0];
+        if (firstQ && firstQ._isHardChallenge && typeof triggerHardQuestionSplash === 'function') {
+          triggerHardQuestionSplash(() => renderCurrentQuestion());
+        } else {
+          renderCurrentQuestion();
+        }
         prefetchRoundTranslations(quizState.pool, currentLang);
       }
 
@@ -9266,36 +9866,32 @@
         const pct = total > 0 ? Math.round((quizState.correctCount / total) * 100) : 0;
         quizProgressFill.style.width = '100%';
         quizQuestionStage.classList.add('hidden');
-        quizSummaryStage.classList.remove('hidden');
+        quizSummaryStage.classList.remove('hidden', 'is-celebrating');
         quizSummaryStage.classList.add('flex');
+        void quizSummaryStage.offsetWidth;
+        quizSummaryStage.classList.add('is-celebrating');
 
         let deltaBadge = '';
         if (quizState.answeredCount > 0) {
-          const delta = recordLessonToKnowledgeTimeline(quizState.mode, quizState.correctCount, quizState.wrongCount);
+          const scoredCorrect = Number(quizState.confidentCorrectCount) || 0;
+          const delta = recordLessonToKnowledgeTimeline(quizState.mode, scoredCorrect, quizState.wrongCount);
           deltaBadge = ' · ' + (delta > 0 ? '+' : '') + delta + ' pts';
+          if (typeof onAdaptiveLessonCompleted === 'function') {
+            onAdaptiveLessonCompleted();
+          }
         }
 
         quizSummaryTitle.textContent = pct >= 80 ? t('summaryGreat') : pct >= 50 ? t('summaryGood') : t('summaryKeepGoing');
         const baseSub = quizState.selectedSystem === 'all'
           ? t('summaryMixed')
           : t('summarySystemDone', { name: getSystemMeta(quizState.selectedSystem).name });
-        const flashMaxNote = (quizState.mode === 'flash_lesson' && currentFlashLevel >= 4 && !quizState.timedOut)
-          ? ' · ' + t('flashMaxLevelBadge')
-          : '';
-        quizSummarySub.textContent = baseSub + deltaBadge + flashMaxNote;
+        quizSummarySub.textContent = baseSub + deltaBadge;
         sumCorrectVal.textContent = quizState.correctCount + '/' + total;
         sumAccuracyVal.textContent = pct + '%';
         sumStreakVal.textContent = String(quizState.maxStreak);
 
         if (flashLevelUpBtn) {
-          if (quizState.mode === 'flash_lesson' && !quizState.timedOut && currentFlashLevel < 4) {
-            const nextLvl = currentFlashLevel + 1;
-            const nextSec = FLASH_SECONDS_BY_LEVEL[nextLvl];
-            flashLevelUpBtn.textContent = t('flashLevelUpBtn', { lvl: nextLvl, sec: nextSec });
-            flashLevelUpBtn.classList.remove('hidden');
-          } else {
-            flashLevelUpBtn.classList.add('hidden');
-          }
+          flashLevelUpBtn.classList.add('hidden');
         }
         playAutotuneTone(523.25, 659.25, 0.25, 0.45, 0);
       }
@@ -9353,30 +9949,44 @@
       let timeAttackInterval = null;
       let timeAttackRemaining = 0;
 
+      let timeAttackTotal = 60;
+      const quizTimerGroup = document.getElementById('quizTimerGroup');
+      const quizTimerBarFill = document.getElementById('quizTimerBarFill');
+
+      function updateTimerBarVisual() {
+        if (!quizTimerBarFill) return;
+        const pct = timeAttackTotal > 0 ? Math.max(0, Math.min(100, (timeAttackRemaining / timeAttackTotal) * 100)) : 0;
+        quizTimerBarFill.style.width = pct + '%';
+        quizTimerBarFill.classList.toggle('danger', pct <= 18);
+        quizTimerBarFill.classList.toggle('warn', pct > 18 && pct <= 40);
+      }
+
       function stopTimeAttackTimer() {
         if (timeAttackInterval) {
           clearInterval(timeAttackInterval);
           timeAttackInterval = null;
         }
-        if (quizTimerPill) {
-          quizTimerPill.classList.add('hidden');
-          quizTimerPill.classList.remove('urgent');
-        }
+        if (quizTimerGroup) quizTimerGroup.classList.add('hidden');
+        if (quizTimerPill) quizTimerPill.classList.remove('urgent');
       }
 
       function startTimeAttackTimer(seconds) {
         stopTimeAttackTimer();
-        timeAttackRemaining = seconds;
+        timeAttackTotal = Math.max(1, Number(seconds) || 60);
+        timeAttackRemaining = timeAttackTotal;
+        if (quizTimerGroup) quizTimerGroup.classList.remove('hidden');
         if (quizTimerPill) {
           quizTimerPill.textContent = '⏱ ' + timeAttackRemaining + 's';
-          quizTimerPill.classList.remove('hidden', 'urgent');
+          quizTimerPill.classList.remove('urgent');
         }
+        updateTimerBarVisual();
         timeAttackInterval = setInterval(() => {
           timeAttackRemaining -= 1;
           if (quizTimerPill) {
             quizTimerPill.textContent = '⏱ ' + Math.max(0, timeAttackRemaining) + 's';
             quizTimerPill.classList.toggle('urgent', timeAttackRemaining <= 10);
           }
+          updateTimerBarVisual();
           if (timeAttackRemaining <= 0) {
             quizState.timedOut = true;
             stopTimeAttackTimer();
@@ -9387,6 +9997,7 @@
       }
 
       function openLessonModesModal() {
+        if (typeof updateFlashModeCardSub === 'function') updateFlashModeCardSub();
         lessonModesModal.classList.add('visible');
         lessonModesModal.setAttribute('aria-hidden', 'false');
       }
@@ -9421,11 +10032,22 @@
         quizState.selectedDiff = 'all';
         quizState.mode = mode;
         if (mode === 'flash_lesson') {
-          const randCount = Math.floor(Math.random() * 8) + 8; // 8 a 15 preguntas aleatorias
+          if (getFlashWeeklyRemaining() <= 0) {
+            showToast(t('flashWeeklyLimitToast', { max: FLASH_WEEKLY_MAX }));
+            updateFlashModeCardSub();
+            return;
+          }
+          const wk = getFlashWeekKey();
+          if (flashWeeklyUsage.weekKey !== wk) {
+            flashWeeklyUsage = { weekKey: wk, count: 0 };
+          }
+          flashWeeklyUsage.count = (Number(flashWeeklyUsage.count) || 0) + 1;
+          saveFlashWeeklyUsage();
+          updateFlashModeCardSub();
+          const randCount = Math.floor(Math.random() * 3) + 3; // 3 a 5 preguntas aleatorias, sin cronómetro
           quizState.selectedCount = Math.min(randCount, all.length);
-          const secPerQ = FLASH_SECONDS_BY_LEVEL[currentFlashLevel] || 8;
           startQuizRound();
-          startTimeAttackTimer(quizState.pool.length * secPerQ);
+          stopTimeAttackTimer();
         } else {
           quizState.selectedCount = Math.min(20, all.length);
           startQuizRound();
@@ -9469,20 +10091,62 @@
             }
           });
 
+          const elapsedMs = performance.now() - (quizState.questionShownAt || performance.now());
+          const isFastConfident = elapsedMs < 5000;
+          if (typeof updateCategoryHeatmap === 'function') {
+            updateCategoryHeatmap(q.system_name, isCorrect);
+          }
+
           quizState.answeredCount += 1;
           if (isCorrect) {
             quizState.correctCount += 1;
             quizState.currentStreak += 1;
+            quizState.errorStreak = 0;
             quizState.maxStreak = Math.max(quizState.maxStreak, quizState.currentStreak);
-            quizFeedbackBar.className = 'quiz-feedback-bar show is-correct';
-            quizFeedbackBar.textContent = t('correctFeedback');
-            playAutotuneTone(523.25, 659.25, 0.18, 0.4, 0);
+            if (isFastConfident) {
+              quizState.confidentCorrectCount += 1;
+              quizState.goodStreak += 1;
+              if (typeof markQuestionMastered === 'function') markQuestionMastered(q);
+              quizFeedbackBar.className = 'quiz-feedback-bar show is-correct';
+              quizFeedbackBar.textContent = t('correctFeedback');
+              playAutotuneTone(523.25, 659.25, 0.18, 0.4, 0);
+              // 3 aciertos buenos seguidos -> siguiente pregunta 1 nivel superior (difícil)
+              if (quizState.goodStreak >= 3) {
+                quizState.goodStreak = 0;
+                if (typeof injectAdaptiveNextQuestion === 'function') {
+                  injectAdaptiveNextQuestion(+1, true);
+                }
+              }
+            } else {
+              // Respuesta dudosa (>= 5s): no suma puntos en Conocimientos
+              quizState.doubtfulCount += 1;
+              quizState.goodStreak = 0;
+              quizFeedbackBar.className = 'quiz-feedback-bar show is-doubtful';
+              quizFeedbackBar.textContent = t('doubtfulFeedback');
+              playAutotuneTone(440.0, 493.88, 0.16, 0.32, 0);
+            }
           } else {
             quizState.wrongCount += 1;
             quizState.currentStreak = 0;
+            quizState.goodStreak = 0;
+            quizState.errorStreak += 1;
             quizFeedbackBar.className = 'quiz-feedback-bar show is-wrong';
             quizFeedbackBar.textContent = t('wrongFeedbackPrefix') + (quizState.currentTranslatedCorrect || q.correct_answer);
             playAutotuneTone(246.94, 196.0, 0.22, 0.35, 0);
+            // Re-encolar al final de esta lección + programar para la siguiente y la tercera próxima
+            if (!q._requeuedInRound) {
+              quizState.pool.push(Object.assign({}, q, { _requeuedInRound: true, _isHardChallenge: false }));
+            }
+            if (typeof scheduleMistakeSpacedRep === 'function') {
+              scheduleMistakeSpacedRep(q);
+            }
+            // 2 errores seguidos -> siguiente pregunta 1 nivel inferior
+            if (quizState.errorStreak >= 2) {
+              quizState.errorStreak = 0;
+              if (typeof injectAdaptiveNextQuestion === 'function') {
+                injectAdaptiveNextQuestion(-1, false);
+              }
+            }
           }
 
           quizActionBtn.textContent =
@@ -9493,8 +10157,20 @@
         if (quizState.index + 1 >= quizState.pool.length) {
           showQuizSummary();
         } else {
-          quizState.index += 1;
-          renderCurrentQuestion();
+          quizActionBtn.disabled = true;
+          if (quizQuestionStage) {
+            quizQuestionStage.classList.remove('quiz-stage-enter');
+            quizQuestionStage.classList.add('quiz-stage-exit');
+          }
+          setTimeout(() => {
+            quizState.index += 1;
+            const nextQ = quizState.pool[quizState.index];
+            if (nextQ && nextQ._isHardChallenge && typeof triggerHardQuestionSplash === 'function') {
+              triggerHardQuestionSplash(() => renderCurrentQuestion());
+            } else {
+              renderCurrentQuestion();
+            }
+          }, 170);
         }
       });
 
@@ -10226,8 +10902,73 @@
           adminCorrectBadge: 'Corretta'
         }
       };
+      const V6_I18N = {
+        es: {
+          flashWeeklySub: '3–5 preguntas · Sin cronómetro · Quedan {rem}/{max} esta semana',
+          flashWeeklyLimitSub: 'Límite semanal alcanzado ({max}/{max})',
+          flashWeeklyLimitToast: 'Ya usaste tus {max} lecciones flash de esta semana. Vuelve la próxima semana.',
+          knowledgeBtnUp: 'Subir de nivel',
+          knowledgeBtnDown: 'Bajar de nivel'
+        },
+        en: {
+          flashWeeklySub: '3–5 questions · Untimed · {rem}/{max} left this week',
+          flashWeeklyLimitSub: 'Weekly limit reached ({max}/{max})',
+          flashWeeklyLimitToast: 'You already used your {max} flash lessons this week. Come back next week.',
+          knowledgeBtnUp: 'Level up',
+          knowledgeBtnDown: 'Level down'
+        },
+        pt: {
+          flashWeeklySub: '3–5 perguntas · Sem cronômetro · Restam {rem}/{max} esta semana',
+          flashWeeklyLimitSub: 'Limite semanal atingido ({max}/{max})',
+          flashWeeklyLimitToast: 'Você já usou suas {max} lições flash desta semana. Volte na próxima semana.',
+          knowledgeBtnUp: 'Subir de nível',
+          knowledgeBtnDown: 'Descer de nível'
+        },
+        zh: {
+          flashWeeklySub: '3–5 题 · 无计时 · 本周剩余 {rem}/{max} 次',
+          flashWeeklyLimitSub: '已达本周上限 ({max}/{max})',
+          flashWeeklyLimitToast: '本周的 {max} 次闪电课程已用完，请下周再来。',
+          knowledgeBtnUp: '升级',
+          knowledgeBtnDown: '降级'
+        },
+        fr: {
+          flashWeeklySub: '3–5 questions · Sans chrono · {rem}/{max} restantes cette semaine',
+          flashWeeklyLimitSub: 'Limite hebdomadaire atteinte ({max}/{max})',
+          flashWeeklyLimitToast: 'Vous avez déjà utilisé vos {max} leçons flash cette semaine. Revenez la semaine prochaine.',
+          knowledgeBtnUp: 'Monter de niveau',
+          knowledgeBtnDown: 'Baisser de niveau'
+        },
+        ja: {
+          flashWeeklySub: '3〜5問・時間制限なし・今週あと{rem}/{max}回',
+          flashWeeklyLimitSub: '今週の上限に達しました ({max}/{max})',
+          flashWeeklyLimitToast: '今週のフラッシュレッスン（{max}回）を使い切りました。来週また挑戦してください。',
+          knowledgeBtnUp: 'レベルアップ',
+          knowledgeBtnDown: 'レベルダウン'
+        },
+        de: {
+          flashWeeklySub: '3–5 Fragen · Ohne Timer · {rem}/{max} diese Woche übrig',
+          flashWeeklyLimitSub: 'Wochenlimit erreicht ({max}/{max})',
+          flashWeeklyLimitToast: 'Du hast deine {max} Flash-Lektionen diese Woche schon genutzt. Komm nächste Woche wieder.',
+          knowledgeBtnUp: 'Aufsteigen',
+          knowledgeBtnDown: 'Absteigen'
+        },
+        ru: {
+          flashWeeklySub: '3–5 вопросов · Без таймера · Осталось {rem}/{max} на неделе',
+          flashWeeklyLimitSub: 'Недельный лимит исчерпан ({max}/{max})',
+          flashWeeklyLimitToast: 'Вы уже использовали все {max} флеш-урока на этой неделе. Возвращайтесь на следующей.',
+          knowledgeBtnUp: 'Повысить уровень',
+          knowledgeBtnDown: 'Понизить уровень'
+        },
+        it: {
+          flashWeeklySub: '3–5 domande · Senza timer · {rem}/{max} rimaste questa settimana',
+          flashWeeklyLimitSub: 'Limite settimanale raggiunto ({max}/{max})',
+          flashWeeklyLimitToast: 'Hai già usato le tue {max} lezioni flash questa settimana. Torna la prossima settimana.',
+          knowledgeBtnUp: 'Sali di livello',
+          knowledgeBtnDown: 'Scendi di livello'
+        }
+      };
       Object.keys(ADMIN_I18N).forEach((code) => {
-        if (I18N[code]) Object.assign(I18N[code], ADMIN_I18N[code]);
+        if (I18N[code]) Object.assign(I18N[code], ADMIN_I18N[code], V6_I18N[code] || {});
       });
 
       const ADMIN_SQL_SETUP = `-- 1. Columna de última conexión en profiles
@@ -10375,7 +11116,11 @@ grant execute on function public.admin_list_users() to authenticated;`;
       }
 
       function applyAdminLanguage() {
+        setText('#knowledgeZoneUpPill', t('knowledgeBtnUp'));
+        setText('#knowledgeZoneDownPill', t('knowledgeBtnDown'));
+        if (typeof updateFlashModeCardSub === 'function') updateFlashModeCardSub();
         setText('#drawerAdminLabel', t('drawerAdmin'));
+        if (typeof applyV7Language === 'function') applyV7Language();
         setText('#adminPanelTitle', t('adminTitle'));
         setText('#adminReadOnlyBadge', t('adminReadOnly'));
         setText('#adminPanelSubtitle', t('adminSubtitle'));
@@ -10821,6 +11566,622 @@ grant execute on function public.admin_list_users() to authenticated;`;
           adminState.qPageLimit += 40;
           renderAdminQuestions();
         });
+      }
+
+      // === V7: ALGORITMO ADAPTATIVO, 8 TEMAS ONBOARDING, MAPA DE CALOR Y BLOQUEO OFFLINE ===
+      const V7_I18N = {
+        es: {
+          onbStep5Title: '¿Qué temas de anatomía te interesan más?',
+          onbStep5Sub: 'Elige los que quieras: serán el 80% de tus preguntas',
+          hardQuestionBanner: '🔥 ¡Pregunta difícil!',
+          doubtfulFeedback: 'Correcta, pero dudosa (>5s) · +0 pts en Conocimientos',
+          heatmapTitle: 'Mapa de calor por categoría',
+          heatmapLegend: '<60% zona roja · recomendación prioritaria',
+          offlineTitle: 'Sin conexión a internet',
+          offlineSub: 'No hay conexión a internet en este momento y es necesaria para usar la aplicación.',
+          offlineRetry: 'Reintentar conexión',
+          offlineStillDown: 'Seguimos sin conexión a internet.',
+          t_locomotor_oseo: 'Esqueleto y Articulaciones',
+          t_muscular_movimiento: 'Músculos y Movimiento',
+          t_neuro_sentidos: 'Nervioso y Sentidos',
+          t_cardio_resp: 'Cardio y Respiratorio',
+          t_visceral_organos: 'Visceral y Endocrino',
+          t_cabeza_odonto: 'Cabeza, Cuello y Odonto',
+          t_extremidades_regiones: 'Miembros y Regiones',
+          t_fisio_clinica: 'Fisioterapia y Clínica'
+        },
+        en: {
+          onbStep5Title: 'Which anatomy topics interest you most?',
+          onbStep5Sub: 'Pick as many as you want: they will make up 80% of your questions',
+          hardQuestionBanner: '🔥 Hard Question!',
+          doubtfulFeedback: 'Correct, but hesitant (>5s) · +0 Knowledge pts',
+          heatmapTitle: 'Category Heatmap',
+          heatmapLegend: '<60% red zone · prioritized',
+          offlineTitle: 'No internet connection',
+          offlineSub: 'An internet connection is required to use Prysma.',
+          offlineRetry: 'Retry connection',
+          offlineStillDown: 'Still offline. Check your connection.',
+          t_locomotor_oseo: 'Skeleton & Joints',
+          t_muscular_movimiento: 'Muscles & Movement',
+          t_neuro_sentidos: 'Nervous & Senses',
+          t_cardio_resp: 'Cardio & Respiratory',
+          t_visceral_organos: 'Visceral & Endocrine',
+          t_cabeza_odonto: 'Head, Neck & Dental',
+          t_extremidades_regiones: 'Limbs & Regions',
+          t_fisio_clinica: 'Physio & Clinical'
+        },
+        pt: {
+          onbStep5Title: 'Quais temas de anatomia mais te interessam?',
+          onbStep5Sub: 'Escolha quantos quiser: serão 80% das suas perguntas',
+          hardQuestionBanner: '🔥 Pergunta difícil!',
+          doubtfulFeedback: 'Correta, mas duvidosa (>5s) · +0 pts em Conhecimentos',
+          heatmapTitle: 'Mapa de calor por categoria',
+          heatmapLegend: '<60% zona vermelha · prioridade',
+          offlineTitle: 'Sem conexão com a internet',
+          offlineSub: 'É necessária conexão com a internet para usar o aplicativo.',
+          offlineRetry: 'Tentar novamente',
+          offlineStillDown: 'Ainda sem conexão com a internet.',
+          t_locomotor_oseo: 'Esqueleto e Articulações',
+          t_muscular_movimiento: 'Músculos e Movimento',
+          t_neuro_sentidos: 'Nervoso e Sentidos',
+          t_cardio_resp: 'Cardio e Respiratório',
+          t_visceral_organos: 'Visceral e Endócrino',
+          t_cabeza_odonto: 'Cabeça, Pescoço e Odonto',
+          t_extremidades_regiones: 'Membros e Regiões',
+          t_fisio_clinica: 'Fisioterapia e Clínica'
+        },
+        zh: {
+          onbStep5Title: '你最感兴趣哪些解剖学主题？',
+          onbStep5Sub: '可多选：所选主题将占题目总数的 80%',
+          hardQuestionBanner: '🔥 难题挑战！',
+          doubtfulFeedback: '回答正确但耗时超过5秒 · 知识分 +0',
+          heatmapTitle: '分类掌握热力图',
+          heatmapLegend: '<60% 红色薄弱区 · 优先推荐',
+          offlineTitle: '无网络连接',
+          offlineSub: '使用本应用需要连接到互联网。',
+          offlineRetry: '重新连接',
+          offlineStillDown: '仍无网络连接。',
+          t_locomotor_oseo: '骨骼与关节',
+          t_muscular_movimiento: '肌肉与运动',
+          t_neuro_sentidos: '神经与感官',
+          t_cardio_resp: '心血管与呼吸',
+          t_visceral_organos: '内脏与内分泌',
+          t_cabeza_odonto: '头颈与口腔',
+          t_extremidades_regiones: '四肢与分区',
+          t_fisio_clinica: '理疗与临床'
+        },
+        fr: {
+          onbStep5Title: 'Quels thèmes d’anatomie vous intéressent le plus ?',
+          onbStep5Sub: 'Choisissez-en autant que voulu : ils représenteront 80 % des questions',
+          hardQuestionBanner: '🔥 Question difficile !',
+          doubtfulFeedback: 'Correcte mais hésitante (>5s) · +0 pt',
+          heatmapTitle: 'Carte de chaleur par catégorie',
+          heatmapLegend: '<60% zone rouge · prioritaire',
+          offlineTitle: 'Aucune connexion Internet',
+          offlineSub: 'Une connexion Internet est nécessaire pour utiliser l’application.',
+          offlineRetry: 'Réessayer',
+          offlineStillDown: 'Toujours hors ligne.',
+          t_locomotor_oseo: 'Squelette et Articulations',
+          t_muscular_movimiento: 'Muscles et Mouvement',
+          t_neuro_sentidos: 'Nerveux et Sens',
+          t_cardio_resp: 'Cardio et Respiratoire',
+          t_visceral_organos: 'Viscéral et Endocrinien',
+          t_cabeza_odonto: 'Tête, Cou et Dentaire',
+          t_extremidades_regiones: 'Membres et Régions',
+          t_fisio_clinica: 'Kiné et Cas Cliniques'
+        },
+        ja: {
+          onbStep5Title: '興味のある解剖学テーマを選んでください',
+          onbStep5Sub: '複数選択可：選択したテーマが80%出題されます',
+          hardQuestionBanner: '🔥 難問チャレンジ！',
+          doubtfulFeedback: '正解ですが5秒以上かかりました · +0 pt',
+          heatmapTitle: 'カテゴリ別ヒートマップ',
+          heatmapLegend: '60%未満は赤・優先出題',
+          offlineTitle: 'インターネット未接続',
+          offlineSub: 'アプリを利用するにはインターネット接続が必要です。',
+          offlineRetry: '再接続する',
+          offlineStillDown: 'まだオフラインです。',
+          t_locomotor_oseo: '骨格・関節',
+          t_muscular_movimiento: '筋肉・運動',
+          t_neuro_sentidos: '神経・感覚器',
+          t_cardio_resp: '循環器・呼吸器',
+          t_visceral_organos: '内臓・内分泌',
+          t_cabeza_odonto: '頭頸部・歯科',
+          t_extremidades_regiones: '四肢・部位',
+          t_fisio_clinica: '理学療法・臨床'
+        },
+        de: {
+          onbStep5Title: 'Welche Anatomie-Themen interessieren dich am meisten?',
+          onbStep5Sub: 'Mehrfachauswahl möglich: Sie machen 80 % deiner Fragen aus',
+          hardQuestionBanner: '🔥 Schwere Frage!',
+          doubtfulFeedback: 'Richtig, aber zögerlich (>5s) · +0 Pkt',
+          heatmapTitle: 'Kategorie-Heatmap',
+          heatmapLegend: '<60% rote Zone · priorisiert',
+          offlineTitle: 'Keine Internetverbindung',
+          offlineSub: 'Für die Nutzung der App ist eine Internetverbindung erforderlich.',
+          offlineRetry: 'Erneut versuchen',
+          offlineStillDown: 'Weiterhin offline.',
+          t_locomotor_oseo: 'Skelett & Gelenke',
+          t_muscular_movimiento: 'Muskeln & Bewegung',
+          t_neuro_sentidos: 'Nerven & Sinne',
+          t_cardio_resp: 'Herz & Atmung',
+          t_visceral_organos: 'Organe & Endokrin',
+          t_cabeza_odonto: 'Kopf, Hals & Zahn',
+          t_extremidades_regiones: 'Gliedmaßen & Regionen',
+          t_fisio_clinica: 'Physio & Klinik'
+        },
+        ru: {
+          onbStep5Title: 'Какие темы анатомии вас интересуют больше?',
+          onbStep5Sub: 'Выберите любые: они составят 80% ваших вопросов',
+          hardQuestionBanner: '🔥 Сложный вопрос!',
+          doubtfulFeedback: 'Верно, но неуверенно (>5с) · +0 очк.',
+          heatmapTitle: 'Тепловая карта категорий',
+          heatmapLegend: '<60% красная зона · приоритет',
+          offlineTitle: 'Нет подключения к интернету',
+          offlineSub: 'Для использования приложения необходимо подключение к интернету.',
+          offlineRetry: 'Повторить',
+          offlineStillDown: 'Интернет по-прежнему недоступен.',
+          t_locomotor_oseo: 'Скелет и суставы',
+          t_muscular_movimiento: 'Мышцы и движение',
+          t_neuro_sentidos: 'Нервная и чувства',
+          t_cardio_resp: 'Сердце и дыхание',
+          t_visceral_organos: 'Органы и эндокринная',
+          t_cabeza_odonto: 'Голова, шея и стомат.',
+          t_extremidades_regiones: 'Конечности и области',
+          t_fisio_clinica: 'Физиотерапия и клиника'
+        },
+        it: {
+          onbStep5Title: 'Quali temi di anatomia ti interessano di più?',
+          onbStep5Sub: 'Scegli quelli che vuoi: saranno l’80% delle tue domande',
+          hardQuestionBanner: '🔥 Domanda difficile!',
+          doubtfulFeedback: 'Corretta ma incerta (>5s) · +0 pt',
+          heatmapTitle: 'Mappa di calore per categoria',
+          heatmapLegend: '<60% zona rossa · priorità',
+          offlineTitle: 'Nessuna connessione internet',
+          offlineSub: 'È necessaria una connessione internet per usare l’app.',
+          offlineRetry: 'Riprova',
+          offlineStillDown: 'Ancora senza connessione.',
+          t_locomotor_oseo: 'Scheletro e Articolazioni',
+          t_muscular_movimiento: 'Muscoli e Movimento',
+          t_neuro_sentidos: 'Nervoso e Sensi',
+          t_cardio_resp: 'Cardio e Respiratorio',
+          t_visceral_organos: 'Viscerale ed Endocrino',
+          t_cabeza_odonto: 'Testa, Collo e Odonto',
+          t_extremidades_regiones: 'Arti e Regioni',
+          t_fisio_clinica: 'Fisioterapia e Clinica'
+        }
+      };
+      Object.keys(V7_I18N).forEach((code) => {
+        if (I18N[code]) Object.assign(I18N[code], V7_I18N[code]);
+      });
+
+      const ANATOMY_INTEREST_TOPICS = [
+        {
+          id: 'locomotor_oseo',
+          bg: 'linear-gradient(135deg,#64748b,#334155)',
+          cats: ['oseo', 'articular', 'articulaciones', 'columna_tronco'],
+          svg: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10c.7-.7 1.69 0 2.5 0a2.5 2.5 0 1 0 0-5 .5.5 0 0 1-.5-.5 2.5 2.5 0 1 0-5 0c0 .81.7 1.8 0 2.5l-7 7c-.7.7-1.69 0-2.5 0a2.5 2.5 0 0 0 0 5c.28 0 .5.22.5.5a2.5 2.5 0 1 0 5 0c0-.81-.7-1.8 0-2.5Z"/></svg>'
+        },
+        {
+          id: 'muscular_movimiento',
+          bg: 'linear-gradient(135deg,#ef4444,#b91c1c)',
+          cats: ['muscular', 'movimiento_basico', 'biomecanica'],
+          svg: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5h11"/><path d="M4 12h16"/><path d="M6.5 17.5h11"/><rect x="2" y="8" width="3" height="8" rx="1"/><rect x="19" y="8" width="3" height="8" rx="1"/></svg>'
+        },
+        {
+          id: 'neuro_sentidos',
+          bg: 'linear-gradient(135deg,#8b5cf6,#5b21b6)',
+          cats: ['nervioso', 'sentidos'],
+          svg: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-1.54Z"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-1.54Z"/></svg>'
+        },
+        {
+          id: 'cardio_resp',
+          bg: 'linear-gradient(135deg,#ec4899,#be123c)',
+          cats: ['cardiovascular', 'respiratorio', 'linfatico'],
+          svg: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M7 11h2l1.5-3 2 6 1.5-3h3"/></svg>'
+        },
+        {
+          id: 'visceral_organos',
+          bg: 'linear-gradient(135deg,#10b981,#047857)',
+          cats: ['digestivo', 'urinario', 'reproductor', 'endocrino', 'tegumentario', 'histologia'],
+          svg: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12c0-2.5 2-4 4-4s4 1.5 4 4-2 4-4 4-4-1.5-4-4Z"/><circle cx="12" cy="12" r="1.5"/></svg>'
+        },
+        {
+          id: 'cabeza_odonto',
+          bg: 'linear-gradient(135deg,#06b6d4,#0e7490)',
+          cats: ['cabeza_cuello', 'odontologia'],
+          svg: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a7 7 0 0 0-7 7c0 3 1.5 5.5 2 8 .5 2 1.5 5 3 5s1.5-2 2-2 1 2 2 2 2.5-3 3-5c.5-2.5 2-5 2-8a7 7 0 0 0-7-7Z"/></svg>'
+        },
+        {
+          id: 'extremidades_regiones',
+          bg: 'linear-gradient(135deg,#f59e0b,#b45309)',
+          cats: ['miembro_superior', 'miembro_inferior', 'regiones', 'superficie', 'cavidades', 'terminologia'],
+          svg: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.5"/><path d="M12 8v7"/><path d="M6 10l6 1 6-1"/><path d="M9 21l3-6 3 6"/></svg>'
+        },
+        {
+          id: 'fisio_clinica',
+          bg: 'linear-gradient(135deg,#3b82f6,#1d4ed8)',
+          cats: ['electroterapia', 'casos_clinicos'],
+          svg: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>'
+        }
+      ];
+
+      function renderOnboardingInterests() {
+        if (!onbInterestGrid) return;
+        onbInterestGrid.innerHTML = ANATOMY_INTEREST_TOPICS.map((topic) => {
+          const isSel = onbSelectedInterests.includes(topic.id);
+          return `
+            <button type="button" class="onb-interest-card ${isSel ? 'selected' : ''}" data-topic-id="${topic.id}">
+              <span class="onb-interest-check">✓</span>
+              <span class="onb-interest-art" style="background:${topic.bg}">${topic.svg}</span>
+              <span class="text-[11px] font-bold leading-tight">${t('t_' + topic.id)}</span>
+            </button>
+          `;
+        }).join('');
+        onbInterestGrid.querySelectorAll('[data-topic-id]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.topicId;
+            if (onbSelectedInterests.includes(id)) {
+              onbSelectedInterests = onbSelectedInterests.filter((x) => x !== id);
+              btn.classList.remove('selected');
+            } else {
+              onbSelectedInterests.push(id);
+              btn.classList.add('selected');
+            }
+          });
+        });
+      }
+
+      function getAdaptiveStorageKey() {
+        return 'prysma_adaptive_' + (currentUserProfile.userId || 'guest');
+      }
+
+      let adaptiveState = {
+        interests: [],
+        lessonCount: 0,
+        categoryPrecision: {}, // { systemName: 70 }
+        mastered: {},          // { qKey: timestamp }
+        dueMistakes: []        // [{ qKey, dueLessons: [n1, n2] }]
+      };
+
+      function getQuestionUniqueKey(q) {
+        if (!q) return '';
+        if (q.id !== undefined && q.id !== null) return 'id:' + String(q.id);
+        return 'txt:' + String(q.system_name || '') + '|' + String(q.question || '').slice(0, 80);
+      }
+
+      function loadLocalAdaptiveState() {
+        adaptiveState = { interests: [], lessonCount: 0, categoryPrecision: {}, mastered: {}, dueMistakes: [] };
+        try {
+          const raw = localStorage.getItem(getAdaptiveStorageKey());
+          if (raw) {
+            const p = JSON.parse(raw);
+            if (p && typeof p === 'object') {
+              adaptiveState = {
+                interests: Array.isArray(p.interests) ? p.interests : [],
+                lessonCount: Number(p.lessonCount) || 0,
+                categoryPrecision: (p.categoryPrecision && typeof p.categoryPrecision === 'object') ? p.categoryPrecision : {},
+                mastered: (p.mastered && typeof p.mastered === 'object') ? p.mastered : {},
+                dueMistakes: Array.isArray(p.dueMistakes) ? p.dueMistakes.slice(-120) : []
+              };
+            }
+          }
+        } catch (e) {}
+      }
+      loadLocalAdaptiveState();
+
+      function hydrateAdaptiveState(meta) {
+        loadLocalAdaptiveState();
+        if (meta && meta.adaptive_profile && typeof meta.adaptive_profile === 'object') {
+          const r = meta.adaptive_profile;
+          if (Array.isArray(r.interests) && r.interests.length > 0 && adaptiveState.interests.length === 0) {
+            adaptiveState.interests = r.interests.slice();
+          }
+          if ((Number(r.lessonCount) || 0) > adaptiveState.lessonCount) {
+            adaptiveState.lessonCount = Number(r.lessonCount) || 0;
+          }
+          if (r.categoryPrecision && typeof r.categoryPrecision === 'object') {
+            Object.keys(r.categoryPrecision).forEach((k) => {
+              if (adaptiveState.categoryPrecision[k] === undefined) {
+                adaptiveState.categoryPrecision[k] = Number(r.categoryPrecision[k]);
+              }
+            });
+          }
+          if (r.mastered && typeof r.mastered === 'object') {
+            adaptiveState.mastered = Object.assign({}, r.mastered, adaptiveState.mastered);
+          }
+          if (Array.isArray(r.dueMistakes) && adaptiveState.dueMistakes.length === 0) {
+            adaptiveState.dueMistakes = r.dueMistakes.slice(-120);
+          }
+        }
+      }
+
+      async function saveAdaptiveState() {
+        try { localStorage.setItem(getAdaptiveStorageKey(), JSON.stringify(adaptiveState)); } catch (e) {}
+        const sb = await getSupabaseClient();
+        if (sb) {
+          try {
+            // Limitar tamaño para user_metadata
+            const masteredEntries = Object.entries(adaptiveState.mastered || {}).sort((a, b) => a[1] - b[1]).slice(-180);
+            const payload = {
+              interests: (adaptiveState.interests || []).slice(0, 8),
+              lessonCount: adaptiveState.lessonCount || 0,
+              categoryPrecision: adaptiveState.categoryPrecision || {},
+              mastered: Object.fromEntries(masteredEntries),
+              dueMistakes: (adaptiveState.dueMistakes || []).slice(-60)
+            };
+            await sb.auth.updateUser({ data: { adaptive_profile: payload } }).catch(() => {});
+          } catch (e) {}
+        }
+      }
+
+      function getCategoryPrecision(sysName) {
+        const key = String(sysName || 'general').toLowerCase().trim();
+        const val = adaptiveState.categoryPrecision[key];
+        return typeof val === 'number' && !isNaN(val) ? val : 70;
+      }
+
+      function updateCategoryHeatmap(sysName, isCorrect) {
+        const key = String(sysName || 'general').toLowerCase().trim();
+        const cur = getCategoryPrecision(key);
+        const next = Math.max(0, Math.min(100, cur + (isCorrect ? 1 : -1)));
+        adaptiveState.categoryPrecision[key] = next;
+      }
+
+      function markQuestionMastered(q) {
+        const key = getQuestionUniqueKey(q);
+        if (key) adaptiveState.mastered[key] = Date.now();
+      }
+
+      function scheduleMistakeSpacedRep(q) {
+        const key = getQuestionUniqueKey(q);
+        if (!key) return;
+        const next1 = (adaptiveState.lessonCount || 0) + 1;
+        const next3 = (adaptiveState.lessonCount || 0) + 3;
+        const existing = adaptiveState.dueMistakes.find((m) => m.qKey === key);
+        if (existing) {
+          if (!existing.dueLessons.includes(next1)) existing.dueLessons.push(next1);
+          if (!existing.dueLessons.includes(next3)) existing.dueLessons.push(next3);
+        } else {
+          adaptiveState.dueMistakes.push({ qKey: key, dueLessons: [next1, next3] });
+        }
+      }
+
+      function onAdaptiveLessonCompleted() {
+        const finishedNum = (adaptiveState.lessonCount || 0) + 1;
+        adaptiveState.lessonCount = finishedNum;
+        adaptiveState.dueMistakes = (adaptiveState.dueMistakes || [])
+          .map((m) => ({
+            qKey: m.qKey,
+            dueLessons: (m.dueLessons || []).filter((n) => n > finishedNum)
+          }))
+          .filter((m) => m.dueLessons.length > 0);
+        saveAdaptiveState();
+      }
+
+      function getSelectedCategorySet() {
+        const set = new Set();
+        (adaptiveState.interests || []).forEach((tid) => {
+          const topic = ANATOMY_INTEREST_TOPICS.find((x) => x.id === tid);
+          if (topic) topic.cats.forEach((c) => set.add(c));
+        });
+        return set;
+      }
+
+      function weightedPickQuestion(candidates, usedKeys) {
+        const avail = candidates.filter((q) => !usedKeys.has(getQuestionUniqueKey(q)));
+        if (avail.length === 0) return null;
+        // Categorías en zona roja (<60%) reciben peso 3x
+        let totalWeight = 0;
+        const weights = avail.map((q) => {
+          const prec = getCategoryPrecision(q.system_name);
+          const w = prec < 60 ? 3 : 1;
+          totalWeight += w;
+          return w;
+        });
+        let r = Math.random() * totalWeight;
+        for (let i = 0; i < avail.length; i++) {
+          r -= weights[i];
+          if (r <= 0) return avail[i];
+        }
+        return avail[avail.length - 1];
+      }
+
+      function buildAdaptiveQuestionPool(all, targetCount, opts) {
+        const userLvl = Math.max(1, Math.min(10, Number(currentUserProfile.anatomyLevel || anatomySlider.value || 5)));
+        const nextLessonNum = (adaptiveState.lessonCount || 0) + 1;
+        const selectedSystem = (opts && opts.selectedSystem) || 'all';
+        const selectedDiff = (opts && opts.selectedDiff) || 'all';
+
+        // Filtrar base por categoría si el usuario eligió una específica en Ruta principal
+        let baseAll = all.filter((q) => {
+          const sysOk = selectedSystem === 'all' || String(q.system_name || '').toLowerCase().trim() === selectedSystem;
+          const diffOk = selectedDiff === 'all' ? true : matchesDiff(q.difficulty, selectedDiff);
+          return sysOk && diffOk;
+        });
+        if (baseAll.length === 0) return [];
+
+        // Solo preguntas del nivel de conocimiento actual (con respaldo al nivel más cercano si faltan)
+        let levelPool = baseAll.filter((q) => Number(q.difficulty) === userLvl);
+        if (levelPool.length < Math.min(targetCount, baseAll.length)) {
+          const byDist = baseAll.slice().sort((a, b) => Math.abs((Number(a.difficulty) || 5) - userLvl) - Math.abs((Number(b.difficulty) || 5) - userLvl));
+          levelPool = byDist.slice(0, Math.max(targetCount * 3, levelPool.length));
+        }
+
+        const pool = [];
+        const usedKeys = new Set();
+        const addQ = (q, extra) => {
+          if (!q) return false;
+          const k = getQuestionUniqueKey(q);
+          if (usedKeys.has(k)) return false;
+          usedKeys.add(k);
+          pool.push(extra ? Object.assign({}, q, extra) : Object.assign({}, q));
+          return true;
+        };
+
+        // 1. Preguntas de repaso por error programado (siguiente lección y tercera próxima)
+        const dueKeys = new Set(
+          (adaptiveState.dueMistakes || [])
+            .filter((m) => Array.isArray(m.dueLessons) && m.dueLessons.includes(nextLessonNum))
+            .map((m) => m.qKey)
+        );
+        if (dueKeys.size > 0) {
+          all.forEach((q) => {
+            if (pool.length < targetCount && dueKeys.has(getQuestionUniqueKey(q))) {
+              addQ(q);
+            }
+          });
+        }
+
+        // 2. 10% preguntas ya acertadas (priorizando las más antiguas para no olvidarlas)
+        const reviewSlots = Math.max(1, Math.round(targetCount * 0.1));
+        const masteredSorted = Object.entries(adaptiveState.mastered || {})
+          .sort((a, b) => a[1] - b[1])
+          .map((e) => e[0]);
+        let addedReview = 0;
+        for (let i = 0; i < masteredSorted.length && addedReview < reviewSlots && pool.length < targetCount; i++) {
+          const found = levelPool.find((q) => getQuestionUniqueKey(q) === masteredSorted[i]);
+          if (found && addQ(found)) addedReview += 1;
+        }
+
+        // 3. 1 de cada 5 lecciones: incluir 1 pregunta difícil (+1 nivel)
+        const needsHard = (nextLessonNum % 5 === 0) && userLvl < 10;
+        let hardQ = null;
+        if (needsHard) {
+          const hardCandidates = baseAll.filter((q) => Number(q.difficulty) === Math.min(10, userLvl + 1) && !usedKeys.has(getQuestionUniqueKey(q)));
+          if (hardCandidates.length > 0) {
+            hardQ = hardCandidates[Math.floor(Math.random() * hardCandidates.length)];
+          }
+        }
+        const reserveForHard = hardQ ? 1 : 0;
+
+        // 4. Rellenar resto con 80% temas elegidos en registro / 20% temas no elegidos (+ peso 3x a zonas rojas <60%)
+        const selCats = getSelectedCategorySet();
+        const useSplit = selectedSystem === 'all' && selCats.size > 0 && selCats.size < Object.keys(CATEGORY_META).length;
+        const remaining = Math.max(0, targetCount - pool.length - reserveForHard);
+
+        if (useSplit) {
+          const prefPool = levelPool.filter((q) => selCats.has(String(q.system_name || '').toLowerCase().trim()));
+          const otherPool = levelPool.filter((q) => !selCats.has(String(q.system_name || '').toLowerCase().trim()));
+          const targetPref = Math.round(remaining * 0.8);
+          for (let i = 0; i < targetPref && pool.length < targetCount - reserveForHard; i++) {
+            const pick = weightedPickQuestion(prefPool, usedKeys) || weightedPickQuestion(levelPool, usedKeys);
+            if (!pick) break;
+            addQ(pick);
+          }
+          while (pool.length < targetCount - reserveForHard) {
+            const pick = weightedPickQuestion(otherPool, usedKeys) || weightedPickQuestion(levelPool, usedKeys);
+            if (!pick) break;
+            addQ(pick);
+          }
+        } else {
+          while (pool.length < targetCount - reserveForHard) {
+            const pick = weightedPickQuestion(levelPool, usedKeys);
+            if (!pick) break;
+            addQ(pick);
+          }
+        }
+
+        const shuffled = shuffleArr(pool);
+        if (hardQ) {
+          const insertPos = Math.min(shuffled.length, Math.max(1, Math.floor(shuffled.length / 2)));
+          shuffled.splice(insertPos, 0, Object.assign({}, hardQ, { _isHardChallenge: true }));
+        }
+        return shuffled;
+      }
+
+      function injectAdaptiveNextQuestion(levelDelta, isHardChallenge) {
+        const all = Array.isArray(window.prysmaQuestions) ? window.prysmaQuestions : [];
+        if (all.length === 0) return;
+        const userLvl = Math.max(1, Math.min(10, Number(currentUserProfile.anatomyLevel || anatomySlider.value || 5)));
+        const targetLvl = Math.max(1, Math.min(10, userLvl + levelDelta));
+        const usedKeys = new Set(quizState.pool.map(getQuestionUniqueKey));
+        const candidates = all.filter((q) => Number(q.difficulty) === targetLvl && !usedKeys.has(getQuestionUniqueKey(q)));
+        if (candidates.length === 0) return;
+        const pick = weightedPickQuestion(candidates, usedKeys) || candidates[0];
+        const nextIdx = quizState.index + 1;
+        const tagged = Object.assign({}, pick, { _isHardChallenge: !!isHardChallenge });
+        if (nextIdx < quizState.pool.length) {
+          quizState.pool[nextIdx] = tagged;
+        } else {
+          quizState.pool.push(tagged);
+        }
+      }
+
+      const hardQuestionFlash = document.getElementById('hardQuestionFlash');
+      const hardQuestionPill = document.getElementById('hardQuestionPill');
+
+      function triggerHardQuestionSplash(onDone) {
+        if (!hardQuestionFlash) {
+          if (onDone) onDone();
+          return;
+        }
+        if (hardQuestionPill) hardQuestionPill.textContent = t('hardQuestionBanner');
+        hardQuestionFlash.classList.remove('hidden');
+        playAutotuneTone(392.0, 587.33, 0.22, 0.42, 0);
+        setTimeout(() => {
+          hardQuestionFlash.classList.add('hidden');
+          if (onDone) onDone();
+        }, 1150);
+      }
+
+      function renderKnowledgeHeatmap() {
+        const grid = document.getElementById('knowledgeHeatmapGrid');
+        if (!grid) return;
+        const keys = Object.keys(CATEGORY_META);
+        const items = keys.map((k) => {
+          const meta = getSystemMeta(k);
+          const prec = getCategoryPrecision(k);
+          return { key: k, icon: meta.icon, name: meta.name, prec };
+        }).sort((a, b) => a.prec - b.prec);
+
+        grid.innerHTML = items.map((it) => {
+          const cls = it.prec < 60 ? 'zone-red' : (it.prec < 70 ? 'zone-amber' : 'zone-green');
+          return `
+            <div class="heatmap-cat-pill ${cls}">
+              <span class="truncate">${it.icon} ${adminEscape(it.name)}</span>
+              <span class="shrink-0 font-extrabold">${it.prec}%</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // === BLOQUEO OFFLINE CON FONDO DIFUMINADO (VUELVE DONDE SE QUEDÓ AL RECONECTAR) ===
+      const offlineOverlay = document.getElementById('offlineOverlay');
+      const offlineRetryBtn = document.getElementById('offlineRetryBtn');
+
+      function syncOfflineBlocker() {
+        if (!offlineOverlay) return;
+        const isOnline = typeof navigator !== 'undefined' ? navigator.onLine !== false : true;
+        offlineOverlay.classList.toggle('hidden', isOnline);
+      }
+      window.addEventListener('offline', syncOfflineBlocker);
+      window.addEventListener('online', () => {
+        syncOfflineBlocker();
+      });
+      if (offlineRetryBtn) {
+        offlineRetryBtn.addEventListener('click', () => {
+          if (typeof navigator !== 'undefined' && navigator.onLine) {
+            syncOfflineBlocker();
+          } else {
+            showToast(t('offlineStillDown'));
+          }
+        });
+      }
+      syncOfflineBlocker();
+
+      function applyV7Language() {
+        setText('#onbStep5Title', t('onbStep5Title'));
+        setText('#onbStep5Sub', t('onbStep5Sub'));
+        setText('#onbStep4NextBtn', t('continueBtn'));
+        setText('#hardQuestionPill', t('hardQuestionBanner'));
+        setText('#knowledgeHeatmapTitle', t('heatmapTitle'));
+        setText('#knowledgeHeatmapLegend', t('heatmapLegend'));
+        setText('#offlineTitle', t('offlineTitle'));
+        setText('#offlineSub', t('offlineSub'));
+        setText('#offlineRetryBtn', t('offlineRetry'));
+        if (onbInterestGrid && onbInterestGrid.children.length > 0) renderOnboardingInterests();
+        if (knowledgeModal && knowledgeModal.classList.contains('visible')) renderKnowledgeHeatmap();
       }
 
       async function setAppLanguage(langCode, persistRemote) {
