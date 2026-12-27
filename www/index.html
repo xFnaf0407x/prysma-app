@@ -537,12 +537,12 @@
       z-index: 30;
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-end;
       padding: calc(18px + env(safe-area-inset-top, 0px)) 20px 12px;
       pointer-events: none;
     }
 
-    .main-menu-topbar > button {
+    .main-menu-topbar button {
       pointer-events: auto;
     }
 
@@ -678,8 +678,13 @@
       animation: menuRiseCard 1.15s cubic-bezier(0.16, 1, 0.3, 1) 0.06s both;
     }
 
-    .main-menu-view.menu-animate .menu-icon-btn {
+    .main-menu-view.menu-animate .menu-icon-btn,
+    #menuDrawerBtn.logo-menu-animate {
       animation: menuRiseTopItem 1.0s cubic-bezier(0.16, 1, 0.3, 1) 0.24s both;
+    }
+
+    .main-menu-view.menu-animate .topbar-streak-pill {
+      animation: menuRiseTopItem 1.0s cubic-bezier(0.16, 1, 0.3, 1) 0.31s both;
     }
 
     .main-menu-view.menu-animate .menu-avatar-btn {
@@ -3283,18 +3288,24 @@
       animation: menuRedPulseDot 920ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
-    /* Botón logo que reemplaza las 3 rayitas y se integra al panel lateral al abrirse */
+    /* Botón logo único que se superpone automáticamente sobre el panel lateral al abrirse */
     #menuDrawerBtn.menu-logo-btn {
-      position: relative;
-      z-index: 70 !important;
+      position: fixed;
+      top: calc(18px + env(safe-area-inset-top, 0px));
+      left: 20px;
+      z-index: 60 !important;
       padding: 0 !important;
-      width: 44px;
-      height: 44px;
-      border-radius: 14px;
+      width: 46px;
+      height: 46px;
+      border-radius: 15px;
       overflow: hidden;
       border: 1.5px solid rgba(15, 23, 42, 0.14);
       box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14);
       transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s ease, border-color 0.35s ease;
+      pointer-events: auto;
+    }
+    #menuDrawerBtn.menu-logo-btn.hidden {
+      display: none !important;
     }
     html.dark #menuDrawerBtn.menu-logo-btn {
       border-color: rgba(255, 255, 255, 0.2);
@@ -3307,8 +3318,95 @@
       display: block;
     }
     #menuDrawerBtn.menu-logo-btn.drawer-logo-active {
-      transform: translate3d(4px, 2px, 0) rotate(-10deg) scale(1.16) !important;
+      transform: translate3d(2px, 3px, 0) rotate(-10deg) scale(1.14) !important;
       box-shadow: 0 12px 28px rgba(220, 38, 38, 0.28), 0 4px 12px rgba(0, 0, 0, 0.22);
+    }
+    .drawer-logo-spacer {
+      width: 52px;
+      height: 46px;
+      flex-shrink: 0;
+    }
+
+    /* Botones desplegables en Configuración -> Cuenta */
+    .settings-accordion-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.85rem 0.95rem;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.04);
+      border: 1px solid rgba(15, 23, 42, 0.10);
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 0.18s ease, transform 0.14s ease, border-color 0.18s ease;
+    }
+    html.dark .settings-accordion-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+    .settings-accordion-btn:active {
+      transform: scale(0.98);
+    }
+    .settings-accordion-chevron {
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      flex-shrink: 0;
+      opacity: 0.7;
+    }
+    .settings-accordion-btn[aria-expanded="true"] .settings-accordion-chevron {
+      transform: rotate(180deg);
+    }
+    .settings-accordion-panel {
+      margin-top: 0.65rem;
+      padding-top: 0.65rem;
+      border-top: 1px solid rgba(15, 23, 42, 0.08);
+      animation: popoverDynamicIn 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    html.dark .settings-accordion-panel {
+      border-top-color: rgba(255, 255, 255, 0.10);
+    }
+
+    /* Botón de cambio de nivel en Conocimientos: sombreado hasta elegir un nivel distinto */
+    #startLevelTestBtn.level-test-btn-shaded {
+      background: rgba(148, 163, 184, 0.28) !important;
+      color: rgba(15, 23, 42, 0.55) !important;
+      border: 1px solid rgba(15, 23, 42, 0.12) !important;
+      box-shadow: none !important;
+      opacity: 0.72;
+      transition: background 0.28s ease, color 0.28s ease, box-shadow 0.28s ease, opacity 0.28s ease, transform 0.16s ease;
+    }
+    html.dark #startLevelTestBtn.level-test-btn-shaded {
+      background: rgba(148, 163, 184, 0.16) !important;
+      color: rgba(248, 250, 252, 0.48) !important;
+      border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    }
+    #startLevelTestBtn.level-test-btn-active {
+      background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%) !important;
+      color: #ffffff !important;
+      border: 1px solid rgba(220, 38, 38, 0.45) !important;
+      box-shadow: 0 10px 24px rgba(220, 38, 38, 0.34) !important;
+      opacity: 1 !important;
+      transition: background 0.28s ease, color 0.28s ease, box-shadow 0.28s ease, opacity 0.28s ease, transform 0.16s ease;
+    }
+    #startLevelTestBtn.level-test-btn-active:active {
+      transform: scale(0.97);
+    }
+    .knowledge-level-box {
+      margin-top: 1.25rem;
+      padding: 1rem 1.05rem;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(15, 23, 42, 0.10);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      text-align: left;
+    }
+    html.dark .knowledge-level-box {
+      background: rgba(15, 23, 42, 0.62);
+      border-color: rgba(255, 255, 255, 0.12);
     }
 
     /* Racha al lado del avatar en la barra superior */
@@ -3451,6 +3549,378 @@
     /* Ocultar barra superior de pestañas en Configuración para mostrar SOLO la opción elegida */
     #settingsModal .settings-tabs-bar {
       display: none !important;
+    }
+  </style>
+
+  <style id="prysma-keycap-3d-theme">
+    /* =========================================================================
+       PRYSMA — ESTILO TECLA 3D DOBLE CAPA ("DON'T PUSH ME") EN TODOS LOS BOTONES
+       Conserva los colores originales de cada botón en modo claro y modo oscuro
+       ========================================================================= */
+
+    /* Base común para TODOS los botones pulsables (excluyendo links de texto, ojito de contraseña, ticks del slider y nodos absolutos) */
+    button:not(.auth-link-btn):not(.terms-inline-link):not(.pw-eye-btn):not(.anatomy-tick):not(.knowledge-node-btn):not(.knowledge-brain-btn):not(.user-search-main):not(.knowledge-zone-pill) {
+      --kc-h1: 4px;
+      --kc-h2: 8px;
+      --kc-press: 7px;
+      --kc-border: #cbd5e1;
+      --kc-mid: #e2e8f0;
+      --kc-base: #94a3b8;
+      border-width: 2px !important;
+      border-style: solid !important;
+      border-color: var(--kc-border) !important;
+      box-shadow:
+        0 var(--kc-h1) 0 0 var(--kc-mid),
+        0 var(--kc-h2) 0 0 var(--kc-base),
+        0 calc(var(--kc-h2) + 4px) 14px -4px rgba(0, 0, 0, 0.24) !important;
+      transition: transform 0.09s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.09s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.14s ease !important;
+      margin-bottom: var(--kc-h2);
+    }
+
+    html.dark button:not(.auth-link-btn):not(.terms-inline-link):not(.pw-eye-btn):not(.anatomy-tick):not(.knowledge-node-btn):not(.knowledge-brain-btn):not(.user-search-main):not(.knowledge-zone-pill) {
+      --kc-border: #475569;
+      --kc-mid: #1e293b;
+      --kc-base: #020617;
+      box-shadow:
+        0 var(--kc-h1) 0 0 var(--kc-mid),
+        0 var(--kc-h2) 0 0 var(--kc-base),
+        0 calc(var(--kc-h2) + 5px) 18px -4px rgba(0, 0, 0, 0.65) !important;
+    }
+
+    /* Efecto táctil al presionar: se hunde exactamente la altura de la tecla */
+    button:not(.auth-link-btn):not(.terms-inline-link):not(.pw-eye-btn):not(.anatomy-tick):not(.knowledge-node-btn):not(.knowledge-brain-btn):not(.user-search-main):not(.knowledge-zone-pill):not(:disabled):active {
+      transform: translate3d(0, var(--kc-press), 0) !important;
+      box-shadow:
+        0 0 0 0 var(--kc-mid),
+        0 1px 0 0 var(--kc-base),
+        0 2px 6px rgba(0, 0, 0, 0.25) !important;
+    }
+
+    /* Hover sutil en escritorio */
+    @media (hover: hover) and (pointer: fine) {
+      button:not(.auth-link-btn):not(.terms-inline-link):not(.pw-eye-btn):not(.anatomy-tick):not(.knowledge-node-btn):not(.knowledge-brain-btn):not(.user-search-main):not(.knowledge-zone-pill):not(:disabled):hover {
+        filter: brightness(1.04);
+      }
+    }
+
+    /* Botones deshabilitados: tecla más baja y sin hundimiento */
+    button:disabled,
+    .auth-submit-locked {
+      --kc-h1: 2px !important;
+      --kc-h2: 4px !important;
+      --kc-border: #94a3b8 !important;
+      --kc-mid: #94a3b8 !important;
+      --kc-base: #64748b !important;
+      cursor: not-allowed !important;
+    }
+    html.dark button:disabled,
+    html.dark .auth-submit-locked {
+      --kc-border: #3f3f46 !important;
+      --kc-mid: #27272a !important;
+      --kc-base: #09090b !important;
+    }
+
+    /* -------------------------------------------------------------------------
+       1. BOTONES PRINCIPALES OSCUROS (CLARO) / BLANCOS (OSCURO)
+          (.btn-start, #startLessonBtn, .main-menu-back-pill, .offline-pure-btn,
+           .knowledge-start-pill, #openAvatarEditorBtn, #settingsChangeAvatarBtn, #adminRefreshBtn)
+       ------------------------------------------------------------------------- */
+    .btn-start,
+    .lesson-card-btn,
+    .main-menu-back-pill,
+    .offline-pure-btn,
+    .knowledge-start-pill,
+    #openAvatarEditorBtn,
+    #settingsChangeAvatarBtn,
+    #adminRefreshBtn {
+      --kc-h1: 5px;
+      --kc-h2: 10px;
+      --kc-press: 9px;
+      --kc-border: #3f3f46;
+      --kc-mid: #27272a;
+      --kc-base: #000000;
+    }
+
+    html.dark .btn-start,
+    html.dark #startBtn,
+    html.dark .lesson-card-btn,
+    html.dark .main-menu-back-pill,
+    html.dark .offline-pure-btn,
+    html.dark .knowledge-start-pill,
+    html.dark #openAvatarEditorBtn,
+    html.dark #settingsChangeAvatarBtn,
+    html.dark #adminRefreshBtn {
+      --kc-border: #e2e8f0;
+      --kc-mid: #cbd5e1;
+      --kc-base: #64748b;
+    }
+
+    /* Mantener la doble capa visible durante la respiración de #startLessonBtn */
+    @keyframes lessonBtnBreathe {
+      0%, 100% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.028);
+      }
+    }
+
+    /* -------------------------------------------------------------------------
+       2. BOTONES ROJOS / CARMESÍ
+          (.quiz-primary-btn, .settings-action-btn, .follow-toggle-btn,
+           #logoutBtn, #settingsLogoutBtn, .mode-ruta, #startLevelTestBtn.level-test-btn-active,
+           .diff-chip.active)
+       ------------------------------------------------------------------------- */
+    .quiz-primary-btn,
+    .settings-action-btn,
+    .follow-toggle-btn:not(.is-following),
+    #logoutBtn,
+    #settingsLogoutBtn,
+    .lesson-mode-card.mode-ruta,
+    #startLevelTestBtn.level-test-btn-active,
+    .diff-chip.active {
+      --kc-h1: 5px;
+      --kc-h2: 9px;
+      --kc-press: 8px;
+      --kc-border: #fca5a5;
+      --kc-mid: #b91c1c;
+      --kc-base: #7f1d1d;
+    }
+
+    /* -------------------------------------------------------------------------
+       3. TARJETAS DE MODOS DE LECCIÓN (4 COLORES VIBRANTES)
+       ------------------------------------------------------------------------- */
+    .lesson-mode-card {
+      --kc-h1: 5px;
+      --kc-h2: 10px;
+      --kc-press: 9px;
+    }
+    .lesson-mode-card.mode-contrarreloj {
+      --kc-border: #fde68a;
+      --kc-mid: #b45309;
+      --kc-base: #78350f;
+    }
+    .lesson-mode-card.mode-flash {
+      --kc-border: #bae6fd;
+      --kc-mid: #1d4ed8;
+      --kc-base: #1e3a8a;
+    }
+    .lesson-mode-card.mode-3d {
+      --kc-border: #ddd6fe;
+      --kc-mid: #5b21b6;
+      --kc-base: #3b0764;
+    }
+
+    /* -------------------------------------------------------------------------
+       4. BOTONES AZULES / ÍNDIGO / CIAN
+          (#flashLevelUpBtn, #adminCopySqlBtn, #adminQuestionsLoadMoreBtn,
+           .admin-diff-chip.active, #adminToggleSqlBtn)
+       ------------------------------------------------------------------------- */
+    #flashLevelUpBtn {
+      --kc-h1: 5px;
+      --kc-h2: 9px;
+      --kc-press: 8px;
+      --kc-border: #7dd3fc;
+      --kc-mid: #1d4ed8;
+      --kc-base: #1e3a8a;
+    }
+    #adminCopySqlBtn,
+    #adminQuestionsLoadMoreBtn,
+    .admin-diff-chip.active {
+      --kc-h1: 4px;
+      --kc-h2: 7px;
+      --kc-press: 6px;
+      --kc-border: #a5b4fc;
+      --kc-mid: #4338ca;
+      --kc-base: #312e81;
+    }
+    #adminToggleSqlBtn {
+      --kc-h1: 3px;
+      --kc-h2: 6px;
+      --kc-press: 5px;
+      --kc-border: #818cf8;
+      --kc-mid: #c7d2fe;
+      --kc-base: #6366f1;
+    }
+    html.dark #adminToggleSqlBtn {
+      --kc-border: #6366f1;
+      --kc-mid: #312e81;
+      --kc-base: #1e1b4b;
+    }
+
+    /* -------------------------------------------------------------------------
+       5. BOTONES DE OPCIONES DE QUIZ Y SUS ESTADOS (NORMAL / SELECTED / CORRECT / WRONG)
+       ------------------------------------------------------------------------- */
+    .quiz-option-btn {
+      --kc-h1: 4px;
+      --kc-h2: 7px;
+      --kc-press: 6px;
+      background-color: #ffffff;
+      --kc-border: #cbd5e1;
+      --kc-mid: #e2e8f0;
+      --kc-base: #94a3b8;
+    }
+    html.dark .quiz-option-btn {
+      background-color: #111827;
+      --kc-border: #334155;
+      --kc-mid: #1e293b;
+      --kc-base: #020617;
+    }
+    .quiz-option-btn.selected {
+      --kc-border: #38bdf8 !important;
+      --kc-mid: #0284c7 !important;
+      --kc-base: #075985 !important;
+    }
+    .quiz-option-btn.correct {
+      --kc-border: #34d399 !important;
+      --kc-mid: #059669 !important;
+      --kc-base: #065f46 !important;
+    }
+    .quiz-option-btn.wrong {
+      --kc-border: #f87171 !important;
+      --kc-mid: #dc2626 !important;
+      --kc-base: #991b1b !important;
+    }
+
+    /* -------------------------------------------------------------------------
+       6. TARJETAS SELECCIONABLES, CHIPS, TABS, IDIOMAS, TEMAS, DRAWER
+       ------------------------------------------------------------------------- */
+    .cat-select-card,
+    .select-tile-btn,
+    .lang-tile-btn,
+    .lang-option-btn,
+    .theme-tile-btn,
+    .onb-interest-card,
+    .drawer-nav-btn,
+    .drawer-sub-btn,
+    .settings-accordion-btn,
+    .upload-photo-btn,
+    .diff-chip,
+    .admin-diff-chip,
+    .avatar-choice-btn,
+    .menu-icon-btn,
+    .menu-avatar-btn,
+    .topbar-streak-pill,
+    .quiz-close-btn,
+    .settings-tab-btn,
+    .admin-tab-btn {
+      --kc-h1: 3px;
+      --kc-h2: 6px;
+      --kc-press: 5px;
+    }
+
+    /* Dar fondo sólido limpio a botones pequeños/cerrar para que luzca la tecla */
+    .drawer-nav-btn,
+    #closeStreakModalBtn,
+    #closeAvatarModalBtn,
+    #closeLegalModalBtn,
+    #closeSettingsModalBtn,
+    #closeUserSearchBtn,
+    #closeUserProfileBtn,
+    #closeKnowledgeModalBtn,
+    #closeLessonModesBtn,
+    #closeSideDrawerBtn {
+      background-color: #ffffff;
+      border-radius: 14px;
+    }
+    html.dark .drawer-nav-btn,
+    html.dark #closeStreakModalBtn,
+    html.dark #closeAvatarModalBtn,
+    html.dark #closeLegalModalBtn,
+    html.dark #closeSettingsModalBtn,
+    html.dark #closeUserSearchBtn,
+    html.dark #closeUserProfileBtn,
+    html.dark #closeKnowledgeModalBtn,
+    html.dark #closeLessonModesBtn,
+    html.dark #closeSideDrawerBtn {
+      background-color: #161e2e;
+    }
+
+    /* Estados activos/seleccionados en rojo carmesí */
+    .cat-select-card.active,
+    .select-tile-btn.selected,
+    .lang-tile-btn.active,
+    .lang-option-btn.active,
+    .theme-tile-btn.active,
+    .onb-interest-card.selected,
+    .avatar-choice-btn.selected {
+      --kc-border: #ef4444 !important;
+      --kc-mid: #dc2626 !important;
+      --kc-base: #991b1b !important;
+    }
+
+    /* Tabs activos */
+    .admin-tab-btn.active,
+    .settings-tab-btn.active {
+      --kc-border: #94a3b8;
+      --kc-mid: #e2e8f0;
+      --kc-base: #94a3b8;
+    }
+    html.dark .admin-tab-btn.active {
+      --kc-border: #818cf8;
+      --kc-mid: #4338ca;
+      --kc-base: #1e1b4b;
+    }
+    html.dark .settings-tab-btn.active {
+      --kc-border: #f87171;
+      --kc-mid: #b91c1c;
+      --kc-base: #7f1d1d;
+    }
+
+    /* -------------------------------------------------------------------------
+       7. CEREBRITO DORADO / NEGRO Y BOTONES DE CONOCIMIENTOS
+       ------------------------------------------------------------------------- */
+    .knowledge-hero-brain-btn.is-gold-ready {
+      --kc-border: #fef08a !important;
+      --kc-mid: #d97706 !important;
+      --kc-base: #92400e !important;
+    }
+    .knowledge-hero-brain-btn.is-black-down {
+      --kc-border: #ef4444 !important;
+      --kc-mid: #7f1d1d !important;
+      --kc-base: #000000 !important;
+    }
+
+    /* Botón de cambio de nivel sombreado */
+    #startLevelTestBtn.level-test-btn-shaded {
+      --kc-h1: 2px;
+      --kc-h2: 4px;
+      --kc-press: 3px;
+      --kc-border: #cbd5e1;
+      --kc-mid: #cbd5e1;
+      --kc-base: #94a3b8;
+    }
+    html.dark #startLevelTestBtn.level-test-btn-shaded {
+      --kc-border: #334155;
+      --kc-mid: #1e293b;
+      --kc-base: #020617;
+    }
+
+    /* -------------------------------------------------------------------------
+       8. LIMPIEZA DE MÁRGENES EN BARRAS SUPERIORES Y GRIDS COMPACTOS
+       ------------------------------------------------------------------------- */
+    .main-menu-topbar button,
+    #menuDrawerBtn,
+    .quiz-header button,
+    .settings-tabs-bar button,
+    .admin-tab-bar button,
+    .profile-tabs-bar button,
+    #closeSideDrawerBtn {
+      margin-bottom: 0 !important;
+    }
+    .lang-option-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 8px;
+      border-radius: 14px;
+      background-color: #ffffff;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+    html.dark .lang-option-btn {
+      background-color: #161e2e;
     }
   </style>
 </head>
@@ -3888,16 +4358,7 @@
     >
       <div id="mainMenuPulseLayer" class="main-menu-pulse-layer" aria-hidden="true"></div>
       <header class="main-menu-topbar">
-        <button
-          id="menuDrawerBtn"
-          type="button"
-          class="menu-icon-btn menu-logo-btn"
-          aria-label="Abrir menú"
-        >
-          <img src="data:image/jpeg;base64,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" alt="Prysma" />
-        </button>
-
-        <div class="flex items-center gap-2.5">
+<div class="flex items-center gap-2.5">
           <button
             id="topbarStreakPill"
             type="button"
@@ -4167,7 +4628,7 @@
   <aside id="sideDrawer" class="side-drawer" aria-label="Menú lateral" aria-hidden="true">
     <div class="flex items-center justify-between mb-6 px-1">
       <div class="flex items-center gap-3">
-        <button id="drawerHeaderLogoBtn" type="button" class="drawer-header-logo-btn" aria-label="Cerrar menú"><img src="data:image/jpeg;base64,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" alt="Logo de Prysma" class="drawer-logo-img" /></button>
+        <div class="drawer-logo-spacer" aria-hidden="true"></div>
         <div>
           <div class="text-lg font-extrabold tracking-widest uppercase leading-none">PRYSMA</div>
           <div class="text-[11px] opacity-60 mt-1">Menú principal</div>
@@ -4232,10 +4693,6 @@
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M5 20a7 7 0 0 1 14 0"></path></svg>
           <span id="drawerSubAccount">Cuenta</span>
         </button>
-        <button type="button" class="drawer-sub-btn" data-drawer-config="level">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-1.54Z"></path><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-1.54Z"></path></svg>
-          <span id="drawerSubLevel">Nivel de anatomía</span>
-        </button>
         <button type="button" class="drawer-sub-btn" data-drawer-config="theme">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 3v18"></path><path d="M12 3a9 9 0 0 1 0 18"></path></svg>
           <span id="drawerSubTheme">Tema</span>
@@ -4247,6 +4704,17 @@
       </div>
     </nav>
   </aside>
+
+  <!-- Botón logo único (mismo elemento en Main Menu y superpuesto en el Panel Lateral) -->
+<button
+          id="menuDrawerBtn"
+          type="button"
+          class="menu-icon-btn menu-logo-btn hidden"
+          aria-label="Abrir menú"
+        >
+          <img src="data:image/jpeg;base64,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" alt="Prysma" />
+        </button>
+
 
   <!-- Modal de Racha diaria -->
   <div id="streakModal" class="prysma-modal-overlay" aria-hidden="true">
@@ -4319,7 +4787,6 @@
 
       <div class="settings-tabs-bar" role="tablist">
         <button type="button" class="settings-tab-btn active" data-settings-tab="account" id="tabBtnAccount" role="tab" aria-selected="true">Cuenta</button>
-        <button type="button" class="settings-tab-btn" data-settings-tab="level" id="tabBtnLevel" role="tab" aria-selected="false">Nivel</button>
         <button type="button" class="settings-tab-btn" data-settings-tab="theme" id="tabBtnTheme" role="tab" aria-selected="false">Tema</button>
         <button type="button" class="settings-tab-btn" data-settings-tab="language" id="tabBtnLanguage" role="tab" aria-selected="false">Idioma</button>
       </div>
@@ -4327,34 +4794,56 @@
       <!-- Sección Cuenta -->
       <div id="settingsPanelAccount" class="space-y-3">
         <div class="settings-section-box">
-          <p id="settingsUsernameHeading" class="text-xs font-extrabold uppercase tracking-wider opacity-75 mb-1">Nombre de usuario</p>
-          <p id="settingsUsernameRule" class="text-[11px] opacity-65 mb-2.5">Solo puedes modificar tu nombre de usuario una vez cada 30 días.</p>
-          <input
-            id="settingsUsernameInput"
-            type="text"
-            minlength="3"
-            maxlength="20"
-            autocomplete="username"
-            placeholder="ej. dr_anatomia"
-            class="auth-input mb-2"
-          />
-          <div id="settingsUsernameStatus" class="username-status mb-2"></div>
-          <button id="saveUsernameBtn" type="button" class="settings-action-btn">Guardar nombre de usuario</button>
-          <span id="settingsUsernameCooldownMsg" class="cooldown-pill hidden"></span>
+          <button
+            id="toggleSettingsUsernameBtn"
+            type="button"
+            class="settings-accordion-btn"
+            aria-expanded="false"
+            aria-controls="settingsUsernameEditorBox"
+          >
+            <span id="settingsUsernameHeading" class="text-xs font-extrabold uppercase tracking-wider">Nombre de usuario</span>
+            <svg class="settings-accordion-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <div id="settingsUsernameEditorBox" class="settings-accordion-panel hidden">
+            <p id="settingsUsernameRule" class="text-[11px] opacity-65 mb-2.5">Solo puedes modificar tu nombre de usuario una vez cada 30 días.</p>
+            <input
+              id="settingsUsernameInput"
+              type="text"
+              minlength="3"
+              maxlength="20"
+              autocomplete="username"
+              placeholder="ej. dr_anatomia"
+              class="auth-input mb-2"
+            />
+            <div id="settingsUsernameStatus" class="username-status mb-2"></div>
+            <button id="saveUsernameBtn" type="button" class="settings-action-btn">Guardar nombre de usuario</button>
+            <span id="settingsUsernameCooldownMsg" class="cooldown-pill hidden"></span>
+          </div>
         </div>
 
         <div class="settings-section-box">
-          <div class="flex items-center justify-between mb-1.5">
-            <span id="settingsBioHeading" class="text-xs font-extrabold uppercase tracking-wider opacity-75">Biografía</span>
-            <span id="settingsBioCount" class="text-[11px] opacity-60">0 / 160</span>
+          <button
+            id="toggleSettingsBioBtn"
+            type="button"
+            class="settings-accordion-btn"
+            aria-expanded="false"
+            aria-controls="settingsBioEditorBox"
+          >
+            <span id="settingsBioHeading" class="text-xs font-extrabold uppercase tracking-wider">Biografía</span>
+            <svg class="settings-accordion-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <div id="settingsBioEditorBox" class="settings-accordion-panel hidden">
+            <div class="flex items-center justify-end mb-1.5">
+              <span id="settingsBioCount" class="text-[11px] opacity-60">0 / 160</span>
+            </div>
+            <textarea
+              id="settingsBioInput"
+              maxlength="160"
+              placeholder="Cuéntale a otros estudiantes sobre ti..."
+              class="settings-bio-textarea mb-2"
+            ></textarea>
+            <button id="saveBioBtn" type="button" class="settings-action-btn">Guardar biografía</button>
           </div>
-          <textarea
-            id="settingsBioInput"
-            maxlength="160"
-            placeholder="Cuéntale a otros estudiantes sobre ti..."
-            class="settings-bio-textarea mb-2"
-          ></textarea>
-          <button id="saveBioBtn" type="button" class="settings-action-btn">Guardar biografía</button>
         </div>
 
         <div class="settings-section-box space-y-2">
@@ -4401,34 +4890,6 @@
               <span class="theme-tile-label" id="themeLabelSystem">Sistema</span>
             </button>
           </div>
-        </div>
-      </div>
-
-      <!-- Sección Nivel de Anatomía (1 vez al mes + test de 8 preguntas) -->
-      <div id="settingsPanelLevel" class="hidden space-y-3">
-        <div class="settings-section-box">
-          <div class="flex items-center justify-between mb-1">
-            <p id="settingsLevelHeading" class="text-xs font-extrabold uppercase tracking-wider opacity-75">Nivel de anatomía</p>
-            <span id="settingsCurrentLevelPill" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-300">Nivel 5/10</span>
-          </div>
-          <p id="settingsLevelDesc" class="text-xs opacity-75 leading-snug mb-3">
-            Puedes cambiar tu nivel una vez cada 30 días superando un test de 8 preguntas con la dificultad del nuevo nivel.
-          </p>
-          <div class="mb-3">
-            <div class="flex items-center justify-between text-xs font-bold mb-1.5">
-              <span id="settingsTargetLevelLabel">Nivel deseado</span>
-              <span id="settingsTargetLevelVal" class="text-sm font-extrabold text-red-600 dark:text-red-400">6 / 10</span>
-            </div>
-            <input id="settingsLevelSlider" type="range" min="1" max="10" value="6" class="w-full accent-red-600 cursor-pointer" />
-          </div>
-          <div id="settingsLevelCooldownMsg" class="text-xs font-semibold mb-2.5"></div>
-          <button
-            id="startLevelTestBtn"
-            type="button"
-            class="btn-start w-full py-2.5 px-4 rounded-xl text-white font-bold text-xs tracking-wide"
-          >
-            Realizar test de 8 preguntas
-          </button>
         </div>
       </div>
 
@@ -4556,6 +5017,32 @@
         <div id="knowledgeHeatmapBox" class="knowledge-heatmap-box">
           <h4 id="knowledgeHeatmapTitle" class="text-xs sm:text-sm font-extrabold uppercase tracking-wider opacity-80">Dominio por áreas</h4>
           <div id="knowledgeHeatmapGrid" class="knowledge-heatmap-grid-4"></div>
+        </div>
+
+        <!-- Modificar nivel de anatomía (1 vez al mes + test de 8 preguntas) -->
+        <div id="knowledgeLevelChangeBox" class="knowledge-level-box">
+          <div class="flex items-center justify-between mb-1.5">
+            <p id="settingsLevelHeading" class="text-xs font-extrabold uppercase tracking-wider opacity-80">Nivel de anatomía</p>
+            <span id="settingsCurrentLevelPill" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-300">Nivel 5/10</span>
+          </div>
+          <p id="settingsLevelDesc" class="text-xs opacity-75 leading-snug mb-3">
+            Puedes cambiar tu nivel una vez cada 30 días superando un test de 8 preguntas con la dificultad del nuevo nivel.
+          </p>
+          <div class="mb-3">
+            <div class="flex items-center justify-between text-xs font-bold mb-1.5">
+              <span id="settingsTargetLevelLabel">Nivel deseado</span>
+              <span id="settingsTargetLevelVal" class="text-sm font-extrabold text-red-600 dark:text-red-400">5 / 10</span>
+            </div>
+            <input id="settingsLevelSlider" type="range" min="1" max="10" value="5" class="w-full accent-red-600 cursor-pointer" />
+          </div>
+          <div id="settingsLevelCooldownMsg" class="text-xs font-semibold mb-2.5"></div>
+          <button
+            id="startLevelTestBtn"
+            type="button"
+            class="w-full py-2.5 px-4 rounded-xl font-bold text-xs tracking-wide level-test-btn-shaded"
+          >
+            Realizar test de 8 preguntas
+          </button>
         </div>
       </div>
     </div>
@@ -7917,6 +8404,7 @@
         mainMenuView.classList.remove('hidden', 'menu-animate');
         void mainMenuView.offsetWidth;
         mainMenuView.classList.add('menu-animate');
+        if (typeof syncMenuDrawerBtnVisibility === 'function') syncMenuDrawerBtnVisibility(true);
         playMenuOpenSound();
       }
 
@@ -8849,7 +9337,6 @@
       const settingsTabBtns = Array.from(document.querySelectorAll('[data-settings-tab]'));
       const settingsPanels = {
         account: document.getElementById('settingsPanelAccount'),
-        level: document.getElementById('settingsPanelLevel'),
         theme: document.getElementById('settingsPanelTheme'),
         language: document.getElementById('settingsPanelLanguage')
       };
@@ -9146,6 +9633,7 @@
       }
 
       function openSettingsModal(initialTab) {
+        if (typeof collapseAccountEditors === 'function') collapseAccountEditors();
         switchSettingsTab(initialTab || 'account');
         settingsModal.classList.add('visible');
         settingsModal.setAttribute('aria-hidden', 'false');
@@ -9904,6 +10392,7 @@
 
       function openKnowledgeModal() {
         renderKnowledgeModal();
+        if (typeof renderLevelSettingsPanel === 'function') renderLevelSettingsPanel();
         knowledgeModal.classList.add('visible');
         knowledgeModal.setAttribute('aria-hidden', 'false');
       }
@@ -13290,11 +13779,24 @@ grant execute on function public.admin_list_users() to authenticated;`;
         return iso;
       }
 
+      let cachedLevelCooldownDays = 0;
+
+      function updateLevelTestBtnState() {
+        if (!startLevelTestBtn) return;
+        const curLvl = currentUserProfile.anatomyLevel || Number(anatomySlider.value) || 5;
+        const targetLvl = Number(settingsLevelSlider ? settingsLevelSlider.value : curLvl);
+        const isDifferent = targetLvl !== curLvl;
+        const isReady = isDifferent && cachedLevelCooldownDays === 0;
+        startLevelTestBtn.disabled = cachedLevelCooldownDays > 0;
+        startLevelTestBtn.classList.toggle('level-test-btn-active', isReady);
+        startLevelTestBtn.classList.toggle('level-test-btn-shaded', !isReady);
+      }
+
       async function renderLevelSettingsPanel() {
         const curLvl = currentUserProfile.anatomyLevel || Number(anatomySlider.value) || 5;
         if (settingsCurrentLevelPill) settingsCurrentLevelPill.textContent = t('levelWord') + ' ' + curLvl + '/10';
-        if (settingsLevelSlider && !settingsLevelSlider.dataset.touched) {
-          settingsLevelSlider.value = String(curLvl < 10 ? curLvl + 1 : curLvl - 1);
+        if (settingsLevelSlider) {
+          settingsLevelSlider.value = String(curLvl);
         }
         if (settingsTargetLevelVal && settingsLevelSlider) {
           settingsTargetLevelVal.textContent = settingsLevelSlider.value + ' / 10';
@@ -13305,22 +13807,20 @@ grant execute on function public.admin_list_users() to authenticated;`;
           const diffDays = (Date.now() - new Date(lastIso).getTime()) / (1000 * 60 * 60 * 24);
           if (diffDays < 30) daysLeft = Math.ceil(30 - diffDays);
         }
+        cachedLevelCooldownDays = daysLeft;
         if (settingsLevelCooldownMsg) {
           settingsLevelCooldownMsg.textContent = daysLeft > 0
             ? t('levelCooldownLocked', { days: daysLeft })
             : t('levelCooldownReady');
           settingsLevelCooldownMsg.style.color = daysLeft > 0 ? '#ef4444' : '#10b981';
         }
-        if (startLevelTestBtn) {
-          startLevelTestBtn.disabled = daysLeft > 0;
-          startLevelTestBtn.style.opacity = daysLeft > 0 ? '0.5' : '1';
-        }
+        updateLevelTestBtnState();
       }
 
       if (settingsLevelSlider) {
         settingsLevelSlider.addEventListener('input', () => {
-          settingsLevelSlider.dataset.touched = '1';
           if (settingsTargetLevelVal) settingsTargetLevelVal.textContent = settingsLevelSlider.value + ' / 10';
+          updateLevelTestBtnState();
         });
       }
 
@@ -13345,6 +13845,7 @@ grant execute on function public.admin_list_users() to authenticated;`;
             showToast(t('noQuestionsSupabase'));
             return;
           }
+          closeKnowledgeModal();
           closeSettingsModal();
           pendingLevelTestTarget = targetLvl;
           // Construir test de 8 preguntas al nivel deseado respetando el algoritmo del usuario
@@ -13479,12 +13980,58 @@ grant execute on function public.admin_list_users() to authenticated;`;
       }
       scheduleNextMainMenuPulse();
 
-      // === V11: LOGO EN CABECERA DEL DRAWER + ACCIONES DE CUENTA EN CONFIGURACIÓN ===
-      const drawerHeaderLogoBtn = document.getElementById('drawerHeaderLogoBtn');
-      if (drawerHeaderLogoBtn) {
-        drawerHeaderLogoBtn.addEventListener('click', () => {
-          playAutotuneTone(392.00, 349.23, 0.14, 0.34, 0);
-          closeSideDrawer();
+      // === V12: SINCRONIZACIÓN DE BOTÓN LOGO ÚNICO + DESPLEGABLES DE CUENTA ===
+      function syncMenuDrawerBtnVisibility(animateEntrance) {
+        if (!menuDrawerBtn) return;
+        const menuVisible = !!(mainMenuView && !mainMenuView.classList.contains('hidden'));
+        const modesOpen = !!(mainMenuModesPanel && !mainMenuModesPanel.classList.contains('hidden'));
+        const shouldShow = menuVisible && !modesOpen;
+        menuDrawerBtn.classList.toggle('hidden', !shouldShow);
+        if (shouldShow && animateEntrance) {
+          menuDrawerBtn.classList.remove('logo-menu-animate');
+          void menuDrawerBtn.offsetWidth;
+          menuDrawerBtn.classList.add('logo-menu-animate');
+        }
+      }
+
+      if (typeof MutationObserver !== 'undefined') {
+        const drawerLogoObs = new MutationObserver(() => {
+          const wasHidden = menuDrawerBtn && menuDrawerBtn.classList.contains('hidden');
+          const menuVisible = !!(mainMenuView && !mainMenuView.classList.contains('hidden'));
+          const modesOpen = !!(mainMenuModesPanel && !mainMenuModesPanel.classList.contains('hidden'));
+          syncMenuDrawerBtnVisibility(wasHidden && menuVisible && !modesOpen);
+        });
+        if (mainMenuView) drawerLogoObs.observe(mainMenuView, { attributes: true, attributeFilter: ['class'] });
+        if (mainMenuModesPanel) drawerLogoObs.observe(mainMenuModesPanel, { attributes: true, attributeFilter: ['class'] });
+      }
+      syncMenuDrawerBtnVisibility(false);
+
+      const toggleSettingsUsernameBtn = document.getElementById('toggleSettingsUsernameBtn');
+      const settingsUsernameEditorBox = document.getElementById('settingsUsernameEditorBox');
+      const toggleSettingsBioBtn = document.getElementById('toggleSettingsBioBtn');
+      const settingsBioEditorBox = document.getElementById('settingsBioEditorBox');
+
+      function collapseAccountEditors() {
+        if (settingsUsernameEditorBox) settingsUsernameEditorBox.classList.add('hidden');
+        if (toggleSettingsUsernameBtn) toggleSettingsUsernameBtn.setAttribute('aria-expanded', 'false');
+        if (settingsBioEditorBox) settingsBioEditorBox.classList.add('hidden');
+        if (toggleSettingsBioBtn) toggleSettingsBioBtn.setAttribute('aria-expanded', 'false');
+      }
+
+      if (toggleSettingsUsernameBtn && settingsUsernameEditorBox) {
+        toggleSettingsUsernameBtn.addEventListener('click', () => {
+          playAutotuneTone(440.00, 493.88, 0.12, 0.28, 0);
+          const willOpen = settingsUsernameEditorBox.classList.contains('hidden');
+          settingsUsernameEditorBox.classList.toggle('hidden', !willOpen);
+          toggleSettingsUsernameBtn.setAttribute('aria-expanded', String(willOpen));
+        });
+      }
+      if (toggleSettingsBioBtn && settingsBioEditorBox) {
+        toggleSettingsBioBtn.addEventListener('click', () => {
+          playAutotuneTone(440.00, 493.88, 0.12, 0.28, 0);
+          const willOpen = settingsBioEditorBox.classList.contains('hidden');
+          settingsBioEditorBox.classList.toggle('hidden', !willOpen);
+          toggleSettingsBioBtn.setAttribute('aria-expanded', String(willOpen));
         });
       }
 
