@@ -630,6 +630,403 @@
         }
       })();
 
+
+      // =========================================================================
+      // V14: CUENTA EXPANDIBLE, SEGURIDAD OTP, OLVIDÉ CONTRASEÑA Y NOTIFICACIONES
+      // =========================================================================
+      (function initPrysmaV14AccountSecurityNotifs() {
+        // 1. Acordeones suaves del menú de Cuenta
+        document.querySelectorAll('.acc-group-toggle').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (typeof playAutotuneTone === 'function') playAutotuneTone(440, 493.88, 0.11, 0.26, 0);
+            const targetId = btn.dataset.accTarget;
+            const body = targetId ? document.getElementById(targetId) : null;
+            if (!body) return;
+            const willOpen = !body.classList.contains('open');
+            btn.setAttribute('aria-expanded', String(willOpen));
+            void body.offsetHeight;
+            requestAnimationFrame(() => {
+              body.classList.toggle('open', willOpen);
+              body.setAttribute('aria-hidden', String(!willOpen));
+            });
+            if (targetId === 'accBodySecurity' && willOpen) {
+              syncSecurityEmailLabel();
+            }
+          });
+        });
+
+        // 2. Preferencias de uso -> Notificaciones (Activar / Desactivar)
+        const NOTIF_KEY = 'prysma_notifs_enabled_v1';
+        const notifEnableBtn = document.getElementById('notifEnableBtn');
+        const notifDisableBtn = document.getElementById('notifDisableBtn');
+        const notifStatusBadge = document.getElementById('notifStatusBadge');
+        const prysmaPushBanner = document.getElementById('prysmaPushBanner');
+        const prysmaPushLogo = document.getElementById('prysmaPushLogo');
+        const prysmaPushTitle = document.getElementById('prysmaPushTitle');
+        const prysmaPushBody = document.getElementById('prysmaPushBody');
+        let pushBannerTimer = null;
+
+        function areNotificationsEnabled() {
+          try {
+            const v = localStorage.getItem(NOTIF_KEY);
+            return v === null ? true : v === 'true';
+          } catch (e) {
+            return true;
+          }
+        }
+
+        function syncNotifButtonsUI() {
+          const enabled = areNotificationsEnabled();
+          if (notifEnableBtn) notifEnableBtn.classList.toggle('active', enabled);
+          if (notifDisableBtn) notifDisableBtn.classList.toggle('active', !enabled);
+          if (notifStatusBadge) {
+            notifStatusBadge.textContent = enabled ? 'Activas' : 'Desactivadas';
+            notifStatusBadge.className = enabled
+              ? 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+              : 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-500/15 text-red-600 dark:text-red-400';
+          }
+        }
+
+        function getPrysmaLogoSrc() {
+          const logoImg = document.querySelector('#menuDrawerBtn img');
+          return logoImg && logoImg.getAttribute('src') ? logoImg.getAttribute('src') : '';
+        }
+
+        async function requestDeviceNotificationPermission() {
+          try {
+            if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications) {
+              await window.Capacitor.Plugins.LocalNotifications.requestPermissions();
+            }
+          } catch (e) {}
+          try {
+            if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
+              await Notification.requestPermission();
+            }
+          } catch (e) {}
+        }
+
+        window.prysmaSendDeviceNotification = async function (title, body) {
+          if (!areNotificationsEnabled()) return;
+          const logoSrc = getPrysmaLogoSrc();
+
+          // A. Capacitor LocalNotifications (APK Android nativo)
+          try {
+            if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications) {
+              const LN = window.Capacitor.Plugins.LocalNotifications;
+              await LN.schedule({
+                notifications: [{
+                  id: Math.floor(Date.now() % 1000000),
+                  title: title || 'Prysma',
+                  body: body || '',
+                  largeIcon: 'ic_launcher',
+                  smallIcon: 'ic_launcher',
+                  schedule: { at: new Date(Date.now() + 250) }
+                }]
+              });
+            }
+          } catch (e) {}
+
+          // B. Web Notification API (Celular navegador / PWA / Escritorio)
+          try {
+            if (typeof Notification !== 'undefined') {
+              let perm = Notification.permission;
+              if (perm === 'default') {
+                perm = await Notification.requestPermission();
+              }
+              if (perm === 'granted') {
+                new Notification(title || 'Prysma', {
+                  body: body || '',
+                  icon: logoSrc || undefined,
+                  badge: logoSrc || undefined
+                });
+              }
+            }
+          } catch (e) {}
+
+          // C. Banner push deslizante visual con el logo de Prysma (visible siempre)
+          if (prysmaPushBanner) {
+            if (prysmaPushLogo && logoSrc) prysmaPushLogo.src = logoSrc;
+            if (prysmaPushTitle) prysmaPushTitle.textContent = title || 'Prysma';
+            if (prysmaPushBody) prysmaPushBody.textContent = body || '';
+            prysmaPushBanner.classList.add('visible');
+            prysmaPushBanner.setAttribute('aria-hidden', 'false');
+            if (typeof playAutotuneTone === 'function') playAutotuneTone(587.33, 880.0, 0.14, 0.28, 0);
+            clearTimeout(pushBannerTimer);
+            pushBannerTimer = setTimeout(() => {
+              prysmaPushBanner.classList.remove('visible');
+              prysmaPushBanner.setAttribute('aria-hidden', 'true');
+            }, 4600);
+          }
+        };
+
+        if (notifEnableBtn) {
+          notifEnableBtn.addEventListener('click', async () => {
+            if (typeof playAutotuneTone === 'function') playAutotuneTone(523.25, 659.25, 0.12, 0.28, 0);
+            try { localStorage.setItem(NOTIF_KEY, 'true'); } catch (e) {}
+            syncNotifButtonsUI();
+            await requestDeviceNotificationPermission();
+            if (typeof showToast === 'function') showToast('Notificaciones activadas');
+          });
+        }
+        if (notifDisableBtn) {
+          notifDisableBtn.addEventListener('click', () => {
+            if (typeof playAutotuneTone === 'function') playAutotuneTone(392.0, 329.63, 0.12, 0.28, 0);
+            try { localStorage.setItem(NOTIF_KEY, 'false'); } catch (e) {}
+            syncNotifButtonsUI();
+            if (typeof showToast === 'function') showToast('Notificaciones desactivadas');
+          });
+        }
+        syncNotifButtonsUI();
+
+        // 3. Seguridad -> Cambiar contraseña solo con correo de verificación (OTP Supabase)
+        const secUserEmailLabel = document.getElementById('secUserEmailLabel');
+        const secSendCodeBtn = document.getElementById('secSendCodeBtn');
+        const secStatusMsg = document.getElementById('secStatusMsg');
+        const secVerifyBox = document.getElementById('secVerifyBox');
+        const secOtpInput = document.getElementById('secOtpInput');
+        const secNewPwInput = document.getElementById('secNewPwInput');
+        const secConfirmPwInput = document.getElementById('secConfirmPwInput');
+        const secChangePwBtn = document.getElementById('secChangePwBtn');
+        let secPendingEmail = '';
+
+        async function resolveCurrentUserEmail() {
+          if (typeof profileEmailText !== 'undefined' && profileEmailText) {
+            const txt = (profileEmailText.textContent || '').trim();
+            if (txt.includes('@')) return txt;
+          }
+          if (typeof getSupabaseClient === 'function') {
+            const sb = await getSupabaseClient();
+            if (sb) {
+              try {
+                const { data } = await sb.auth.getSession();
+                if (data && data.session && data.session.user && data.session.user.email) {
+                  return data.session.user.email;
+                }
+              } catch (e) {}
+            }
+          }
+          return '';
+        }
+
+        async function syncSecurityEmailLabel() {
+          const email = await resolveCurrentUserEmail();
+          secPendingEmail = email;
+          if (secUserEmailLabel) {
+            secUserEmailLabel.textContent = email || 'tu correo registrado';
+          }
+        }
+
+        function setSecStatus(msg, isError) {
+          if (!secStatusMsg) return;
+          secStatusMsg.textContent = msg;
+          secStatusMsg.classList.remove('hidden', 'text-red-500', 'text-emerald-600', 'dark:text-emerald-400');
+          secStatusMsg.classList.add(isError ? 'text-red-500' : 'text-emerald-600');
+          if (!isError) secStatusMsg.classList.add('dark:text-emerald-400');
+        }
+
+        if (secSendCodeBtn) {
+          secSendCodeBtn.addEventListener('click', async () => {
+            const email = await resolveCurrentUserEmail();
+            if (!email) {
+              setSecStatus('Inicia sesión con tu correo para recibir el código de verificación.', true);
+              return;
+            }
+            secPendingEmail = email;
+            const sb = typeof getSupabaseClient === 'function' ? await getSupabaseClient() : null;
+            if (!sb) {
+              setSecStatus('No se pudo conectar con Supabase en este momento.', true);
+              return;
+            }
+            secSendCodeBtn.disabled = true;
+            secSendCodeBtn.textContent = 'Enviando código...';
+            try {
+              const { error } = await sb.auth.signInWithOtp({
+                email,
+                options: { shouldCreateUser: false }
+              });
+              if (error) {
+                setSecStatus(typeof translateSupabaseError === 'function' ? translateSupabaseError(error) : error.message, true);
+              } else {
+                setSecStatus('Código enviado a ' + email + '. Ingrésalo abajo junto con tu nueva contraseña.', false);
+                if (secVerifyBox) secVerifyBox.classList.remove('hidden');
+              }
+            } catch (err) {
+              setSecStatus('Error al enviar el código de verificación.', true);
+            } finally {
+              secSendCodeBtn.disabled = false;
+              secSendCodeBtn.textContent = 'Reenviar código de verificación';
+            }
+          });
+        }
+
+        if (secChangePwBtn) {
+          secChangePwBtn.addEventListener('click', async () => {
+            const token = (secOtpInput && secOtpInput.value || '').trim();
+            const npw = (secNewPwInput && secNewPwInput.value || '');
+            const cpw = (secConfirmPwInput && secConfirmPwInput.value || '');
+            if (token.length < 4) {
+              setSecStatus('Ingresa el código enviado a tu correo.', true);
+              return;
+            }
+            if (npw.length < 6) {
+              setSecStatus('La nueva contraseña debe tener al menos 6 caracteres.', true);
+              return;
+            }
+            if (npw !== cpw) {
+              setSecStatus('Las contraseñas no coinciden.', true);
+              return;
+            }
+            const sb = typeof getSupabaseClient === 'function' ? await getSupabaseClient() : null;
+            if (!sb || !secPendingEmail) {
+              setSecStatus('No se pudo verificar con Supabase.', true);
+              return;
+            }
+            secChangePwBtn.disabled = true;
+            secChangePwBtn.textContent = 'Verificando...';
+            try {
+              const { error: vErr } = await sb.auth.verifyOtp({
+                email: secPendingEmail,
+                token,
+                type: 'email'
+              });
+              if (vErr) {
+                setSecStatus(typeof translateSupabaseError === 'function' ? translateSupabaseError(vErr) : vErr.message, true);
+              } else {
+                const { error: uErr } = await sb.auth.updateUser({ password: npw });
+                if (uErr) {
+                  setSecStatus(typeof translateSupabaseError === 'function' ? translateSupabaseError(uErr) : uErr.message, true);
+                } else {
+                  setSecStatus('¡Contraseña actualizada correctamente!', false);
+                  if (secOtpInput) secOtpInput.value = '';
+                  if (secNewPwInput) secNewPwInput.value = '';
+                  if (secConfirmPwInput) secConfirmPwInput.value = '';
+                  if (secVerifyBox) secVerifyBox.classList.add('hidden');
+                  if (typeof showToast === 'function') showToast('Contraseña actualizada');
+                }
+              }
+            } catch (err) {
+              setSecStatus('No se pudo actualizar la contraseña.', true);
+            } finally {
+              secChangePwBtn.disabled = false;
+              secChangePwBtn.textContent = 'Verificar y cambiar contraseña';
+            }
+          });
+        }
+
+        // 4. Pantalla de Login -> "¿Has olvidado tu contraseña?" (Iniciar sesión con código OTP)
+        const authForgotPwBtn = document.getElementById('authForgotPwBtn');
+        const authForgotPanel = document.getElementById('authForgotPanel');
+        const authForgotEmailInput = document.getElementById('authForgotEmailInput');
+        const authForgotSendBtn = document.getElementById('authForgotSendBtn');
+        const authForgotCodeWrap = document.getElementById('authForgotCodeWrap');
+        const authForgotCodeInput = document.getElementById('authForgotCodeInput');
+        const authForgotVerifyBtn = document.getElementById('authForgotVerifyBtn');
+        const authForgotStatus = document.getElementById('authForgotStatus');
+        const authForgotBackBtn = document.getElementById('authForgotBackBtn');
+        let forgotOtpEmail = '';
+
+        function setForgotStatus(msg, isError) {
+          if (!authForgotStatus) return;
+          authForgotStatus.textContent = msg;
+          authForgotStatus.classList.remove('hidden', 'text-red-500', 'text-emerald-600', 'dark:text-emerald-400');
+          authForgotStatus.classList.add(isError ? 'text-red-500' : 'text-emerald-600');
+          if (!isError) authForgotStatus.classList.add('dark:text-emerald-400');
+        }
+
+        if (authForgotPwBtn && authForgotPanel) {
+          authForgotPwBtn.addEventListener('click', () => {
+            if (typeof playAutotuneTone === 'function') playAutotuneTone(440, 493.88, 0.12, 0.28, 0);
+            if (typeof authFormPanel !== 'undefined' && authFormPanel) authFormPanel.classList.add('hidden');
+            authForgotPanel.classList.remove('hidden');
+            if (authForgotEmailInput && typeof authEmail !== 'undefined' && authEmail && authEmail.value) {
+              authForgotEmailInput.value = authEmail.value.trim();
+            }
+            if (authForgotStatus) authForgotStatus.classList.add('hidden');
+          });
+        }
+
+        if (authForgotBackBtn && authForgotPanel) {
+          authForgotBackBtn.addEventListener('click', () => {
+            authForgotPanel.classList.add('hidden');
+            if (typeof authFormPanel !== 'undefined' && authFormPanel) authFormPanel.classList.remove('hidden');
+          });
+        }
+
+        if (authForgotSendBtn) {
+          authForgotSendBtn.addEventListener('click', async () => {
+            const email = (authForgotEmailInput && authForgotEmailInput.value || '').trim();
+            if (!email || !email.includes('@')) {
+              setForgotStatus('Escribe un correo electrónico válido.', true);
+              return;
+            }
+            const sb = typeof getSupabaseClient === 'function' ? await getSupabaseClient() : null;
+            if (!sb) {
+              setForgotStatus('Supabase no está disponible en este momento.', true);
+              return;
+            }
+            authForgotSendBtn.disabled = true;
+            authForgotSendBtn.textContent = 'Enviando código...';
+            try {
+              const { error } = await sb.auth.signInWithOtp({
+                email,
+                options: { shouldCreateUser: false }
+              });
+              if (error) {
+                setForgotStatus(typeof translateSupabaseError === 'function' ? translateSupabaseError(error) : error.message, true);
+              } else {
+                forgotOtpEmail = email;
+                if (authForgotCodeWrap) authForgotCodeWrap.classList.remove('hidden');
+                setForgotStatus('Código enviado a ' + email + '. Úsalo abajo para iniciar sesión.', false);
+                if (authForgotCodeInput) setTimeout(() => authForgotCodeInput.focus(), 100);
+              }
+            } catch (err) {
+              setForgotStatus('No se pudo enviar el código.', true);
+            } finally {
+              authForgotSendBtn.disabled = false;
+              authForgotSendBtn.textContent = 'Reenviar código al correo';
+            }
+          });
+        }
+
+        if (authForgotVerifyBtn) {
+          authForgotVerifyBtn.addEventListener('click', async () => {
+            const email = forgotOtpEmail || (authForgotEmailInput && authForgotEmailInput.value || '').trim();
+            const token = (authForgotCodeInput && authForgotCodeInput.value || '').trim();
+            if (!email || token.length < 4) {
+              setForgotStatus('Ingresa el código que llegó a tu correo.', true);
+              return;
+            }
+            const sb = typeof getSupabaseClient === 'function' ? await getSupabaseClient() : null;
+            if (!sb) {
+              setForgotStatus('Supabase no está disponible en este momento.', true);
+              return;
+            }
+            authForgotVerifyBtn.disabled = true;
+            authForgotVerifyBtn.textContent = 'Iniciando sesión...';
+            try {
+              const { data, error } = await sb.auth.verifyOtp({
+                email,
+                token,
+                type: 'email'
+              });
+              if (error) {
+                setForgotStatus(typeof translateSupabaseError === 'function' ? translateSupabaseError(error) : error.message, true);
+              } else if (data && data.user) {
+                authForgotPanel.classList.add('hidden');
+                if (typeof authFormPanel !== 'undefined' && authFormPanel) authFormPanel.classList.remove('hidden');
+                if (typeof hydrateAccountProfile === 'function') await hydrateAccountProfile(data.user);
+                if (typeof openMainMenu === 'function') openMainMenu(data.user.email || email);
+              }
+            } catch (err) {
+              setForgotStatus('Código inválido o expirado.', true);
+            } finally {
+              authForgotVerifyBtn.disabled = false;
+              authForgotVerifyBtn.textContent = 'Iniciar sesión con código';
+            }
+          });
+        }
+      })();
+
     })();
   </script>
   <style>
@@ -4793,6 +5190,111 @@
       opacity: 0.72;
     }
 
+
+    /* =========================================================================
+       V14: ACORDEONES DE CUENTA, NOTIFICACIONES Y BANNER PUSH CON LOGO PRYSMA
+       ========================================================================= */
+    .acc-smooth-body {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      overflow: hidden;
+      transition: grid-template-rows 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease, margin 0.24s ease;
+    }
+    .acc-smooth-body.open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      margin-top: 0.55rem;
+    }
+    .acc-smooth-inner {
+      min-height: 0;
+      overflow: hidden;
+      padding: 2px 4px 10px 4px;
+      box-sizing: border-box;
+    }
+    .acc-sub-box {
+      padding: 8px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.035);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+    }
+    html.dark .acc-sub-box {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+    .settings-accordion-btn[aria-expanded="true"] .settings-accordion-chevron {
+      transform: rotate(180deg);
+    }
+    .notif-choice-btn {
+      background-color: #ffffff;
+      color: var(--text-primary);
+      --kc-h1: 3px;
+      --kc-h2: 6px;
+      --kc-press: 5px;
+      margin-bottom: 0 !important;
+    }
+    html.dark .notif-choice-btn {
+      background-color: #161e2e;
+      color: #f8fafc;
+    }
+    #notifEnableBtn.active {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+      color: #ffffff !important;
+      --kc-border: #6ee7b7 !important;
+      --kc-mid: #047857 !important;
+      --kc-base: #064e3b !important;
+    }
+    #notifDisableBtn.active {
+      background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%) !important;
+      color: #ffffff !important;
+      --kc-border: #fca5a5 !important;
+      --kc-mid: #b91c1c !important;
+      --kc-base: #7f1d1d !important;
+    }
+
+    /* Banner push móvil con el logo de Prysma */
+    .prysma-push-banner {
+      position: fixed;
+      top: calc(14px + env(safe-area-inset-top, 0px));
+      left: 50%;
+      transform: translate3d(-50%, -140%, 0) scale(0.95);
+      width: min(92vw, 370px);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.96);
+      color: #0f172a;
+      border: 1.5px solid rgba(15, 23, 42, 0.12);
+      box-shadow: 0 18px 40px -10px rgba(0, 0, 0, 0.28);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease;
+    }
+    html.dark .prysma-push-banner {
+      background: rgba(15, 23, 42, 0.95);
+      color: #f8fafc;
+      border-color: rgba(255, 255, 255, 0.16);
+      box-shadow: 0 18px 44px -8px rgba(0, 0, 0, 0.72);
+    }
+    .prysma-push-banner.visible {
+      transform: translate3d(-50%, 0, 0) scale(1);
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .prysma-push-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      object-fit: cover;
+      flex-shrink: 0;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+    }
+
   </style>
 </head>
 <body class="relative min-h-screen flex flex-col selection:bg-red-100 selection:text-red-900">
@@ -5019,10 +5521,62 @@
             </button>
           </form>
 
-          <div class="text-center mt-4">
+          <div id="authForgotWrap" class="text-center mt-3 hidden">
+            <button id="authForgotPwBtn" type="button" class="auth-link-btn text-xs font-semibold">
+              ¿Has olvidado tu contraseña?
+            </button>
+          </div>
+
+          <div class="text-center mt-3">
             <button id="authToggleModeBtn" type="button" class="auth-link-btn">
               ¿Ya tienes cuenta? Inicia sesión
             </button>
+          </div>
+        </div>
+
+        <!-- Paso C: Acceso sin contraseña mediante código enviado al correo -->
+        <div id="authForgotPanel" class="hidden">
+          <div class="text-center mb-4">
+            <h2 class="text-2xl font-bold text-slate-900 dark:text-white leading-tight">
+              Acceder con código
+            </h2>
+            <p class="text-sm text-slate-600 dark:text-slate-300 mt-1.5">
+              Te enviaremos un código a tu correo para iniciar sesión sin contraseña.
+            </p>
+          </div>
+          <div class="space-y-3">
+            <input
+              id="authForgotEmailInput"
+              type="email"
+              autocomplete="email"
+              placeholder="tu@correo.com"
+              class="auth-input"
+            />
+            <button id="authForgotSendBtn" type="button" class="btn-start w-full inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full text-white font-medium text-sm">
+              Enviar código al correo
+            </button>
+
+            <div id="authForgotCodeWrap" class="hidden space-y-3 pt-1">
+              <input
+                id="authForgotCodeInput"
+                type="text"
+                inputmode="numeric"
+                maxlength="8"
+                placeholder="Ingresa el código recibido"
+                class="auth-input text-center tracking-widest font-bold"
+              />
+              <button id="authForgotVerifyBtn" type="button" class="quiz-primary-btn w-full">
+                Iniciar sesión con código
+              </button>
+            </div>
+
+            <div id="authForgotStatus" class="text-xs font-semibold text-center hidden"></div>
+
+            <div class="text-center pt-1">
+              <button id="authForgotBackBtn" type="button" class="auth-link-btn text-xs">
+                Volver a iniciar sesión
+              </button>
+            </div>
           </div>
         </div>
 
@@ -5667,76 +6221,213 @@
         <button type="button" class="settings-tab-btn" data-settings-tab="language" id="tabBtnLanguage" role="tab" aria-selected="false">Idioma</button>
       </div>
 
-      <!-- Sección Cuenta -->
+      <!-- Sección Cuenta (3 bloques expandibles: Personalización, Seguridad, Preferencias de uso) -->
       <div id="settingsPanelAccount" class="space-y-3">
-        <div class="settings-section-box">
-          <button
-            id="toggleSettingsUsernameBtn"
-            type="button"
-            class="settings-accordion-btn"
-            aria-expanded="false"
-            aria-controls="settingsUsernameEditorBox"
-          >
-            <span id="settingsUsernameHeading" class="text-xs font-extrabold uppercase tracking-wider">Nombre de usuario</span>
-            <svg class="settings-accordion-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
-          </button>
-          <div id="settingsUsernameEditorBox" class="settings-accordion-panel hidden">
-            <p id="settingsUsernameRule" class="text-[11px] opacity-65 mb-2.5">Solo puedes modificar tu nombre de usuario una vez cada 30 días.</p>
-            <input
-              id="settingsUsernameInput"
-              type="text"
-              minlength="3"
-              maxlength="20"
-              autocomplete="username"
-              placeholder="ej. dr_anatomia"
-              class="auth-input mb-2"
-            />
-            <div id="settingsUsernameStatus" class="username-status mb-2"></div>
-            <button id="saveUsernameBtn" type="button" class="settings-action-btn">Guardar nombre de usuario</button>
-            <span id="settingsUsernameCooldownMsg" class="cooldown-pill hidden"></span>
-          </div>
-        </div>
 
+        <!-- 1. Expandible: Personalización -->
         <div class="settings-section-box">
           <button
-            id="toggleSettingsBioBtn"
+            id="accBtnPersonalization"
             type="button"
-            class="settings-accordion-btn"
+            class="settings-accordion-btn acc-group-toggle"
+            data-acc-target="accBodyPersonalization"
             aria-expanded="false"
-            aria-controls="settingsBioEditorBox"
+            aria-controls="accBodyPersonalization"
           >
-            <span id="settingsBioHeading" class="text-xs font-extrabold uppercase tracking-wider">Biografía</span>
+            <span class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider">
+              <span>🎨</span>
+              <span>Personalización</span>
+            </span>
             <svg class="settings-accordion-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
           </button>
-          <div id="settingsBioEditorBox" class="settings-accordion-panel hidden">
-            <div class="flex items-center justify-end mb-1.5">
-              <span id="settingsBioCount" class="text-[11px] opacity-60">0 / 160</span>
+          <div id="accBodyPersonalization" class="acc-smooth-body" aria-hidden="true">
+            <div class="acc-smooth-inner space-y-2.5">
+              <!-- Nombre de usuario -->
+              <div class="acc-sub-box">
+                <button
+                  id="toggleSettingsUsernameBtn"
+                  type="button"
+                  class="settings-accordion-btn"
+                  aria-expanded="false"
+                  aria-controls="settingsUsernameEditorBox"
+                >
+                  <span id="settingsUsernameHeading" class="text-xs font-extrabold uppercase tracking-wider">Nombre de usuario</span>
+                  <svg class="settings-accordion-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </button>
+                <div id="settingsUsernameEditorBox" class="settings-accordion-panel hidden">
+                  <p id="settingsUsernameRule" class="text-[11px] opacity-65 mb-2.5">Solo puedes modificar tu nombre de usuario una vez cada 30 días.</p>
+                  <input
+                    id="settingsUsernameInput"
+                    type="text"
+                    minlength="3"
+                    maxlength="20"
+                    autocomplete="username"
+                    placeholder="ej. dr_anatomia"
+                    class="auth-input mb-2"
+                  />
+                  <div id="settingsUsernameStatus" class="username-status mb-2"></div>
+                  <button id="saveUsernameBtn" type="button" class="settings-action-btn">Guardar nombre de usuario</button>
+                  <span id="settingsUsernameCooldownMsg" class="cooldown-pill hidden"></span>
+                </div>
+              </div>
+
+              <!-- Biografía -->
+              <div class="acc-sub-box">
+                <button
+                  id="toggleSettingsBioBtn"
+                  type="button"
+                  class="settings-accordion-btn"
+                  aria-expanded="false"
+                  aria-controls="settingsBioEditorBox"
+                >
+                  <span id="settingsBioHeading" class="text-xs font-extrabold uppercase tracking-wider">Biografía</span>
+                  <svg class="settings-accordion-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </button>
+                <div id="settingsBioEditorBox" class="settings-accordion-panel hidden">
+                  <div class="flex items-center justify-end mb-1.5">
+                    <span id="settingsBioCount" class="text-[11px] opacity-60">0 / 160</span>
+                  </div>
+                  <textarea
+                    id="settingsBioInput"
+                    maxlength="160"
+                    placeholder="Cuéntale a otros estudiantes sobre ti..."
+                    class="settings-bio-textarea mb-2"
+                  ></textarea>
+                  <button id="saveBioBtn" type="button" class="settings-action-btn">Guardar biografía</button>
+                </div>
+              </div>
+
+              <!-- Ver mi perfil y Modificar avatar -->
+              <button
+                id="settingsChangeAvatarBtn"
+                type="button"
+                class="w-full py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-900 text-white dark:bg-white dark:text-slate-950 active:scale-95 transition-transform"
+              >
+                Modificar avatar
+              </button>
+              <button
+                id="settingsMyProfileBtn"
+                type="button"
+                class="w-full py-2.5 px-3 rounded-xl text-xs font-bold border border-slate-300 dark:border-white/20 active:scale-95 transition-transform"
+              >
+                Ver mi perfil
+              </button>
             </div>
-            <textarea
-              id="settingsBioInput"
-              maxlength="160"
-              placeholder="Cuéntale a otros estudiantes sobre ti..."
-              class="settings-bio-textarea mb-2"
-            ></textarea>
-            <button id="saveBioBtn" type="button" class="settings-action-btn">Guardar biografía</button>
           </div>
         </div>
 
-        <div class="settings-section-box space-y-2">
+        <!-- 2. Expandible: Seguridad (Cambiar contraseña con correo de verificación) -->
+        <div class="settings-section-box">
           <button
-            id="settingsMyProfileBtn"
+            id="accBtnSecurity"
             type="button"
-            class="w-full py-2.5 px-3 rounded-xl text-xs font-bold border border-slate-300 dark:border-white/20 active:scale-95 transition-transform"
+            class="settings-accordion-btn acc-group-toggle"
+            data-acc-target="accBodySecurity"
+            aria-expanded="false"
+            aria-controls="accBodySecurity"
           >
-            Ver mi perfil
+            <span class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider">
+              <span>🔒</span>
+              <span>Seguridad</span>
+            </span>
+            <svg class="settings-accordion-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
           </button>
+          <div id="accBodySecurity" class="acc-smooth-body" aria-hidden="true">
+            <div class="acc-smooth-inner space-y-2.5">
+              <p class="text-[11px] opacity-75 leading-snug">
+                Cambia tu contraseña verificando tu identidad con un código enviado a tu correo <strong id="secUserEmailLabel">tu correo</strong>.
+              </p>
+              <button id="secSendCodeBtn" type="button" class="profile-friends-btn w-full py-2.5 px-3 rounded-xl text-xs font-bold text-white">
+                Enviar código de verificación
+              </button>
+              <div id="secStatusMsg" class="text-[11px] font-semibold hidden"></div>
+
+              <div id="secVerifyBox" class="hidden space-y-2 pt-1">
+                <input
+                  id="secOtpInput"
+                  type="text"
+                  inputmode="numeric"
+                  maxlength="8"
+                  placeholder="Código de verificación (correo)"
+                  class="auth-input"
+                />
+                <input
+                  id="secNewPwInput"
+                  type="password"
+                  minlength="6"
+                  autocomplete="new-password"
+                  placeholder="Nueva contraseña (mín. 6 caracteres)"
+                  class="auth-input"
+                />
+                <input
+                  id="secConfirmPwInput"
+                  type="password"
+                  minlength="6"
+                  autocomplete="new-password"
+                  placeholder="Confirmar nueva contraseña"
+                  class="auth-input"
+                />
+                <button id="secChangePwBtn" type="button" class="settings-action-btn w-full">
+                  Verificar y cambiar contraseña
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Expandible: Preferencias de uso (con Notificaciones -> Activar / Desactivar) -->
+        <div class="settings-section-box">
           <button
-            id="settingsChangeAvatarBtn"
+            id="accBtnPrefs"
             type="button"
-            class="w-full py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-900 text-white dark:bg-white dark:text-slate-950 active:scale-95 transition-transform"
+            class="settings-accordion-btn acc-group-toggle"
+            data-acc-target="accBodyPrefs"
+            aria-expanded="false"
+            aria-controls="accBodyPrefs"
           >
-            Modificar avatar
+            <span class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider">
+              <span>⚙️</span>
+              <span>Preferencias de uso</span>
+            </span>
+            <svg class="settings-accordion-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
           </button>
+          <div id="accBodyPrefs" class="acc-smooth-body" aria-hidden="true">
+            <div class="acc-smooth-inner space-y-2">
+              <div class="acc-sub-box">
+                <button
+                  id="accBtnNotifs"
+                  type="button"
+                  class="settings-accordion-btn acc-group-toggle"
+                  data-acc-target="accBodyNotifs"
+                  aria-expanded="false"
+                  aria-controls="accBodyNotifs"
+                >
+                  <span class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider">
+                    <span>🔔</span>
+                    <span>Notificaciones</span>
+                    <span id="notifStatusBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">Activas</span>
+                  </span>
+                  <svg class="settings-accordion-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </button>
+                <div id="accBodyNotifs" class="acc-smooth-body" aria-hidden="true">
+                  <div class="acc-smooth-inner">
+                    <div class="grid grid-cols-2 gap-2.5 pt-1">
+                      <button id="notifEnableBtn" type="button" class="notif-choice-btn active py-2.5 px-3 rounded-xl text-xs font-bold">
+                        Activar
+                      </button>
+                      <button id="notifDisableBtn" type="button" class="notif-choice-btn py-2.5 px-3 rounded-xl text-xs font-bold">
+                        Desactivar
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cerrar sesión -->
+        <div class="settings-section-box">
           <button
             id="settingsLogoutBtn"
             type="button"
@@ -9431,6 +10122,8 @@
           authSubmitBtn.textContent = t('createAccountBtn');
           authToggleModeBtn.textContent = t('alreadyHaveAccount');
           if (termsWrap) termsWrap.classList.remove('hidden');
+          const forgotW = document.getElementById('authForgotWrap');
+          if (forgotW) forgotW.classList.add('hidden');
           evaluatePasswordRules(authPassword.value, authPasswordConfirm.value);
           syncAuthSubmitState();
         } else {
@@ -9439,6 +10132,8 @@
           authConfirmWrap.classList.add('hidden');
           if (pwRulesBox) pwRulesBox.classList.add('hidden');
           if (termsWrap) termsWrap.classList.add('hidden');
+          const forgotW2 = document.getElementById('authForgotWrap');
+          if (forgotW2) forgotW2.classList.remove('hidden');
           authPassword.setAttribute('autocomplete', 'current-password');
           authPassword.setAttribute('placeholder', t('passwordPlaceholderLogin'));
           authSubmitBtn.textContent = t('loginBtn');
@@ -10527,6 +11222,9 @@
 
           renderAccountSettingsPanel();
           showToast(t('usernameUpdatedToast'));
+          if (typeof window.prysmaSendDeviceNotification === 'function') {
+            window.prysmaSendDeviceNotification('Prysma', 'Tu nombre de usuario cambió correctamente a @' + clean);
+          }
         });
       }
 
@@ -15364,5 +16062,18 @@ grant execute on function public.admin_list_users() to authenticated;`;
         });
     }
   </script>
+
+  <!-- Banner de notificación móvil estilo sistema (con logo de Prysma) -->
+  <div id="prysmaPushBanner" class="prysma-push-banner" role="status" aria-live="polite" aria-hidden="true">
+    <img id="prysmaPushLogo" src="" alt="Prysma" class="prysma-push-logo" />
+    <div class="flex-1 min-w-0">
+      <div class="flex items-center justify-between gap-2">
+        <span id="prysmaPushTitle" class="text-xs font-extrabold tracking-wide">Prysma</span>
+        <span class="text-[10px] opacity-60">ahora</span>
+      </div>
+      <p id="prysmaPushBody" class="text-xs opacity-90 leading-snug mt-0.5"></p>
+    </div>
+  </div>
+
 </body>
 </html>
