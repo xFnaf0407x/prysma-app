@@ -3170,6 +3170,96 @@
       background: linear-gradient(135deg, #ffffff 0%, #e2e8f0 100%);
       color: #0a0a0a;
     }
+
+    /* === V9: Full-Bleed Darker Timeline, Progreso Label, Colored Activity Detail Pill, Square 4-Area Cards === */
+    .knowledge-modal-card {
+      overflow-x: hidden;
+    }
+    .knowledge-timeline-wrap {
+      width: 100vw !important;
+      margin-left: calc(50% - 50vw) !important;
+      margin-right: calc(50% - 50vw) !important;
+      border-radius: 0 !important;
+      border-left: none !important;
+      border-right: none !important;
+      border-top: 2px solid #000000 !important;
+      border-bottom: 2px solid #000000 !important;
+      box-shadow: none !important;
+    }
+    .knowledge-zone-green {
+      background: linear-gradient(180deg, rgba(4, 120, 87, 0.48) 0%, rgba(5, 150, 105, 0.28) 100%) !important;
+      border-bottom: 2px solid #000000 !important;
+    }
+    .knowledge-zone-blue {
+      background: rgba(29, 78, 216, 0.34) !important;
+    }
+    .knowledge-zone-red {
+      background: linear-gradient(0deg, rgba(153, 27, 27, 0.5) 0%, rgba(185, 28, 28, 0.28) 100%) !important;
+      border-top: 2px solid #000000 !important;
+    }
+    html.dark .knowledge-zone-green {
+      background: linear-gradient(180deg, rgba(6, 95, 70, 0.62) 0%, rgba(4, 120, 87, 0.38) 100%) !important;
+    }
+    html.dark .knowledge-zone-blue {
+      background: rgba(30, 58, 138, 0.48) !important;
+    }
+    html.dark .knowledge-zone-red {
+      background: linear-gradient(0deg, rgba(127, 29, 29, 0.64) 0%, rgba(153, 27, 27, 0.38) 100%) !important;
+    }
+    .knowledge-progress-tag {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 5;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: #0f172a;
+      background: rgba(255, 255, 255, 0.78);
+      padding: 0.24rem 0.6rem;
+      border-radius: 9999px;
+      pointer-events: none;
+      user-select: none;
+    }
+    html.dark .knowledge-progress-tag {
+      color: #f8fafc;
+      background: rgba(15, 23, 42, 0.76);
+    }
+    .knowledge-detail-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.55rem 1.15rem;
+      border-radius: 9999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.38);
+      transition: transform 0.16s ease, background 0.2s ease;
+    }
+    .knowledge-detail-pill.is-gain {
+      background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+    }
+    .knowledge-detail-pill.is-loss {
+      background: linear-gradient(135deg, #09090b 0%, #27272a 100%);
+    }
+    .knowledge-heatmap-grid-4 {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 0.85rem !important;
+    }
+    .heatmap-theme-card {
+      min-height: 112px;
+      padding: 1rem 0.95rem !important;
+      border-radius: 1.25rem !important;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
   </style>
 </head>
 <body class="relative min-h-screen flex flex-col selection:bg-red-100 selection:text-red-900">
@@ -3676,7 +3766,7 @@
         <!-- Selector de 4 modos integrado directo en el Menú Principal (sin pantalla superpuesta) -->
         <div id="mainMenuModesPanel" class="main-menu-modes-panel hidden text-center">
           <div class="lesson-modes-grid text-left">
-            <button type="button" class="lesson-mode-card mode-main" data-inline-mode="main_route">
+            <button type="button" class="lesson-mode-card mode-ruta" data-inline-mode="main_route">
               <span class="lesson-mode-icon" aria-hidden="true">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="3"></circle><path d="M9 18h6a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6"></path><circle cx="18" cy="6" r="3"></circle></svg>
               </span>
@@ -3686,7 +3776,7 @@
               </div>
             </button>
 
-            <button type="button" class="lesson-mode-card mode-timer" data-inline-mode="time_attack">
+            <button type="button" class="lesson-mode-card mode-contrarreloj" data-inline-mode="time_attack">
               <span class="lesson-mode-icon" aria-hidden="true">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"></circle><polyline points="12 9 12 13 15 15"></polyline><path d="M10 2h4"></path></svg>
               </span>
@@ -3937,10 +4027,22 @@
         <span id="drawerLangBadge" class="drawer-badge">ES</span>
       </button>
       <div id="drawerConfigSubmenu" class="drawer-config-submenu" aria-hidden="true">
-        <button type="button" class="drawer-sub-btn" data-drawer-config="account">👤 <span id="drawerSubAccount">Cuenta</span></button>
-        <button type="button" class="drawer-sub-btn" data-drawer-config="level">🧠 <span id="drawerSubLevel">Nivel de anatomía</span></button>
-        <button type="button" class="drawer-sub-btn" data-drawer-config="theme">🎨 <span id="drawerSubTheme">Tema</span></button>
-        <button type="button" class="drawer-sub-btn" data-drawer-config="language">🌐 <span id="drawerSubLanguage">Idioma</span></button>
+        <button type="button" class="drawer-sub-btn" data-drawer-config="account">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M5 20a7 7 0 0 1 14 0"></path></svg>
+          <span id="drawerSubAccount">Cuenta</span>
+        </button>
+        <button type="button" class="drawer-sub-btn" data-drawer-config="level">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-1.54Z"></path><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-1.54Z"></path></svg>
+          <span id="drawerSubLevel">Nivel de anatomía</span>
+        </button>
+        <button type="button" class="drawer-sub-btn" data-drawer-config="theme">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 3v18"></path><path d="M12 3a9 9 0 0 1 0 18"></path></svg>
+          <span id="drawerSubTheme">Tema</span>
+        </button>
+        <button type="button" class="drawer-sub-btn" data-drawer-config="language">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+          <span id="drawerSubLanguage">Idioma</span>
+        </button>
       </div>
     </nav>
   </aside>
@@ -8294,6 +8396,16 @@
         sideDrawerOverlay.setAttribute('aria-hidden', 'true');
         sideDrawer.classList.remove('open');
         sideDrawer.setAttribute('aria-hidden', 'true');
+        const sub = document.getElementById('drawerConfigSubmenu');
+        const toggleBtn = document.getElementById('drawerSettingsToggleBtn');
+        if (sub) {
+          sub.classList.remove('open');
+          sub.setAttribute('aria-hidden', 'true');
+        }
+        if (toggleBtn) {
+          toggleBtn.classList.remove('config-open');
+          toggleBtn.setAttribute('aria-expanded', 'false');
+        }
       }
 
       closeSideDrawerBtn.addEventListener('click', closeSideDrawer);
@@ -9368,7 +9480,7 @@
         // Construir línea de tiempo horizontal de 3 zonas (solo líneas negras separadoras, sin etiquetas a la izquierda)
         const hist = knowledgeProgress.history || [];
         const stepX = 56;
-        const startX = 48;
+        const startX = 112;
         const totalW = Math.max(360, startX + (hist.length + 1) * stepX + 110);
         const H = 290;
         const yTop = 44;      // Zona verde (+target)
@@ -9411,6 +9523,7 @@
           '<div class="knowledge-zone-band knowledge-zone-green"></div>' +
           '<div class="knowledge-zone-band knowledge-zone-blue"></div>' +
           '<div class="knowledge-zone-band knowledge-zone-red"></div>' +
+          '<span class="knowledge-progress-tag">' + adminEscape(t('knowledgeProgressWord')) + '</span>' +
           '<svg width="' + totalW + '" height="' + H + '" style="position:absolute;inset:0;z-index:2;pointer-events:none;">' +
             (smoothPathD
               ? '<path d="' + smoothPathD + '" fill="none" stroke="' + pathColor + '" stroke-width="9" stroke-linecap="round" opacity="0.2" />' +
@@ -9429,12 +9542,14 @@
           nodeBtn.innerHTML = getActivityIconSvg(item.type);
           nodeBtn.addEventListener('click', () => {
             const deltaStr = (item.delta > 0 ? '+' : '') + item.delta;
-            knowledgeNodeDetail.textContent = t('knowledgeNodeFmt', {
+            const txt = t('knowledgeNodeFmt', {
               mode: getActivityModeName(item.type),
               c: item.correct,
               w: item.wrong,
               delta: deltaStr
             });
+            const pillCls = item.delta > 0 ? 'is-gain' : 'is-loss';
+            knowledgeNodeDetail.innerHTML = '<button type="button" class="knowledge-detail-pill ' + pillCls + '">' + getActivityIconSvg(item.type) + '<span>' + adminEscape(txt) + '</span></button>';
           });
           knowledgeTimelineStage.appendChild(nodeBtn);
         });
@@ -12504,10 +12619,11 @@ grant execute on function public.admin_list_users() to authenticated;`;
           const barColor = avg < 60 ? '#ef4444' : (avg < 70 ? '#f59e0b' : '#10b981');
           return `
             <div class="heatmap-theme-card">
-              <div class="flex items-center justify-between gap-2 text-xs font-extrabold">
-                <span class="truncate">${th.icon} ${adminEscape(t(th.id))}</span>
-                <span style="color:${barColor}">${avg}%</span>
+              <div class="flex items-start justify-between gap-2">
+                <span class="text-2xl leading-none">${th.icon}</span>
+                <span class="text-sm font-black" style="color:${barColor}">${avg}%</span>
               </div>
+              <div class="text-xs sm:text-sm font-extrabold leading-snug text-slate-900 dark:text-white">${adminEscape(t(th.id))}</div>
               <div class="heatmap-bar-track">
                 <div class="heatmap-bar-fill" style="width:${avg}%;background:${barColor};"></div>
               </div>
@@ -12774,8 +12890,14 @@ grant execute on function public.admin_list_users() to authenticated;`;
           hm_clinica: 'Regioni e Clinica'
         }
       };
+      const V9_PROG = {
+        es: 'Progreso', en: 'Progress', pt: 'Progresso', zh: '进度',
+        fr: 'Progrès', ja: '進捗', de: 'Fortschritt', ru: 'Прогресс', it: 'Progresso'
+      };
       Object.keys(V8_I18N).forEach((code) => {
-        if (I18N[code]) Object.assign(I18N[code], V8_I18N[code]);
+        if (I18N[code]) {
+          Object.assign(I18N[code], V8_I18N[code], { knowledgeProgressWord: V9_PROG[code] || 'Progreso' });
+        }
       });
 
       // --- Vista inicial de idioma al tocar Comenzar ---
@@ -12832,8 +12954,15 @@ grant execute on function public.admin_list_users() to authenticated;`;
         setText('#mainMenuModesBackLabel', t('backBtn'));
       }
 
+      const mainMenuTopbar = document.querySelector('#mainMenuView .main-menu-topbar');
+
       function showInlineLessonModes() {
         syncInlineModesLabels();
+        if (profilePopover) {
+          profilePopover.classList.remove('visible');
+          profilePopover.setAttribute('aria-hidden', 'true');
+        }
+        if (mainMenuTopbar) mainMenuTopbar.classList.add('hidden');
         if (startLessonBtn) startLessonBtn.classList.add('hidden');
         if (mainMenuModesPanel) mainMenuModesPanel.classList.remove('hidden');
       }
@@ -12845,6 +12974,7 @@ grant execute on function public.admin_list_users() to authenticated;`;
         }
         if (mainMenuModesPanel) mainMenuModesPanel.classList.add('hidden');
         if (startLessonBtn) startLessonBtn.classList.remove('hidden');
+        if (mainMenuTopbar) mainMenuTopbar.classList.remove('hidden');
       }
 
       if (mainMenuModesBackBtn) {
