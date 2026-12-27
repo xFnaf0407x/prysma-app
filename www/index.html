@@ -20,6 +20,614 @@
         document.documentElement.classList.toggle('dark', isDark);
         document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
       } catch (e) {}
+
+      // =========================================================================
+      // V13: SISTEMA DE VIDAS (5 MÁX, -1 POR FALLO, +1 CADA 10 MIN), AMIGOS (SUPABASE) Y LOGROS
+      // =========================================================================
+      (function initPrysmaV13Systems() {
+        const MAX_LIVES = 5;
+        const RECHARGE_MS = 10 * 60 * 1000; // 10 minutos por vida
+
+        const quizLivesPill = document.getElementById('quizLivesPill');
+        const quizHeartIcon = document.getElementById('quizHeartIcon');
+        const quizHeartPulseRing = document.getElementById('quizHeartPulseRing');
+        const quizLivesCount = document.getElementById('quizLivesCount');
+        const quizLivesTimer = document.getElementById('quizLivesTimer');
+        const noLivesModal = document.getElementById('noLivesModal');
+        const noLivesCountdownText = document.getElementById('noLivesCountdownText');
+        const noLivesCloseBtn = document.getElementById('noLivesCloseBtn');
+
+        function getLivesStorageKey() {
+          const uid = (typeof currentUserProfile !== 'undefined' && currentUserProfile && currentUserProfile.userId) ? currentUserProfile.userId : 'guest';
+          return 'prysma_lives_v1_' + uid;
+        }
+
+        function loadLivesState() {
+          let state = { lives: MAX_LIVES, lastRechargeAt: Date.now() };
+          try {
+            const raw = localStorage.getItem(getLivesStorageKey());
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              if (typeof parsed.lives === 'number') {
+                state.lives = Math.max(0, Math.min(MAX_LIVES, parsed.lives));
+                state.lastRechargeAt = Number(parsed.lastRechargeAt) || Date.now();
+              }
+            }
+          } catch (e) {}
+          return reconcileLives(state);
+        }
+
+        function saveLivesState(state) {
+          try {
+            localStorage.setItem(getLivesStorageKey(), JSON.stringify(state));
+          } catch (e) {}
+          if (typeof getSupabaseClient === 'function') {
+            getSupabaseClient().then((sb) => {
+              if (!sb) return;
+              sb.auth.updateUser({ data: { prysma_lives: state } }).catch(() => {});
+            }).catch(() => {});
+          }
+        }
+
+        function reconcileLives(state) {
+          const now = Date.now();
+          if (state.lives >= MAX_LIVES) {
+            state.lives = MAX_LIVES;
+            state.lastRechargeAt = now;
+            return state;
+          }
+          const elapsed = Math.max(0, now - (state.lastRechargeAt || now));
+          const gained = Math.floor(elapsed / RECHARGE_MS);
+          if (gained > 0) {
+            state.lives = Math.min(MAX_LIVES, state.lives + gained);
+            state.lastRechargeAt = state.lives >= MAX_LIVES ? now : (state.lastRechargeAt + gained * RECHARGE_MS);
+            saveLivesState(state);
+          }
+          return state;
+        }
+
+        function formatMMSS(ms) {
+          const totalSec = Math.max(0, Math.ceil(ms / 1000));
+          const m = Math.floor(totalSec / 60);
+          const s = totalSec % 60;
+          return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+        }
+
+        let livesState = loadLivesState();
+
+        function renderLivesUI() {
+          livesState = reconcileLives(livesState);
+          if (quizLivesCount) quizLivesCount.textContent = String(livesState.lives);
+          const remainingMs = livesState.lives < MAX_LIVES
+            ? Math.max(0, RECHARGE_MS - (Date.now() - livesState.lastRechargeAt))
+            : 0;
+          const mmss = formatMMSS(remainingMs);
+          if (quizLivesTimer) {
+            if (livesState.lives < MAX_LIVES) {
+              quizLivesTimer.textContent = mmss;
+              quizLivesTimer.classList.remove('hidden');
+            } else {
+              quizLivesTimer.classList.add('hidden');
+            }
+          }
+          if (noLivesCountdownText) {
+            noLivesCountdownText.textContent = livesState.lives > 0 ? '¡Lista!' : mmss;
+          }
+        }
+
+        function triggerWrongEffects() {
+          // 1. Vibración del celular (Web Vibration API + Capacitor Haptics si existe)
+          try {
+            if (navigator && typeof navigator.vibrate === 'function') {
+              navigator.vibrate([55, 35, 85]);
+            }
+          } catch (e) {}
+          try {
+            if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Haptics) {
+              const H = window.Capacitor.Plugins.Haptics;
+              if (typeof H.vibrate === 'function') H.vibrate({ duration: 150 });
+              else if (typeof H.impact === 'function') H.impact({ style: 'HEAVY' });
+            }
+          } catch (e) {}
+
+          // 2. Vibración del corazón + pulso rojo
+          if (quizHeartIcon) {
+            quizHeartIcon.classList.remove('heart-vibrate');
+            void quizHeartIcon.offsetWidth;
+            quizHeartIcon.classList.add('heart-vibrate');
+          }
+          if (quizHeartPulseRing) {
+            quizHeartPulseRing.classList.remove('heart-red-pulse');
+            void quizHeartPulseRing.offsetWidth;
+            quizHeartPulseRing.classList.add('heart-red-pulse');
+          }
+          if (quizLivesPill) {
+            quizLivesPill.classList.remove('pill-red-flash');
+            void quizLivesPill.offsetWidth;
+            quizLivesPill.classList.add('pill-red-flash');
+          }
+
+          // 3. Ligero movimiento de temblor en la pantalla
+          if (quizView) {
+            quizView.classList.remove('quiz-screen-shake');
+            void quizView.offsetWidth;
+            quizView.classList.add('quiz-screen-shake');
+          }
+        }
+
+        function openNoLivesModal() {
+          renderLivesUI();
+          if (noLivesModal) {
+            noLivesModal.classList.add('visible');
+            noLivesModal.setAttribute('aria-hidden', 'false');
+          }
+        }
+
+        function closeNoLivesModal() {
+          if (noLivesModal) {
+            noLivesModal.classList.remove('visible');
+            noLivesModal.setAttribute('aria-hidden', 'true');
+          }
+          if (quizView && !quizView.classList.contains('hidden')) {
+            if (typeof stopQuizTimer === 'function') stopQuizTimer();
+            quizView.classList.add('hidden');
+          }
+          if (lessonSetupView && !lessonSetupView.classList.contains('hidden')) {
+            lessonSetupView.classList.add('hidden');
+          }
+        }
+
+        if (noLivesCloseBtn) {
+          noLivesCloseBtn.addEventListener('click', () => {
+            if (typeof playAutotuneTone === 'function') playAutotuneTone(392, 330, 0.12, 0.3, 0);
+            closeNoLivesModal();
+          });
+        }
+        if (noLivesModal) {
+          noLivesModal.addEventListener('pointerdown', (e) => {
+            if (e.target === noLivesModal) closeNoLivesModal();
+          });
+        }
+
+        window.prysmaGetLives = function () {
+          livesState = reconcileLives(livesState);
+          return livesState.lives;
+        };
+        window.prysmaOpenNoLivesModal = openNoLivesModal;
+        window.prysmaCheckLivesBeforeStart = function () {
+          livesState = loadLivesState();
+          renderLivesUI();
+          if (livesState.lives <= 0) {
+            openNoLivesModal();
+            return false;
+          }
+          return true;
+        };
+        window.prysmaLoseOneLife = function () {
+          livesState = reconcileLives(livesState);
+          const wasFull = livesState.lives >= MAX_LIVES;
+          livesState.lives = Math.max(0, livesState.lives - 1);
+          if (wasFull && livesState.lives < MAX_LIVES) {
+            livesState.lastRechargeAt = Date.now();
+          }
+          saveLivesState(livesState);
+          renderLivesUI();
+          triggerWrongEffects();
+        };
+
+        renderLivesUI();
+        setInterval(renderLivesUI, 1000);
+
+        // =====================================================================
+        // AMIGOS (RESGUARDADO EN SUPABASE + BUSCAR USUARIOS)
+        // =====================================================================
+        const openFriendsBtn = document.getElementById('openFriendsBtn');
+        const openSearchUsersFromProfileBtn = document.getElementById('openSearchUsersFromProfileBtn');
+        const friendsModal = document.getElementById('friendsModal');
+        const closeFriendsModalBtn = document.getElementById('closeFriendsModalBtn');
+        const friendsTabListBtn = document.getElementById('friendsTabListBtn');
+        const friendsTabSearchBtn = document.getElementById('friendsTabSearchBtn');
+        const friendsPanelList = document.getElementById('friendsPanelList');
+        const friendsPanelSearch = document.getElementById('friendsPanelSearch');
+        const friendsListStatus = document.getElementById('friendsListStatus');
+        const friendsListContainer = document.getElementById('friendsListContainer');
+        const friendsCountBadge = document.getElementById('friendsCountBadge');
+        const friendsSearchInput = document.getElementById('friendsSearchInput');
+        const friendsSearchStatus = document.getElementById('friendsSearchStatus');
+        const friendsSearchResults = document.getElementById('friendsSearchResults');
+
+        function getLocalFriendsKey() {
+          const uid = (typeof currentUserProfile !== 'undefined' && currentUserProfile && currentUserProfile.userId) ? currentUserProfile.userId : 'guest';
+          return 'prysma_friends_v1_' + uid;
+        }
+
+        function getLocalFriendsList() {
+          try {
+            const raw = localStorage.getItem(getLocalFriendsKey());
+            const arr = raw ? JSON.parse(raw) : [];
+            return Array.isArray(arr) ? arr : [];
+          } catch (e) {
+            return [];
+          }
+        }
+
+        function setLocalFriendsList(list) {
+          try {
+            localStorage.setItem(getLocalFriendsKey(), JSON.stringify(Array.isArray(list) ? list : []));
+          } catch (e) {}
+        }
+
+        let cachedFriends = getLocalFriendsList();
+
+        async function fetchFriendsFromSupabase() {
+          const me = (typeof currentUserProfile !== 'undefined' && currentUserProfile && currentUserProfile.userId) ? String(currentUserProfile.userId) : 'guest';
+          let localList = getLocalFriendsList();
+          if (typeof getSupabaseClient !== 'function' || me === 'guest') {
+            cachedFriends = localList;
+            return cachedFriends;
+          }
+          const sb = await getSupabaseClient();
+          if (!sb) {
+            cachedFriends = localList;
+            return cachedFriends;
+          }
+          try {
+            let friendIds = [];
+            const resFriends = await sb.from('user_friends').select('friend_id').eq('user_id', me);
+            if (!resFriends.error && Array.isArray(resFriends.data)) {
+              friendIds = resFriends.data.map((r) => String(r.friend_id));
+            } else {
+              const resFollows = await sb.from('user_follows').select('following_id').eq('follower_id', me);
+              if (!resFollows.error && Array.isArray(resFollows.data)) {
+                friendIds = resFollows.data.map((r) => String(r.following_id));
+              }
+            }
+            if (friendIds.length > 0) {
+              const profRes = await sb.from('profiles')
+                .select('id, username, anatomy_level, avatar_type, avatar_value, bio')
+                .in('id', friendIds);
+              if (!profRes.error && Array.isArray(profRes.data)) {
+                cachedFriends = profRes.data.map((p) => ({
+                  id: String(p.id),
+                  username: p.username || 'usuario',
+                  anatomy_level: Number(p.anatomy_level) || 5,
+                  avatar_type: p.avatar_type || 'preset',
+                  avatar_value: p.avatar_value || 'brain',
+                  bio: p.bio || ''
+                }));
+                setLocalFriendsList(cachedFriends);
+                return cachedFriends;
+              }
+            } else if (!resFriends.error) {
+              cachedFriends = [];
+              setLocalFriendsList([]);
+              return cachedFriends;
+            }
+          } catch (e) {}
+          cachedFriends = localList;
+          return cachedFriends;
+        }
+
+        async function addOrRemoveFriend(profileObj) {
+          if (!profileObj || !profileObj.id) return false;
+          const me = (typeof currentUserProfile !== 'undefined' && currentUserProfile && currentUserProfile.userId) ? String(currentUserProfile.userId) : 'guest';
+          const fid = String(profileObj.id);
+          if (fid === me) return false;
+
+          const exists = cachedFriends.some((f) => String(f.id) === fid);
+          if (exists) {
+            cachedFriends = cachedFriends.filter((f) => String(f.id) !== fid);
+          } else {
+            cachedFriends.unshift({
+              id: fid,
+              username: profileObj.username || 'usuario',
+              anatomy_level: Number(profileObj.anatomy_level) || 5,
+              avatar_type: profileObj.avatar_type || 'preset',
+              avatar_value: profileObj.avatar_value || 'brain',
+              bio: profileObj.bio || ''
+            });
+          }
+          setLocalFriendsList(cachedFriends);
+
+          if (typeof getSupabaseClient === 'function' && me !== 'guest') {
+            const sb = await getSupabaseClient();
+            if (sb) {
+              try {
+                if (!exists) {
+                  const ins = await sb.from('user_friends').insert({ user_id: me, friend_id: fid });
+                  if (ins && ins.error) {
+                    await sb.from('user_follows').insert({ follower_id: me, following_id: fid }).catch(() => {});
+                  }
+                } else {
+                  const del = await sb.from('user_friends').delete().eq('user_id', me).eq('friend_id', fid);
+                  if (del && del.error) {
+                    await sb.from('user_follows').delete().eq('follower_id', me).eq('following_id', fid).catch(() => {});
+                  }
+                }
+              } catch (e) {}
+            }
+          }
+          if (typeof showToast === 'function') {
+            showToast(exists
+              ? ('Eliminaste a @' + (profileObj.username || 'usuario') + ' de tus amigos')
+              : ('Agregaste a @' + (profileObj.username || 'usuario') + ' a tus amigos'));
+          }
+          renderFriendsListUI();
+          return !exists;
+        }
+
+        function renderFriendsListUI() {
+          if (friendsCountBadge) friendsCountBadge.textContent = String(cachedFriends.length);
+          if (!friendsListContainer || !friendsListStatus) return;
+          friendsListContainer.innerHTML = '';
+          if (cachedFriends.length === 0) {
+            friendsListStatus.textContent = 'Aún no tienes amigos agregados. Usa la pestaña «Buscar usuarios» para añadir colegas.';
+            friendsListStatus.classList.remove('hidden');
+            return;
+          }
+          friendsListStatus.classList.add('hidden');
+          cachedFriends.forEach((f) => {
+            const row = document.createElement('div');
+            row.className = 'friend-row-card';
+            const av = document.createElement('div');
+            av.className = 'w-10 h-10 rounded-full overflow-hidden flex items-center justify-center bg-slate-200 dark:bg-white/10 shrink-0';
+            if (typeof renderAvatarContent === 'function') {
+              renderAvatarContent(av, f.avatar_type || 'preset', f.avatar_value || 'brain', true);
+            }
+            const info = document.createElement('div');
+            info.className = 'flex-1 min-w-0 cursor-pointer';
+            info.innerHTML = '<div class="text-sm font-extrabold truncate">@' + String(f.username || 'usuario').replace(/</g, '&lt;') + '</div>'
+              + '<div class="text-[11px] opacity-70">Nivel ' + (Number(f.anatomy_level) || 5) + '/10</div>';
+            info.addEventListener('click', () => {
+              closeFriendsModal();
+              if (typeof openUserProfileModal === 'function') openUserProfileModal(f);
+            });
+            const rmBtn = document.createElement('button');
+            rmBtn.type = 'button';
+            rmBtn.className = 'friend-remove-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold shrink-0';
+            rmBtn.textContent = 'Quitar';
+            rmBtn.addEventListener('click', (ev) => {
+              ev.stopPropagation();
+              if (typeof playAutotuneTone === 'function') playAutotuneTone(349, 293, 0.12, 0.25, 0);
+              addOrRemoveFriend(f);
+            });
+            row.appendChild(av);
+            row.appendChild(info);
+            row.appendChild(rmBtn);
+            friendsListContainer.appendChild(row);
+          });
+        }
+
+        let friendsSearchDebounce = null;
+        async function runFriendsSearch(queryText) {
+          const q = String(queryText || '').trim().replace(/^@+/, '');
+          if (!friendsSearchResults || !friendsSearchStatus) return;
+          friendsSearchResults.innerHTML = '';
+          if (q.length < 2) {
+            friendsSearchStatus.textContent = 'Escribe al menos 2 letras para buscar usuarios.';
+            return;
+          }
+          friendsSearchStatus.textContent = 'Buscando usuarios...';
+          const me = (typeof currentUserProfile !== 'undefined' && currentUserProfile && currentUserProfile.userId) ? String(currentUserProfile.userId) : 'guest';
+          let matches = [];
+          if (typeof getSupabaseClient === 'function') {
+            const sb = await getSupabaseClient();
+            if (sb) {
+              try {
+                const res = await sb.from('profiles')
+                  .select('id, username, anatomy_level, avatar_type, avatar_value, bio')
+                  .ilike('username', '%' + q + '%')
+                  .limit(15);
+                if (!res.error && Array.isArray(res.data)) {
+                  matches = res.data.filter((p) => String(p.id) !== me);
+                }
+              } catch (e) {}
+            }
+          }
+          if (matches.length === 0) {
+            friendsSearchStatus.textContent = 'No se encontraron usuarios con «' + q + '».';
+            return;
+          }
+          friendsSearchStatus.textContent = matches.length + ' usuario(s) encontrado(s):';
+          matches.forEach((u) => {
+            const isFriend = cachedFriends.some((f) => String(f.id) === String(u.id));
+            const row = document.createElement('div');
+            row.className = 'friend-row-card';
+            const av = document.createElement('div');
+            av.className = 'w-10 h-10 rounded-full overflow-hidden flex items-center justify-center bg-slate-200 dark:bg-white/10 shrink-0';
+            if (typeof renderAvatarContent === 'function') {
+              renderAvatarContent(av, u.avatar_type || 'preset', u.avatar_value || 'brain', true);
+            }
+            const info = document.createElement('div');
+            info.className = 'flex-1 min-w-0 cursor-pointer';
+            info.innerHTML = '<div class="text-sm font-extrabold truncate">@' + String(u.username || 'usuario').replace(/</g, '&lt;') + '</div>'
+              + '<div class="text-[11px] opacity-70">Nivel ' + (Number(u.anatomy_level) || 5) + '/10</div>';
+            info.addEventListener('click', () => {
+              closeFriendsModal();
+              if (typeof openUserProfileModal === 'function') openUserProfileModal(u);
+            });
+            const actionBtn = document.createElement('button');
+            actionBtn.type = 'button';
+            actionBtn.className = (isFriend ? 'friend-remove-btn' : 'friend-add-btn') + ' px-3 py-1.5 rounded-xl text-[11px] font-bold shrink-0';
+            actionBtn.textContent = isFriend ? 'Amigo ✓' : '+ Agregar';
+            actionBtn.addEventListener('click', async (ev) => {
+              ev.stopPropagation();
+              if (typeof playAutotuneTone === 'function') playAutotuneTone(493, 587, 0.12, 0.28, 0);
+              const nowFriend = await addOrRemoveFriend(u);
+              actionBtn.className = (nowFriend ? 'friend-remove-btn' : 'friend-add-btn') + ' px-3 py-1.5 rounded-xl text-[11px] font-bold shrink-0';
+              actionBtn.textContent = nowFriend ? 'Amigo ✓' : '+ Agregar';
+            });
+            row.appendChild(av);
+            row.appendChild(info);
+            row.appendChild(actionBtn);
+            friendsSearchResults.appendChild(row);
+          });
+        }
+
+        function switchFriendsTab(tab) {
+          const isList = tab === 'list';
+          if (friendsTabListBtn) {
+            friendsTabListBtn.classList.toggle('active', isList);
+            friendsTabListBtn.setAttribute('aria-selected', String(isList));
+          }
+          if (friendsTabSearchBtn) {
+            friendsTabSearchBtn.classList.toggle('active', !isList);
+            friendsTabSearchBtn.setAttribute('aria-selected', String(!isList));
+          }
+          if (friendsPanelList) friendsPanelList.classList.toggle('hidden', !isList);
+          if (friendsPanelSearch) friendsPanelSearch.classList.toggle('hidden', isList);
+          if (!isList && friendsSearchInput) {
+            setTimeout(() => friendsSearchInput.focus(), 100);
+          }
+        }
+
+        async function openFriendsModal(initialTab) {
+          if (profilePopover) {
+            profilePopover.classList.remove('visible');
+            profilePopover.setAttribute('aria-hidden', 'true');
+          }
+          switchFriendsTab(initialTab === 'search' ? 'search' : 'list');
+          if (friendsModal) {
+            friendsModal.classList.add('visible');
+            friendsModal.setAttribute('aria-hidden', 'false');
+          }
+          renderFriendsListUI();
+          await fetchFriendsFromSupabase();
+          renderFriendsListUI();
+        }
+
+        function closeFriendsModal() {
+          if (friendsModal) {
+            friendsModal.classList.remove('visible');
+            friendsModal.setAttribute('aria-hidden', 'true');
+          }
+        }
+
+        if (openFriendsBtn) {
+          openFriendsBtn.addEventListener('click', () => {
+            if (typeof playAutotuneTone === 'function') playAutotuneTone(440, 523.25, 0.12, 0.3, 0);
+            openFriendsModal('list');
+          });
+        }
+        if (openSearchUsersFromProfileBtn) {
+          openSearchUsersFromProfileBtn.addEventListener('click', () => {
+            if (typeof playAutotuneTone === 'function') playAutotuneTone(440, 523.25, 0.12, 0.3, 0);
+            openFriendsModal('search');
+          });
+        }
+        if (closeFriendsModalBtn) closeFriendsModalBtn.addEventListener('click', closeFriendsModal);
+        if (friendsModal) {
+          friendsModal.addEventListener('pointerdown', (e) => {
+            if (e.target === friendsModal) closeFriendsModal();
+          });
+        }
+        if (friendsTabListBtn) friendsTabListBtn.addEventListener('click', () => switchFriendsTab('list'));
+        if (friendsTabSearchBtn) friendsTabSearchBtn.addEventListener('click', () => switchFriendsTab('search'));
+        if (friendsSearchInput) {
+          friendsSearchInput.addEventListener('input', () => {
+            clearTimeout(friendsSearchDebounce);
+            friendsSearchDebounce = setTimeout(() => runFriendsSearch(friendsSearchInput.value), 260);
+          });
+        }
+
+        // =====================================================================
+        // LOGROS DEL USUARIO
+        // =====================================================================
+        const openAchievementsBtn = document.getElementById('openAchievementsBtn');
+        const achievementsModal = document.getElementById('achievementsModal');
+        const closeAchievementsModalBtn = document.getElementById('closeAchievementsModalBtn');
+        const achievementsSummaryText = document.getElementById('achievementsSummaryText');
+        const achievementsProgressFill = document.getElementById('achievementsProgressFill');
+        const achievementsList = document.getElementById('achievementsList');
+
+        function computeUserAchievements() {
+          const hist = (typeof knowledgeProgress !== 'undefined' && knowledgeProgress && Array.isArray(knowledgeProgress.history))
+            ? knowledgeProgress.history : [];
+          const streak = (typeof currentStreakData !== 'undefined' && currentStreakData)
+            ? (Number(currentStreakData.streak) || 0) : 0;
+          const level = (typeof currentUserProfile !== 'undefined' && currentUserProfile)
+            ? (Number(currentUserProfile.anatomyLevel) || 1) : 1;
+          const friendsCount = cachedFriends.length;
+          const completedLessons = hist.length;
+          const hasPerfect = hist.some((h) => Number(h.correct) > 0 && Number(h.wrong) === 0);
+          const hasTimeAttack = hist.some((h) => h.type === 'time_attack');
+          const hasFlash = hist.some((h) => h.type === 'flash_lesson');
+
+          return [
+            { id: 'first_lesson', icon: '🩺', title: 'Primer Diagnóstico', desc: 'Completa tu primera lección en Prysma.', unlocked: completedLessons >= 1, progress: Math.min(1, completedLessons) + '/1' },
+            { id: 'five_lessons', icon: '📚', title: 'Estudiante Constante', desc: 'Completa 5 lecciones de práctica.', unlocked: completedLessons >= 5, progress: Math.min(5, completedLessons) + '/5' },
+            { id: 'perfect_round', icon: '✨', title: 'Precisión Quirúrgica', desc: 'Termina una lección sin ningún error.', unlocked: hasPerfect, progress: hasPerfect ? '1/1' : '0/1' },
+            { id: 'streak_3', icon: '🔥', title: 'Racha Encendida', desc: 'Alcanza una racha de 3 días seguidos.', unlocked: streak >= 3, progress: Math.min(3, streak) + '/3' },
+            { id: 'streak_7', icon: '⚡', title: 'Semana Imparable', desc: 'Mantén una racha de 7 días.', unlocked: streak >= 7, progress: Math.min(7, streak) + '/7' },
+            { id: 'level_6', icon: '🧠', title: 'Anatomista Avanzado', desc: 'Alcanza el nivel 6 o superior en Conocimientos.', unlocked: level >= 6, progress: Math.min(6, level) + '/6' },
+            { id: 'social_friend', icon: '🤝', title: 'Colega de Estudio', desc: 'Agrega al menos 1 amigo a tu lista.', unlocked: friendsCount >= 1, progress: Math.min(1, friendsCount) + '/1' },
+            { id: 'speed_runner', icon: '⏱️', title: 'Velocista Clínico', desc: 'Completa una ronda Contrarreloj o Flash.', unlocked: hasTimeAttack || hasFlash, progress: (hasTimeAttack || hasFlash) ? '1/1' : '0/1' }
+          ];
+        }
+
+        function renderAchievementsModal() {
+          const items = computeUserAchievements();
+          const unlockedCount = items.filter((a) => a.unlocked).length;
+          if (achievementsSummaryText) {
+            achievementsSummaryText.textContent = unlockedCount + ' / ' + items.length + ' desbloqueados';
+          }
+          if (achievementsProgressFill) {
+            achievementsProgressFill.style.width = Math.round((unlockedCount / items.length) * 100) + '%';
+          }
+          if (!achievementsList) return;
+          achievementsList.innerHTML = '';
+          items.forEach((a) => {
+            const card = document.createElement('div');
+            card.className = 'achievement-card ' + (a.unlocked ? 'unlocked' : 'locked');
+            card.innerHTML =
+              '<div class="w-11 h-11 rounded-2xl flex items-center justify-center text-xl shrink-0 '
+              + (a.unlocked ? 'bg-amber-500/20' : 'bg-slate-200/80 dark:bg-white/10 grayscale') + '">' + a.icon + '</div>'
+              + '<div class="flex-1 min-w-0">'
+              + '<div class="flex items-center justify-between gap-2">'
+              + '<span class="text-sm font-extrabold truncate">' + a.title + '</span>'
+              + '<span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full '
+              + (a.unlocked ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300' : 'bg-slate-200 dark:bg-white/10 opacity-75') + '">'
+              + (a.unlocked ? 'Desbloqueado' : a.progress) + '</span>'
+              + '</div>'
+              + '<p class="text-xs opacity-75 mt-0.5">' + a.desc + '</p>'
+              + '</div>';
+            achievementsList.appendChild(card);
+          });
+        }
+
+        function openAchievementsModal() {
+          if (profilePopover) {
+            profilePopover.classList.remove('visible');
+            profilePopover.setAttribute('aria-hidden', 'true');
+          }
+          renderAchievementsModal();
+          if (achievementsModal) {
+            achievementsModal.classList.add('visible');
+            achievementsModal.setAttribute('aria-hidden', 'false');
+          }
+        }
+
+        function closeAchievementsModal() {
+          if (achievementsModal) {
+            achievementsModal.classList.remove('visible');
+            achievementsModal.setAttribute('aria-hidden', 'true');
+          }
+        }
+
+        if (openAchievementsBtn) {
+          openAchievementsBtn.addEventListener('click', () => {
+            if (typeof playAutotuneTone === 'function') playAutotuneTone(523.25, 659.25, 0.14, 0.32, 0);
+            openAchievementsModal();
+          });
+        }
+        if (closeAchievementsModalBtn) closeAchievementsModalBtn.addEventListener('click', closeAchievementsModal);
+        if (achievementsModal) {
+          achievementsModal.addEventListener('pointerdown', (e) => {
+            if (e.target === achievementsModal) closeAchievementsModal();
+          });
+        }
+      })();
+
     })();
   </script>
   <style>
@@ -3925,6 +4533,264 @@
     html.dark .lang-option-btn {
       background-color: #161e2e;
     }
+
+    /* =========================================================================
+       V13: LOGO DINÁMICO, SUBMENÚ CONFIG SIN CORTE, AMIGOS, LOGROS Y VIDAS
+       ========================================================================= */
+
+    /* 1. Botón logo del Main Menu: giro y agrandamiento suave y dinámico al tocarlo */
+    #menuDrawerBtn.menu-logo-btn {
+      transition: transform 0.52s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.42s ease, border-color 0.35s ease !important;
+      will-change: transform;
+    }
+    #menuDrawerBtn.menu-logo-btn:active {
+      transform: scale(0.90) rotate(-14deg) !important;
+    }
+    @keyframes logoTapDynamicOpen {
+      0%   { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+      45%  { transform: translate3d(3px, 3px, 0) rotate(200deg) scale(1.22); }
+      100% { transform: translate3d(2px, 3px, 0) rotate(348deg) scale(1.14); }
+    }
+    @keyframes logoTapDynamicClose {
+      0%   { transform: translate3d(2px, 3px, 0) rotate(348deg) scale(1.14); }
+      50%  { transform: translate3d(1px, 1px, 0) rotate(160deg) scale(1.10); }
+      100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+    }
+    #menuDrawerBtn.menu-logo-btn.drawer-logo-active {
+      transform: translate3d(2px, 3px, 0) rotate(-12deg) scale(1.14) !important;
+      box-shadow: 0 12px 28px rgba(220, 38, 38, 0.28), 0 4px 12px rgba(0, 0, 0, 0.22);
+    }
+    #menuDrawerBtn.menu-logo-btn.logo-spin-opening {
+      animation: logoTapDynamicOpen 0.56s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+    }
+    #menuDrawerBtn.menu-logo-btn.logo-spin-closing {
+      animation: logoTapDynamicClose 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+    }
+
+    /* 2. Submenú Configuración: animación suave desde el 1er toque + sin línea blanca abajo */
+    .drawer-config-submenu {
+      display: grid !important;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      max-height: none !important;
+      overflow: hidden;
+      margin-top: 0;
+      margin-bottom: 0;
+      padding: 0 !important;
+      border: none !important;
+      transition: grid-template-rows 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease, margin 0.26s ease !important;
+    }
+    .drawer-config-submenu.open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      margin-top: 0.35rem;
+      margin-bottom: 0.45rem;
+    }
+    .drawer-config-submenu-inner {
+      min-height: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      padding: 4px 6px 14px 0.75rem;
+      box-sizing: border-box;
+    }
+    .drawer-config-submenu .drawer-sub-btn {
+      background-color: #ffffff;
+      opacity: 0;
+      transform: translateY(-8px) scale(0.97);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease, box-shadow 0.09s ease !important;
+      margin-bottom: 0 !important;
+    }
+    html.dark .drawer-config-submenu .drawer-sub-btn {
+      background-color: #161e2e;
+    }
+    .drawer-config-submenu.open .drawer-sub-btn {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    .drawer-config-submenu.open .drawer-sub-btn:nth-child(2) { transition-delay: 45ms; }
+    .drawer-config-submenu.open .drawer-sub-btn:nth-child(3) { transition-delay: 90ms; }
+    .drawer-config-submenu.open .drawer-sub-btn:active {
+      transition-delay: 0ms !important;
+      transform: translate3d(0, var(--kc-press, 5px), 0) !important;
+    }
+
+    /* 3. Colores tecla 3D de botones nuevos del menú de perfil */
+    .profile-friends-btn {
+      background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+      --kc-h1: 4px;
+      --kc-h2: 7px;
+      --kc-press: 6px;
+      --kc-border: #7dd3fc;
+      --kc-mid: #1d4ed8;
+      --kc-base: #1e3a8a;
+    }
+    .profile-search-btn {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      --kc-h1: 4px;
+      --kc-h2: 7px;
+      --kc-press: 6px;
+      --kc-border: #6ee7b7;
+      --kc-mid: #047857;
+      --kc-base: #064e3b;
+    }
+    .profile-achievements-btn {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      --kc-h1: 4px;
+      --kc-h2: 7px;
+      --kc-press: 6px;
+      --kc-border: #fde68a;
+      --kc-mid: #b45309;
+      --kc-base: #78350f;
+    }
+    #closeFriendsModalBtn,
+    #closeAchievementsModalBtn {
+      background-color: #ffffff;
+      border-radius: 14px;
+      --kc-h1: 3px;
+      --kc-h2: 6px;
+      --kc-press: 5px;
+    }
+    html.dark #closeFriendsModalBtn,
+    html.dark #closeAchievementsModalBtn {
+      background-color: #161e2e;
+    }
+    .friend-add-btn {
+      background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+      color: #ffffff;
+      --kc-h1: 3px;
+      --kc-h2: 6px;
+      --kc-press: 5px;
+      --kc-border: #7dd3fc;
+      --kc-mid: #1d4ed8;
+      --kc-base: #1e3a8a;
+      margin-bottom: 0 !important;
+    }
+    .friend-remove-btn {
+      background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+      color: #ffffff;
+      --kc-h1: 3px;
+      --kc-h2: 6px;
+      --kc-press: 5px;
+      --kc-border: #fca5a5;
+      --kc-mid: #b91c1c;
+      --kc-base: #7f1d1d;
+      margin-bottom: 0 !important;
+    }
+
+    /* 4. Sistema de Vidas (Corazón arriba a la derecha durante las lecciones) */
+    .quiz-lives-pill {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 9999px;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1.5px solid rgba(239, 68, 68, 0.35);
+      color: #dc2626;
+      font-weight: 800;
+      font-size: 0.82rem;
+      flex-shrink: 0;
+      user-select: none;
+      transition: transform 0.18s ease, box-shadow 0.25s ease, background 0.25s ease;
+    }
+    html.dark .quiz-lives-pill {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: rgba(248, 113, 113, 0.42);
+      color: #fca5a5;
+    }
+    .quiz-heart-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #ef4444;
+    }
+    .quiz-heart-pulse-ring {
+      position: absolute;
+      inset: -6px;
+      border-radius: 9999px;
+      pointer-events: none;
+      opacity: 0;
+    }
+    .quiz-lives-timer {
+      font-size: 0.68rem;
+      font-weight: 700;
+      opacity: 0.85;
+      font-variant-numeric: tabular-nums;
+      padding-left: 2px;
+    }
+
+    @keyframes heartVibrate {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      15% { transform: translate3d(-3px, -1px, 0) rotate(-14deg) scale(1.24); }
+      30% { transform: translate3d(3px, 1px, 0) rotate(14deg) scale(1.22); }
+      45% { transform: translate3d(-3px, 1px, 0) rotate(-10deg) scale(1.16); }
+      60% { transform: translate3d(3px, -1px, 0) rotate(10deg) scale(1.12); }
+      75% { transform: translate3d(-2px, 0, 0) rotate(-5deg) scale(1.06); }
+    }
+    @keyframes heartRedPulse {
+      0%   { opacity: 0.95; transform: scale(0.75); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.85), 0 0 18px 6px rgba(239, 68, 68, 0.75); background: rgba(239, 68, 68, 0.35); }
+      60%  { opacity: 0.55; transform: scale(2.15); box-shadow: 0 0 0 10px rgba(239, 68, 68, 0.18), 0 0 26px 10px rgba(239, 68, 68, 0.25); background: rgba(239, 68, 68, 0.08); }
+      100% { opacity: 0; transform: scale(2.75); box-shadow: 0 0 0 16px rgba(239, 68, 68, 0); background: transparent; }
+    }
+    @keyframes quizPillRedFlash {
+      0%   { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); background: rgba(239, 68, 68, 0.32); }
+      50%  { box-shadow: 0 0 22px 6px rgba(239, 68, 68, 0.55); background: rgba(239, 68, 68, 0.26); }
+      100% { box-shadow: none; }
+    }
+    @keyframes screenGentleShake {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      15% { transform: translate3d(-6px, 2px, 0); }
+      32% { transform: translate3d(6px, -2px, 0); }
+      48% { transform: translate3d(-5px, -1px, 0); }
+      65% { transform: translate3d(4px, 1px, 0); }
+      82% { transform: translate3d(-2px, 0, 0); }
+    }
+
+    .quiz-heart-svg.heart-vibrate {
+      animation: heartVibrate 0.52s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+    .quiz-heart-pulse-ring.heart-red-pulse {
+      animation: heartRedPulse 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .quiz-lives-pill.pill-red-flash {
+      animation: quizPillRedFlash 0.65s ease-out both;
+    }
+    #quizView.quiz-screen-shake {
+      animation: screenGentleShake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    /* Tarjetas de Amigos y Logros */
+    .friend-row-card,
+    .achievement-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 12px;
+      border-radius: 16px;
+      border: 1.5px solid rgba(15, 23, 42, 0.10);
+      background: rgba(255, 255, 255, 0.85);
+    }
+    html.dark .friend-row-card,
+    html.dark .achievement-card {
+      border-color: rgba(255, 255, 255, 0.12);
+      background: rgba(15, 23, 42, 0.72);
+    }
+    .achievement-card.unlocked {
+      border-color: rgba(245, 158, 11, 0.55);
+      background: linear-gradient(135deg, rgba(254, 243, 199, 0.55), rgba(255, 255, 255, 0.9));
+    }
+    html.dark .achievement-card.unlocked {
+      border-color: rgba(251, 191, 36, 0.45);
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(15, 23, 42, 0.82));
+    }
+    .achievement-card.locked {
+      opacity: 0.72;
+    }
+
   </style>
 </head>
 <body class="relative min-h-screen flex flex-col selection:bg-red-100 selection:text-red-900">
@@ -4398,6 +5264,30 @@
             Ver mi perfil
           </button>
           <button
+            id="openFriendsBtn"
+            type="button"
+            class="profile-friends-btn w-full py-2 px-3 rounded-xl text-xs font-bold text-white active:scale-95 transition-transform flex items-center justify-center gap-1.5"
+          >
+            <span>👥</span>
+            <span>Amigos</span>
+          </button>
+          <button
+            id="openSearchUsersFromProfileBtn"
+            type="button"
+            class="profile-search-btn w-full py-2 px-3 rounded-xl text-xs font-bold text-white active:scale-95 transition-transform flex items-center justify-center gap-1.5"
+          >
+            <span>🔍</span>
+            <span>Buscar usuarios</span>
+          </button>
+          <button
+            id="openAchievementsBtn"
+            type="button"
+            class="profile-achievements-btn w-full py-2 px-3 rounded-xl text-xs font-bold text-white active:scale-95 transition-transform flex items-center justify-center gap-1.5"
+          >
+            <span>🏆</span>
+            <span>Logros</span>
+          </button>
+          <button
             id="openAvatarEditorBtn"
             type="button"
             class="w-full py-2 px-3 rounded-xl text-xs font-semibold bg-slate-900 text-white dark:bg-white dark:text-slate-950 active:scale-95 transition-transform"
@@ -4555,6 +5445,16 @@
             </div>
           </div>
           <span id="quizCounterPill" class="quiz-counter-pill">1 / 10</span>
+          <div id="quizLivesPill" class="quiz-lives-pill" aria-label="Vidas restantes" title="Vidas (1 cada 10 min)">
+            <span id="quizHeartWrap" class="quiz-heart-wrap">
+              <span id="quizHeartPulseRing" class="quiz-heart-pulse-ring" aria-hidden="true"></span>
+              <svg id="quizHeartIcon" class="quiz-heart-svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+              </svg>
+            </span>
+            <span id="quizLivesCount" class="quiz-lives-count">5</span>
+            <span id="quizLivesTimer" class="quiz-lives-timer hidden">10:00</span>
+          </div>
         </div>
 
         <div id="quizQuestionStage" class="flex flex-col flex-1">
@@ -4659,7 +5559,7 @@
         <span class="drawer-icon-pill" style="background:rgba(59,130,246,0.16);color:#3b82f6;">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path><path d="m3.3 7 8.7 5 8.7-5"></path><path d="M12 22V12"></path></svg>
         </span>
-        <span>Objetos</span>
+        <span id="drawerInventoryLabel">Inventario</span>
       </button>
 
       <button type="button" class="drawer-nav-btn" data-drawer-action="knowledge">
@@ -4668,13 +5568,6 @@
         </span>
         <span>Conocimientos</span>
         <span id="drawerKnowledgeBadge" class="drawer-badge">5/10</span>
-      </button>
-
-      <button type="button" class="drawer-nav-btn" data-drawer-action="search-users">
-        <span class="drawer-icon-pill" style="background:rgba(16,185,129,0.16);color:#10b981;">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-        </span>
-        <span id="drawerSearchUsersLabel">Buscar usuarios</span>
       </button>
 
       <button type="button" id="drawerAdminBtn" class="drawer-nav-btn hidden" data-drawer-action="admin">
@@ -4692,18 +5585,20 @@
         <span id="drawerLangBadge" class="drawer-badge">ES</span>
       </button>
       <div id="drawerConfigSubmenu" class="drawer-config-submenu" aria-hidden="true">
-        <button type="button" class="drawer-sub-btn" data-drawer-config="account">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M5 20a7 7 0 0 1 14 0"></path></svg>
-          <span id="drawerSubAccount">Cuenta</span>
-        </button>
-        <button type="button" class="drawer-sub-btn" data-drawer-config="theme">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 3v18"></path><path d="M12 3a9 9 0 0 1 0 18"></path></svg>
-          <span id="drawerSubTheme">Tema</span>
-        </button>
-        <button type="button" class="drawer-sub-btn" data-drawer-config="language">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
-          <span id="drawerSubLanguage">Idioma</span>
-        </button>
+        <div class="drawer-config-submenu-inner">
+          <button type="button" class="drawer-sub-btn" data-drawer-config="account">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M5 20a7 7 0 0 1 14 0"></path></svg>
+            <span id="drawerSubAccount">Cuenta</span>
+          </button>
+          <button type="button" class="drawer-sub-btn" data-drawer-config="theme">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 3v18"></path><path d="M12 3a9 9 0 0 1 0 18"></path></svg>
+            <span id="drawerSubTheme">Tema</span>
+          </button>
+          <button type="button" class="drawer-sub-btn" data-drawer-config="language">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+            <span id="drawerSubLanguage">Idioma</span>
+          </button>
+        </div>
       </div>
     </nav>
   </aside>
@@ -4909,6 +5804,77 @@
           <div id="settingsLangGrid" class="lang-grid" role="radiogroup" aria-label="Idioma"></div>
         </div>
       </div>
+    </div>
+  </div>
+
+
+  <!-- Modal: Amigos (Lista guardada en Supabase + Buscar usuarios) -->
+  <div id="friendsModal" class="prysma-modal-overlay" aria-hidden="true">
+    <div class="prysma-modal-card settings-modal-card text-left">
+      <div class="flex items-center justify-between gap-3 mb-3">
+        <div>
+          <h3 class="text-lg font-extrabold tracking-tight">Amigos</h3>
+          <p id="friendsSubtitle" class="text-xs opacity-70">Tu lista de amigos y buscador de usuarios</p>
+        </div>
+        <button id="closeFriendsModalBtn" type="button" class="text-sm font-semibold opacity-75 px-3 py-1.5">Cerrar</button>
+      </div>
+
+      <div class="settings-tabs-bar mb-4" role="tablist" aria-label="Secciones de amigos">
+        <button id="friendsTabListBtn" type="button" class="settings-tab-btn active" data-friends-tab="list" aria-selected="true">Mis amigos (<span id="friendsCountBadge">0</span>)</button>
+        <button id="friendsTabSearchBtn" type="button" class="settings-tab-btn" data-friends-tab="search" aria-selected="false">Buscar usuarios</button>
+      </div>
+
+      <div id="friendsPanelList" class="space-y-2.5 max-h-[52vh] overflow-y-auto pr-1">
+        <p id="friendsListStatus" class="text-xs opacity-70 text-center py-6">Cargando tus amigos...</p>
+        <div id="friendsListContainer" class="space-y-2.5"></div>
+      </div>
+
+      <div id="friendsPanelSearch" class="hidden space-y-3">
+        <input
+          id="friendsSearchInput"
+          type="search"
+          placeholder="Buscar por @usuario..."
+          autocomplete="off"
+          class="auth-input"
+        />
+        <p id="friendsSearchStatus" class="text-xs opacity-70">Escribe un nombre de usuario para buscar y agregar amigos.</p>
+        <div id="friendsSearchResults" class="space-y-2.5 max-h-[42vh] overflow-y-auto pr-1"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Logros del usuario -->
+  <div id="achievementsModal" class="prysma-modal-overlay" aria-hidden="true">
+    <div class="prysma-modal-card settings-modal-card text-left">
+      <div class="flex items-center justify-between gap-3 mb-3">
+        <div>
+          <h3 class="text-lg font-extrabold tracking-tight">Logros</h3>
+          <p id="achievementsSummaryText" class="text-xs opacity-70">0 / 8 desbloqueados</p>
+        </div>
+        <button id="closeAchievementsModalBtn" type="button" class="text-sm font-semibold opacity-75 px-3 py-1.5">Cerrar</button>
+      </div>
+      <div class="w-full h-2.5 rounded-full bg-slate-200 dark:bg-white/10 overflow-hidden mb-4">
+        <div id="achievementsProgressFill" class="h-full rounded-full bg-gradient-to-r from-amber-400 via-orange-500 to-red-500 transition-all duration-500" style="width: 0%;"></div>
+      </div>
+      <div id="achievementsList" class="space-y-2.5 max-h-[54vh] overflow-y-auto pr-1"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Sin vidas disponibles -->
+  <div id="noLivesModal" class="prysma-modal-overlay" aria-hidden="true">
+    <div class="prysma-modal-card max-w-sm w-full text-center">
+      <div class="w-16 h-16 mx-auto mb-3 rounded-2xl flex items-center justify-center bg-red-500/15 text-red-500">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
+      </div>
+      <h3 class="text-lg font-extrabold mb-1">Te quedaste sin vidas</h3>
+      <p class="text-xs opacity-75 mb-3">Recuperas 1 vida automáticamente cada 10 minutos.</p>
+      <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-red-500/10 text-red-600 dark:text-red-400 font-extrabold text-sm mb-4">
+        <span>⏳ Próxima vida en</span>
+        <span id="noLivesCountdownText">10:00</span>
+      </div>
+      <button id="noLivesCloseBtn" type="button" class="quiz-primary-btn w-full">Volver al menú</button>
     </div>
   </div>
 
@@ -5461,10 +6427,10 @@
           loggedOutToast: 'Sesión cerrada',
           startLessonBtn: 'Comenzar lección',
           drawerStreak: 'Racha',
-          drawerItems: 'Objetos',
+          drawerItems: 'Inventario',
           drawerKnowledge: 'Conocimientos',
           drawerSettings: 'Configuración',
-          toastItemsSoon: 'Objetos: próximamente',
+          toastItemsSoon: 'Inventario: próximamente',
           toastAnatomyLevel: 'Tu nivel de anatomía: {lvl}/10 ({tier})',
           streakTitle: 'Tu racha',
           daySingular: 'día',
@@ -9102,7 +10068,11 @@
           const lvl = currentUserProfile.anatomyLevel || Number(anatomySlider.value) || 5;
           drawerKnowledgeBadge.textContent = lvl + '/10';
         }
-        if (menuDrawerBtn) menuDrawerBtn.classList.add('drawer-logo-active');
+        if (menuDrawerBtn) {
+          menuDrawerBtn.classList.remove('logo-menu-animate', 'logo-spin-closing');
+          void menuDrawerBtn.offsetWidth;
+          menuDrawerBtn.classList.add('drawer-logo-active', 'logo-spin-opening');
+        }
         sideDrawerOverlay.classList.add('visible');
         sideDrawerOverlay.setAttribute('aria-hidden', 'false');
         sideDrawer.classList.add('open');
@@ -9114,7 +10084,14 @@
         sideDrawerOverlay.setAttribute('aria-hidden', 'true');
         sideDrawer.classList.remove('open');
         sideDrawer.setAttribute('aria-hidden', 'true');
-        if (menuDrawerBtn) menuDrawerBtn.classList.remove('drawer-logo-active');
+        if (menuDrawerBtn) {
+          const wasActive = menuDrawerBtn.classList.contains('drawer-logo-active');
+          menuDrawerBtn.classList.remove('drawer-logo-active', 'logo-spin-opening');
+          if (wasActive) {
+            void menuDrawerBtn.offsetWidth;
+            menuDrawerBtn.classList.add('logo-spin-closing');
+          }
+        }
         const sub = document.getElementById('drawerConfigSubmenu');
         const toggleBtn = document.getElementById('drawerSettingsToggleBtn');
         if (sub) {
@@ -10420,8 +11397,11 @@
             btn.classList.toggle('config-open', willOpen);
             btn.setAttribute('aria-expanded', String(willOpen));
             if (sub) {
-              sub.classList.toggle('open', willOpen);
-              sub.setAttribute('aria-hidden', String(!willOpen));
+              void sub.offsetHeight;
+              requestAnimationFrame(() => {
+                sub.classList.toggle('open', willOpen);
+                sub.setAttribute('aria-hidden', String(!willOpen));
+              });
             }
             return;
           }
@@ -11018,6 +11998,9 @@
       }
 
       function startQuizRound() {
+        if (typeof window.prysmaCheckLivesBeforeStart === 'function' && !window.prysmaCheckLivesBeforeStart()) {
+          return;
+        }
         const all = Array.isArray(window.prysmaQuestions) ? window.prysmaQuestions : [];
         let pool = [];
         if (typeof buildAdaptiveQuestionPool === 'function' && all.length > 0) {
@@ -11336,6 +12319,9 @@
             quizState.currentStreak = 0;
             quizState.goodStreak = 0;
             quizState.errorStreak += 1;
+            if (typeof window.prysmaLoseOneLife === 'function') {
+              window.prysmaLoseOneLife();
+            }
             quizFeedbackBar.className = 'quiz-feedback-bar show is-wrong';
             quizFeedbackBar.textContent = t('wrongFeedbackPrefix') + (quizState.currentTranslatedCorrect || q.correct_answer);
             playAutotuneTone(246.94, 196.0, 0.22, 0.35, 0);
@@ -11360,6 +12346,10 @@
           return;
         }
 
+        if (typeof window.prysmaGetLives === 'function' && window.prysmaGetLives() <= 0) {
+          if (typeof window.prysmaOpenNoLivesModal === 'function') window.prysmaOpenNoLivesModal();
+          return;
+        }
         if (quizState.index + 1 >= quizState.pool.length) {
           showQuizSummary();
         } else {
@@ -13983,12 +14973,21 @@ grant execute on function public.admin_list_users() to authenticated;`;
       }
       scheduleNextMainMenuPulse();
 
-      // === V12: SINCRONIZACIÓN DE BOTÓN LOGO ÚNICO + DESPLEGABLES DE CUENTA ===
+      // === V13: SINCRONIZACIÓN ESTRICTA DEL BOTÓN LOGO (SOLO EN MAIN MENU) ===
+      function isAnyOverlayOpen() {
+        const overlays = document.querySelectorAll('.prysma-overlay-view');
+        for (let i = 0; i < overlays.length; i++) {
+          if (!overlays[i].classList.contains('hidden')) return true;
+        }
+        return false;
+      }
+
       function syncMenuDrawerBtnVisibility(animateEntrance) {
         if (!menuDrawerBtn) return;
         const menuVisible = !!(mainMenuView && !mainMenuView.classList.contains('hidden'));
         const modesOpen = !!(mainMenuModesPanel && !mainMenuModesPanel.classList.contains('hidden'));
-        const shouldShow = menuVisible && !modesOpen;
+        const overlayOpen = isAnyOverlayOpen();
+        const shouldShow = menuVisible && !modesOpen && !overlayOpen;
         menuDrawerBtn.classList.toggle('hidden', !shouldShow);
         if (shouldShow && animateEntrance) {
           menuDrawerBtn.classList.remove('logo-menu-animate');
@@ -13997,15 +14996,31 @@ grant execute on function public.admin_list_users() to authenticated;`;
         }
       }
 
+      if (menuDrawerBtn) {
+        menuDrawerBtn.addEventListener('animationend', (ev) => {
+          if (ev.animationName === 'menuRiseTopItem') {
+            menuDrawerBtn.classList.remove('logo-menu-animate');
+          } else if (ev.animationName === 'logoTapDynamicOpen') {
+            menuDrawerBtn.classList.remove('logo-spin-opening');
+          } else if (ev.animationName === 'logoTapDynamicClose') {
+            menuDrawerBtn.classList.remove('logo-spin-closing');
+          }
+        });
+      }
+
       if (typeof MutationObserver !== 'undefined') {
         const drawerLogoObs = new MutationObserver(() => {
           const wasHidden = menuDrawerBtn && menuDrawerBtn.classList.contains('hidden');
           const menuVisible = !!(mainMenuView && !mainMenuView.classList.contains('hidden'));
           const modesOpen = !!(mainMenuModesPanel && !mainMenuModesPanel.classList.contains('hidden'));
-          syncMenuDrawerBtnVisibility(wasHidden && menuVisible && !modesOpen);
+          const overlayOpen = isAnyOverlayOpen();
+          syncMenuDrawerBtnVisibility(wasHidden && menuVisible && !modesOpen && !overlayOpen);
         });
         if (mainMenuView) drawerLogoObs.observe(mainMenuView, { attributes: true, attributeFilter: ['class'] });
         if (mainMenuModesPanel) drawerLogoObs.observe(mainMenuModesPanel, { attributes: true, attributeFilter: ['class'] });
+        document.querySelectorAll('.prysma-overlay-view').forEach((ov) => {
+          drawerLogoObs.observe(ov, { attributes: true, attributeFilter: ['class'] });
+        });
       }
       syncMenuDrawerBtnVisibility(false);
 
