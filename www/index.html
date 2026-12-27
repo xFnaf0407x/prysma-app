@@ -2973,6 +2973,203 @@
       color: #f8fafc;
       box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.7);
     }
+
+    /* === V8: Drawer Config Accordion, In-Place Main Menu Modes, Curved Timeline, 4-Theme Heatmap, Pure-CSS Offline === */
+    .drawer-gear-svg {
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .drawer-nav-btn.config-open .drawer-gear-svg {
+      transform: rotate(135deg);
+    }
+    .drawer-config-submenu {
+      max-height: 0;
+      overflow: hidden;
+      opacity: 0;
+      padding-left: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      transition: max-height 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease, margin 0.25s ease;
+    }
+    .drawer-config-submenu.open {
+      max-height: 280px;
+      opacity: 1;
+      margin-top: 0.25rem;
+      margin-bottom: 0.35rem;
+    }
+    .drawer-sub-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      width: 100%;
+      padding: 0.6rem 0.85rem;
+      border-radius: 0.9rem;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-align: left;
+      background: rgba(15, 23, 42, 0.045);
+      color: inherit;
+      border: 1px solid rgba(15, 23, 42, 0.06);
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.18s ease;
+    }
+    html.dark .drawer-sub-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+    .drawer-sub-btn:active { transform: scale(0.97); }
+
+    /* In-place lesson mode switcher inside Main Menu (no overlay, no border box) */
+    @keyframes modesSwapIn {
+      0% { opacity: 0; transform: translateY(14px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .main-menu-modes-panel {
+      width: 100%;
+      max-width: 440px;
+      margin: 0 auto;
+      padding: 0 1rem;
+      animation: modesSwapIn 260ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .main-menu-modes-panel.hidden {
+      display: none !important;
+    }
+    .main-menu-back-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      margin-top: 1rem;
+      padding: 0.65rem 1.35rem;
+      border-radius: 9999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #0a0a0a 0%, #262626 100%);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.38);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    html.dark .main-menu-back-pill {
+      background: linear-gradient(135deg, #ffffff 0%, #e2e8f0 100%);
+      color: #0a0a0a;
+    }
+    .main-menu-back-pill:active { transform: scale(0.95); }
+
+    /* Beautified Knowledge Timeline & 4-Theme Heatmap */
+    .knowledge-timeline-wrap {
+      box-shadow: 0 16px 38px -12px rgba(15, 23, 42, 0.25);
+    }
+    html.dark .knowledge-timeline-wrap {
+      box-shadow: 0 18px 42px -10px rgba(0, 0, 0, 0.65);
+    }
+    .knowledge-heatmap-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.65rem;
+      margin-top: 0.65rem;
+    }
+    .heatmap-theme-card {
+      padding: 0.7rem 0.85rem;
+      border-radius: 1rem;
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      background: rgba(255, 255, 255, 0.72);
+      transition: transform 0.18s ease;
+    }
+    html.dark .heatmap-theme-card {
+      border-color: rgba(255, 255, 255, 0.11);
+      background: rgba(15, 23, 42, 0.65);
+    }
+    .heatmap-bar-track {
+      height: 6px;
+      width: 100%;
+      border-radius: 9999px;
+      background: rgba(148, 163, 184, 0.22);
+      overflow: hidden;
+      margin-top: 0.45rem;
+    }
+    .heatmap-bar-fill {
+      height: 100%;
+      border-radius: 9999px;
+      transition: width 0.4s ease;
+    }
+
+    /* Pure-CSS Offline Blocker (works 100% offline even when Tailwind CDN fails) */
+    #offlineOverlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      z-index: 99999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      font-family: 'Saira', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: radial-gradient(circle at 20% 20%, rgba(220, 38, 38, 0.28), transparent 55%),
+                  radial-gradient(circle at 80% 80%, rgba(59, 130, 246, 0.28), transparent 55%),
+                  rgba(248, 250, 252, 0.88);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+    }
+    html.dark #offlineOverlay {
+      background: radial-gradient(circle at 20% 20%, rgba(220, 38, 38, 0.34), transparent 55%),
+                  radial-gradient(circle at 80% 80%, rgba(59, 130, 246, 0.3), transparent 55%),
+                  rgba(9, 9, 14, 0.92);
+    }
+    #offlineOverlay.hidden { display: none !important; }
+    .offline-pure-card {
+      width: 100%;
+      max-width: 360px;
+      padding: 28px 24px;
+      border-radius: 26px;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      box-shadow: 0 24px 60px -12px rgba(15, 23, 42, 0.3);
+      color: #0f172a;
+    }
+    html.dark .offline-pure-card {
+      background: rgba(15, 23, 42, 0.92);
+      border-color: rgba(255, 255, 255, 0.16);
+      color: #f8fafc;
+    }
+    .offline-pure-icon {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 16px;
+      border-radius: 18px;
+      background: rgba(239, 68, 68, 0.15);
+      color: #ef4444;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .offline-pure-title {
+      font-size: 20px;
+      font-weight: 800;
+      margin: 0 0 8px;
+    }
+    .offline-pure-sub {
+      font-size: 14px;
+      opacity: 0.78;
+      line-height: 1.45;
+      margin: 0 0 20px;
+    }
+    .offline-pure-btn {
+      width: 100%;
+      padding: 13px 20px;
+      border-radius: 9999px;
+      border: none;
+      background: linear-gradient(135deg, #0a0a0a 0%, #262626 100%);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    html.dark .offline-pure-btn {
+      background: linear-gradient(135deg, #ffffff 0%, #e2e8f0 100%);
+      color: #0a0a0a;
+    }
   </style>
 </head>
 <body class="relative min-h-screen flex flex-col selection:bg-red-100 selection:text-red-900">
@@ -3005,6 +3202,26 @@
         ¿Ya tienes cuenta? Inicia sesión
       </button>
     </div>
+
+    <!-- Vista 1.5: Selección inicial de idioma antes de nivel de anatomía -->
+    <section
+      id="firstLangView"
+      aria-label="Selecciona tu idioma"
+      class="hidden auth-stage fade-in-up"
+    >
+      <div class="auth-card text-center">
+        <h2 id="firstLangTitle" class="text-2xl font-extrabold text-slate-900 dark:text-white leading-tight">Elige tu idioma</h2>
+        <p id="firstLangSub" class="text-sm text-slate-600 dark:text-slate-300 mt-1 mb-4">Puedes cambiarlo después en Configuración</p>
+        <div id="firstLangGrid" class="lang-grid mb-5 text-left"></div>
+        <button
+          id="firstLangContinueBtn"
+          type="button"
+          class="btn-start w-full inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full text-white font-medium text-base tracking-wide"
+        >
+          <span id="firstLangContinueLabel">Continuar</span>
+        </button>
+      </div>
+    </section>
 
     <!-- Vista 2: Pregunta de conocimientos de anatomía del 1 al 10 (sin recuadro ni botón volver) -->
     <section
@@ -3442,7 +3659,7 @@
         </div>
       </div>
 
-      <div id="lessonCardWrap" class="lesson-card-wrap">
+      <div id="lessonCardWrap" class="lesson-card-wrap flex-col">
         <button
           id="startLessonBtn"
           type="button"
@@ -3455,6 +3672,56 @@
           </span>
           <span class="lesson-card-title">Comenzar lección</span>
         </button>
+
+        <!-- Selector de 4 modos integrado directo en el Menú Principal (sin pantalla superpuesta) -->
+        <div id="mainMenuModesPanel" class="main-menu-modes-panel hidden text-center">
+          <div class="lesson-modes-grid text-left">
+            <button type="button" class="lesson-mode-card mode-main" data-inline-mode="main_route">
+              <span class="lesson-mode-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="3"></circle><path d="M9 18h6a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6"></path><circle cx="18" cy="6" r="3"></circle></svg>
+              </span>
+              <div>
+                <div id="inlineModeMainTitle" class="lesson-mode-title">Ruta principal</div>
+                <div id="inlineModeMainSub" class="lesson-mode-sub">Practica a tu ritmo</div>
+              </div>
+            </button>
+
+            <button type="button" class="lesson-mode-card mode-timer" data-inline-mode="time_attack">
+              <span class="lesson-mode-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"></circle><polyline points="12 9 12 13 15 15"></polyline><path d="M10 2h4"></path></svg>
+              </span>
+              <div>
+                <div id="inlineModeTimerTitle" class="lesson-mode-title">Modo contrarreloj</div>
+                <div id="inlineModeTimerSub" class="lesson-mode-sub">60 segundos contra el reloj</div>
+              </div>
+            </button>
+
+            <button type="button" class="lesson-mode-card mode-flash" data-inline-mode="flash_lesson">
+              <span class="lesson-mode-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"></path></svg>
+              </span>
+              <div>
+                <div id="inlineModeFlashTitle" class="lesson-mode-title">Lección flash</div>
+                <div id="inlineModeFlashSub" class="lesson-mode-sub">3–5 preguntas · Sin cronómetro</div>
+              </div>
+            </button>
+
+            <button type="button" class="lesson-mode-card mode-3d" data-inline-mode="models_3d">
+              <span class="lesson-mode-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"></path><path d="M2 17l10 5 10-5"></path><path d="M2 12l10 5 10-5"></path></svg>
+              </span>
+              <div>
+                <div id="inlineMode3dTitle" class="lesson-mode-title">Modelos 3D</div>
+                <div id="inlineMode3dSub" class="lesson-mode-sub">Atlas interactivo</div>
+              </div>
+            </button>
+          </div>
+
+          <button id="mainMenuModesBackBtn" type="button" class="main-menu-back-pill">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"></path></svg>
+            <span id="mainMenuModesBackLabel">Volver</span>
+          </button>
+        </div>
       </div>
     </section>
 
@@ -3662,13 +3929,19 @@
         <span id="drawerAdminLabel">Panel de administrador</span>
       </button>
 
-      <button type="button" class="drawer-nav-btn" data-drawer-action="settings">
+      <button type="button" id="drawerSettingsToggleBtn" class="drawer-nav-btn" data-drawer-action="settings" aria-expanded="false">
         <span class="drawer-icon-pill" style="background:rgba(148,163,184,0.20);color:#64748b;">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+          <svg class="drawer-gear-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
         </span>
         <span id="drawerSettingsLabel">Configuración</span>
         <span id="drawerLangBadge" class="drawer-badge">ES</span>
       </button>
+      <div id="drawerConfigSubmenu" class="drawer-config-submenu" aria-hidden="true">
+        <button type="button" class="drawer-sub-btn" data-drawer-config="account">👤 <span id="drawerSubAccount">Cuenta</span></button>
+        <button type="button" class="drawer-sub-btn" data-drawer-config="level">🧠 <span id="drawerSubLevel">Nivel de anatomía</span></button>
+        <button type="button" class="drawer-sub-btn" data-drawer-config="theme">🎨 <span id="drawerSubTheme">Tema</span></button>
+        <button type="button" class="drawer-sub-btn" data-drawer-config="language">🌐 <span id="drawerSubLanguage">Idioma</span></button>
+      </div>
     </nav>
   </aside>
 
@@ -3743,6 +4016,7 @@
 
       <div class="settings-tabs-bar" role="tablist">
         <button type="button" class="settings-tab-btn active" data-settings-tab="account" id="tabBtnAccount" role="tab" aria-selected="true">Cuenta</button>
+        <button type="button" class="settings-tab-btn" data-settings-tab="level" id="tabBtnLevel" role="tab" aria-selected="false">Nivel</button>
         <button type="button" class="settings-tab-btn" data-settings-tab="theme" id="tabBtnTheme" role="tab" aria-selected="false">Tema</button>
         <button type="button" class="settings-tab-btn" data-settings-tab="language" id="tabBtnLanguage" role="tab" aria-selected="false">Idioma</button>
       </div>
@@ -3800,6 +4074,34 @@
               <span class="theme-tile-label" id="themeLabelSystem">Sistema</span>
             </button>
           </div>
+        </div>
+      </div>
+
+      <!-- Sección Nivel de Anatomía (1 vez al mes + test de 8 preguntas) -->
+      <div id="settingsPanelLevel" class="hidden space-y-3">
+        <div class="settings-section-box">
+          <div class="flex items-center justify-between mb-1">
+            <p id="settingsLevelHeading" class="text-xs font-extrabold uppercase tracking-wider opacity-75">Nivel de anatomía</p>
+            <span id="settingsCurrentLevelPill" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-300">Nivel 5/10</span>
+          </div>
+          <p id="settingsLevelDesc" class="text-xs opacity-75 leading-snug mb-3">
+            Puedes cambiar tu nivel una vez cada 30 días superando un test de 8 preguntas con la dificultad del nuevo nivel.
+          </p>
+          <div class="mb-3">
+            <div class="flex items-center justify-between text-xs font-bold mb-1.5">
+              <span id="settingsTargetLevelLabel">Nivel deseado</span>
+              <span id="settingsTargetLevelVal" class="text-sm font-extrabold text-red-600 dark:text-red-400">6 / 10</span>
+            </div>
+            <input id="settingsLevelSlider" type="range" min="1" max="10" value="6" class="w-full accent-red-600 cursor-pointer" />
+          </div>
+          <div id="settingsLevelCooldownMsg" class="text-xs font-semibold mb-2.5"></div>
+          <button
+            id="startLevelTestBtn"
+            type="button"
+            class="btn-start w-full py-2.5 px-4 rounded-xl text-white font-bold text-xs tracking-wide"
+          >
+            Realizar test de 8 preguntas
+          </button>
         </div>
       </div>
 
@@ -3923,13 +4225,10 @@
         <p id="knowledgeNodeDetail" class="text-xs sm:text-sm opacity-75 mt-3.5 min-h-[20px]"></p>
         <div id="knowledgeStatusBanner" class="knowledge-banner hidden mt-2"></div>
 
-        <!-- Mapa de calor por categoría (Recomendación inteligente) -->
+        <!-- Resumen de dominio por áreas principales -->
         <div id="knowledgeHeatmapBox" class="knowledge-heatmap-box">
-          <div class="flex items-center justify-between gap-2">
-            <h4 id="knowledgeHeatmapTitle" class="text-xs sm:text-sm font-extrabold uppercase tracking-wider opacity-80">Mapa de calor por categoría</h4>
-            <span id="knowledgeHeatmapLegend" class="text-[11px] font-semibold opacity-65">&lt;60% zona roja</span>
-          </div>
-          <div id="knowledgeHeatmapGrid" class="knowledge-heatmap-grid"></div>
+          <h4 id="knowledgeHeatmapTitle" class="text-xs sm:text-sm font-extrabold uppercase tracking-wider opacity-80">Dominio por áreas</h4>
+          <div id="knowledgeHeatmapGrid" class="knowledge-heatmap-grid-4"></div>
         </div>
       </div>
     </div>
@@ -4151,10 +4450,10 @@
     <div id="hardQuestionPill" class="hard-question-pill">🔥 ¡Pregunta difícil!</div>
   </div>
 
-  <!-- Bloqueo de pantalla sin conexión a internet -->
-  <div id="offlineOverlay" class="offline-overlay hidden" role="alertdialog" aria-modal="true" aria-labelledby="offlineTitle">
-    <div class="offline-card">
-      <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-red-500/15 text-red-500 flex items-center justify-center">
+  <!-- Bloqueo de pantalla sin conexión a internet (CSS puro, sin depender de CDN) -->
+  <div id="offlineOverlay" class="hidden" role="alertdialog" aria-modal="true" aria-labelledby="offlineTitle">
+    <div class="offline-pure-card">
+      <div class="offline-pure-icon">
         <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
           <line x1="1" y1="1" x2="23" y2="23"></line>
           <path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"></path>
@@ -4165,13 +4464,21 @@
           <line x1="12" y1="20" x2="12.01" y2="20"></line>
         </svg>
       </div>
-      <h2 id="offlineTitle" class="text-xl font-extrabold mb-2">Sin conexión a internet</h2>
-      <p id="offlineSub" class="text-sm opacity-75 mb-5">No hay conexión a internet en este momento y es necesaria para usar la aplicación.</p>
-      <button id="offlineRetryBtn" type="button" class="btn-start w-full py-3 rounded-full text-white font-bold text-sm">
+      <h2 id="offlineTitle" class="offline-pure-title">Sin conexión a internet</h2>
+      <p id="offlineSub" class="offline-pure-sub">No hay conexión a internet en este momento y es necesaria para usar la aplicación.</p>
+      <button id="offlineRetryBtn" type="button" class="offline-pure-btn">
         Reintentar conexión
       </button>
     </div>
   </div>
+  <script>
+    (function () {
+      var el = document.getElementById('offlineOverlay');
+      if (el && typeof navigator !== 'undefined' && navigator.onLine === false) {
+        el.classList.remove('hidden');
+      }
+    })();
+  </script>
 
   <!-- Overlay viñeta + recuadro traslúcido centrado de confirmación de salida -->
   <div id="exitPromptOverlay" class="exit-prompt-overlay" aria-hidden="true">
@@ -7151,8 +7458,13 @@
       startBtn.addEventListener('click', () => {
         playStartSound();
         startView.classList.add('hidden');
-        anatomyView.classList.remove('hidden');
-        requestAnimationFrame(() => applyAnatomyState(anatomySlider.value, false));
+        const firstLangView = document.getElementById('firstLangView');
+        if (firstLangView && typeof openFirstLangView === 'function') {
+          openFirstLangView();
+        } else {
+          anatomyView.classList.remove('hidden');
+          requestAnimationFrame(() => applyAnatomyState(anatomySlider.value, false));
+        }
       });
 
       anatomySlider.addEventListener('input', (e) => {
@@ -7686,8 +7998,17 @@
         onbUsernameStatus.className = 'username-status checking';
 
         const sb = await getSupabaseClient();
-        if (sb) {
-          try {
+        if (!sb) {
+          onbUsernameStatus.textContent = t('offlineTitle');
+          onbUsernameStatus.className = 'username-status taken';
+          return;
+        }
+        try {
+          let isTaken = false;
+          const rpcRes = await sb.rpc('check_username_available', { p_username: clean });
+          if (!rpcRes.error && typeof rpcRes.data === 'boolean') {
+            isTaken = !rpcRes.data;
+          } else {
             let { data, error } = await sb
               .from('public_profiles')
               .select('id')
@@ -7701,12 +8022,15 @@
                 .limit(1));
             }
             if (!error && Array.isArray(data) && data.length > 0) {
-              onbUsernameStatus.textContent = t('onbUserTaken');
-              onbUsernameStatus.className = 'username-status taken';
-              return;
+              isTaken = true;
             }
-          } catch (e) {}
-        }
+          }
+          if (isTaken) {
+            onbUsernameStatus.textContent = t('onbUserTaken');
+            onbUsernameStatus.className = 'username-status taken';
+            return;
+          }
+        } catch (e) {}
 
         onbUsernameValid = true;
         onbUsernameStatus.textContent = t('onbUserOk');
@@ -8184,6 +8508,7 @@
       const settingsTabBtns = Array.from(document.querySelectorAll('[data-settings-tab]'));
       const settingsPanels = {
         account: document.getElementById('settingsPanelAccount'),
+        level: document.getElementById('settingsPanelLevel'),
         theme: document.getElementById('settingsPanelTheme'),
         language: document.getElementById('settingsPanelLanguage')
       };
@@ -8347,12 +8672,18 @@
           const sb = await getSupabaseClient();
           if (sb) {
             try {
-              let resU = await sb.from('public_profiles').select('id').ilike('username', clean).limit(2);
-              if (resU.error) {
-                resU = await sb.from('profiles').select('id').ilike('username', clean).limit(2);
+              let takenByOther = false;
+              const rpcU = await sb.rpc('check_username_available', { p_username: clean, p_exclude_id: currentUserProfile.userId || null });
+              if (!rpcU.error && typeof rpcU.data === 'boolean') {
+                takenByOther = !rpcU.data;
+              } else {
+                let resU = await sb.from('public_profiles').select('id').ilike('username', clean).limit(2);
+                if (resU.error) {
+                  resU = await sb.from('profiles').select('id').ilike('username', clean).limit(2);
+                }
+                const data = resU.data;
+                takenByOther = Array.isArray(data) && data.some((row) => row.id !== currentUserProfile.userId);
               }
-              const data = resU.data;
-              const takenByOther = Array.isArray(data) && data.some((row) => row.id !== currentUserProfile.userId);
               if (takenByOther) {
                 settingsUsernameStatus.textContent = t('onbUserTaken');
                 settingsUsernameStatus.className = 'username-status taken';
@@ -8424,6 +8755,7 @@
           if (settingsPanels[k]) settingsPanels[k].classList.toggle('hidden', k !== tabKey);
         });
         if (tabKey === 'account') renderAccountSettingsPanel();
+        if (tabKey === 'level' && typeof renderLevelSettingsPanel === 'function') renderLevelSettingsPanel();
         if (tabKey === 'language') renderLanguageGrid();
         if (tabKey === 'theme') applyThemeMode(currentThemeMode, false);
       }
@@ -8712,27 +9044,28 @@
         const sb = await getSupabaseClient();
         if (sb) {
           try {
-            let res = await sb
-              .from('public_profiles')
-              .select('id, username, avatar_type, avatar_value, anatomy_level, bio')
-              .ilike('username', '%' + q + '%')
-              .limit(20);
-            if (res.error) {
-              res = await sb
-                .from('profiles')
+            const rpcRes = await sb.rpc('search_public_profiles', { p_query: q });
+            if (!rpcRes.error && Array.isArray(rpcRes.data)) {
+              rows = rpcRes.data;
+            } else {
+              let res = await sb
+                .from('public_profiles')
                 .select('id, username, avatar_type, avatar_value, anatomy_level, bio')
                 .ilike('username', '%' + q + '%')
                 .limit(20);
-            }
-            if (res.error) {
-              res = await sb
-                .from('profiles')
-                .select('id, username, avatar_type, avatar_value, anatomy_level')
-                .ilike('username', '%' + q + '%')
-                .limit(20);
-            }
-            if (!res.error && Array.isArray(res.data)) {
-              rows = res.data;
+              if (res.error || !Array.isArray(res.data) || res.data.length === 0) {
+                const res2 = await sb
+                  .from('profiles')
+                  .select('id, username, avatar_type, avatar_value, anatomy_level, bio')
+                  .ilike('username', '%' + q + '%')
+                  .limit(20);
+                if (!res2.error && Array.isArray(res2.data) && res2.data.length > 0) {
+                  res = res2;
+                }
+              }
+              if (!res.error && Array.isArray(res.data)) {
+                rows = res.data;
+              }
             }
           } catch (e) {}
         }
@@ -9061,7 +9394,17 @@
         });
 
         const head = coords[coords.length - 1];
-        const polyPts = coords.map((c) => c.x.toFixed(1) + ',' + c.y.toFixed(1)).join(' ');
+        let smoothPathD = '';
+        if (coords.length > 1) {
+          smoothPathD = 'M ' + coords[0].x.toFixed(1) + ' ' + coords[0].y.toFixed(1);
+          for (let i = 1; i < coords.length; i++) {
+            const p0 = coords[i - 1];
+            const p1 = coords[i];
+            const midX = ((p0.x + p1.x) / 2).toFixed(1);
+            smoothPathD += ' C ' + midX + ' ' + p0.y.toFixed(1) + ', ' + midX + ' ' + p1.y.toFixed(1) + ', ' + p1.x.toFixed(1) + ' ' + p1.y.toFixed(1);
+          }
+        }
+        const pathColor = knowledgeProgress.points >= 0 ? '#10b981' : '#ef4444';
 
         knowledgeTimelineStage.style.width = totalW + 'px';
         knowledgeTimelineStage.innerHTML =
@@ -9069,8 +9412,9 @@
           '<div class="knowledge-zone-band knowledge-zone-blue"></div>' +
           '<div class="knowledge-zone-band knowledge-zone-red"></div>' +
           '<svg width="' + totalW + '" height="' + H + '" style="position:absolute;inset:0;z-index:2;pointer-events:none;">' +
-            (coords.length > 1
-              ? '<polyline fill="none" stroke="' + (knowledgeProgress.points >= 0 ? '#10b981' : '#ef4444') + '" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" points="' + polyPts + '" />'
+            (smoothPathD
+              ? '<path d="' + smoothPathD + '" fill="none" stroke="' + pathColor + '" stroke-width="9" stroke-linecap="round" opacity="0.2" />' +
+                '<path d="' + smoothPathD + '" fill="none" stroke="' + pathColor + '" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" />'
               : '') +
           '</svg>';
 
@@ -9227,6 +9571,17 @@
         btn.addEventListener('click', () => {
           const action = btn.dataset.drawerAction;
           playAutotuneTone(440.00, 392.00, 0.14, 0.34, 0);
+          if (action === 'settings') {
+            const sub = document.getElementById('drawerConfigSubmenu');
+            const willOpen = sub ? !sub.classList.contains('open') : false;
+            btn.classList.toggle('config-open', willOpen);
+            btn.setAttribute('aria-expanded', String(willOpen));
+            if (sub) {
+              sub.classList.toggle('open', willOpen);
+              sub.setAttribute('aria-hidden', String(!willOpen));
+            }
+            return;
+          }
           closeSideDrawer();
           if (action === 'streak') {
             openStreakModal();
@@ -9238,9 +9593,15 @@
             openUserSearchModal();
           } else if (action === 'admin') {
             openAdminPanel();
-          } else if (action === 'settings') {
-            openSettingsModal('account');
           }
+        });
+      });
+      sideDrawer.querySelectorAll('[data-drawer-config]').forEach((subBtn) => {
+        subBtn.addEventListener('click', () => {
+          const tab = subBtn.dataset.drawerConfig || 'account';
+          playAutotuneTone(493.88, 523.25, 0.12, 0.3, 0);
+          closeSideDrawer();
+          openSettingsModal(tab);
         });
       });
 
@@ -9872,7 +10233,11 @@
         quizSummaryStage.classList.add('is-celebrating');
 
         let deltaBadge = '';
-        if (quizState.answeredCount > 0) {
+        if (quizState.mode === 'level_test') {
+          if (typeof handleLevelTestFinished === 'function') {
+            handleLevelTestFinished(quizState.correctCount, total);
+          }
+        } else if (quizState.answeredCount > 0) {
           const scoredCorrect = Number(quizState.confidentCorrectCount) || 0;
           const delta = recordLessonToKnowledgeTimeline(quizState.mode, scoredCorrect, quizState.wrongCount);
           deltaBadge = ' · ' + (delta > 0 ? '+' : '') + delta + ' pts';
@@ -10092,7 +10457,7 @@
           });
 
           const elapsedMs = performance.now() - (quizState.questionShownAt || performance.now());
-          const isFastConfident = elapsedMs < 5000;
+          const isFastConfident = elapsedMs < 9000;
           if (typeof updateCategoryHeatmap === 'function') {
             updateCategoryHeatmap(q.system_name, isCorrect);
           }
@@ -10103,27 +10468,24 @@
             quizState.currentStreak += 1;
             quizState.errorStreak = 0;
             quizState.maxStreak = Math.max(quizState.maxStreak, quizState.currentStreak);
+            quizFeedbackBar.className = 'quiz-feedback-bar show is-correct';
+            quizFeedbackBar.textContent = t('correctFeedback');
+            playAutotuneTone(523.25, 659.25, 0.18, 0.4, 0);
             if (isFastConfident) {
               quizState.confidentCorrectCount += 1;
               quizState.goodStreak += 1;
               if (typeof markQuestionMastered === 'function') markQuestionMastered(q);
-              quizFeedbackBar.className = 'quiz-feedback-bar show is-correct';
-              quizFeedbackBar.textContent = t('correctFeedback');
-              playAutotuneTone(523.25, 659.25, 0.18, 0.4, 0);
               // 3 aciertos buenos seguidos -> siguiente pregunta 1 nivel superior (difícil)
-              if (quizState.goodStreak >= 3) {
+              if (quizState.goodStreak >= 3 && quizState.mode !== 'level_test') {
                 quizState.goodStreak = 0;
                 if (typeof injectAdaptiveNextQuestion === 'function') {
                   injectAdaptiveNextQuestion(+1, true);
                 }
               }
             } else {
-              // Respuesta dudosa (>= 5s): no suma puntos en Conocimientos
+              // Silencioso (>= 9s): no suma puntos en Conocimientos, sin mostrar aviso al usuario
               quizState.doubtfulCount += 1;
               quizState.goodStreak = 0;
-              quizFeedbackBar.className = 'quiz-feedback-bar show is-doubtful';
-              quizFeedbackBar.textContent = t('doubtfulFeedback');
-              playAutotuneTone(440.0, 493.88, 0.16, 0.32, 0);
             }
           } else {
             quizState.wrongCount += 1;
@@ -10196,7 +10558,9 @@
 
       startLessonBtn.addEventListener('click', () => {
         playAutotuneTone(523.25, 440.00, 0.22, 0.52, 0);
-        openLessonModesModal();
+        if (typeof showInlineLessonModes === 'function') {
+          showInlineLessonModes();
+        }
       });
 
       menuDrawerBtn.addEventListener('click', () => {
@@ -12125,22 +12489,28 @@ grant execute on function public.admin_list_users() to authenticated;`;
         }, 1150);
       }
 
+      const HEATMAP_4_THEMES = [
+        { id: 'hm_locomotor', icon: '🦴', cats: ['oseo', 'articular', 'articulaciones', 'columna_tronco', 'muscular', 'movimiento_basico', 'biomecanica'] },
+        { id: 'hm_neuro', icon: '🧠', cats: ['nervioso', 'sentidos', 'cabeza_cuello', 'odontologia'] },
+        { id: 'hm_visceral', icon: '🫀', cats: ['cardiovascular', 'respiratorio', 'linfatico', 'digestivo', 'urinario', 'reproductor', 'endocrino', 'tegumentario', 'histologia'] },
+        { id: 'hm_clinica', icon: '⚡', cats: ['miembro_superior', 'miembro_inferior', 'regiones', 'superficie', 'cavidades', 'terminologia', 'electroterapia', 'casos_clinicos'] }
+      ];
+
       function renderKnowledgeHeatmap() {
         const grid = document.getElementById('knowledgeHeatmapGrid');
         if (!grid) return;
-        const keys = Object.keys(CATEGORY_META);
-        const items = keys.map((k) => {
-          const meta = getSystemMeta(k);
-          const prec = getCategoryPrecision(k);
-          return { key: k, icon: meta.icon, name: meta.name, prec };
-        }).sort((a, b) => a.prec - b.prec);
-
-        grid.innerHTML = items.map((it) => {
-          const cls = it.prec < 60 ? 'zone-red' : (it.prec < 70 ? 'zone-amber' : 'zone-green');
+        grid.innerHTML = HEATMAP_4_THEMES.map((th) => {
+          const avg = Math.round(th.cats.reduce((acc, c) => acc + getCategoryPrecision(c), 0) / th.cats.length);
+          const barColor = avg < 60 ? '#ef4444' : (avg < 70 ? '#f59e0b' : '#10b981');
           return `
-            <div class="heatmap-cat-pill ${cls}">
-              <span class="truncate">${it.icon} ${adminEscape(it.name)}</span>
-              <span class="shrink-0 font-extrabold">${it.prec}%</span>
+            <div class="heatmap-theme-card">
+              <div class="flex items-center justify-between gap-2 text-xs font-extrabold">
+                <span class="truncate">${th.icon} ${adminEscape(t(th.id))}</span>
+                <span style="color:${barColor}">${avg}%</span>
+              </div>
+              <div class="heatmap-bar-track">
+                <div class="heatmap-bar-fill" style="width:${avg}%;background:${barColor};"></div>
+              </div>
             </div>
           `;
         }).join('');
@@ -12182,6 +12552,494 @@ grant execute on function public.admin_list_users() to authenticated;`;
         setText('#offlineRetryBtn', t('offlineRetry'));
         if (onbInterestGrid && onbInterestGrid.children.length > 0) renderOnboardingInterests();
         if (knowledgeModal && knowledgeModal.classList.contains('visible')) renderKnowledgeHeatmap();
+        if (typeof applyV8Language === 'function') applyV8Language();
+      }
+
+      // === V8: IDIOMA INICIAL, MODOS EN MENÚ PRINCIPAL, CAMBIO DE NIVEL MENSUAL (TEST 8 PREGS) ===
+      const V8_I18N = {
+        es: {
+          firstLangTitle: 'Elige tu idioma',
+          firstLangSub: 'Puedes cambiarlo después en Configuración',
+          backBtn: 'Volver',
+          drawerSubAccount: 'Cuenta',
+          drawerSubLevel: 'Nivel de anatomía',
+          drawerSubTheme: 'Tema',
+          drawerSubLanguage: 'Idioma',
+          tabLevel: 'Nivel',
+          settingsLevelHeading: 'Nivel de anatomía',
+          settingsLevelDesc: 'Puedes cambiar tu nivel una vez cada 30 días superando un test de 8 preguntas con la dificultad del nuevo nivel.',
+          settingsTargetLevelLabel: 'Nivel deseado',
+          startLevelTestBtn: 'Realizar test de 8 preguntas',
+          levelCooldownLocked: 'Próximo cambio disponible en {days} día(s).',
+          levelCooldownReady: 'Disponible para cambiar de nivel.',
+          levelSameErr: 'Selecciona un nivel diferente al actual.',
+          levelTestPassed: '¡Felicidades! Superaste el test ({c}/{t}) y ahora estás en Nivel {lvl}/10.',
+          levelTestFailed: 'Obtuviste {c}/{t}. Necesitas al menos 5 aciertos para subir o cambiar al Nivel {lvl}.',
+          heatmapTitle4: 'Dominio por áreas',
+          hm_locomotor: 'Locomotor',
+          hm_neuro: 'Neuro y Cabeza',
+          hm_visceral: 'Cardio y Visceral',
+          hm_clinica: 'Regiones y Clínica'
+        },
+        en: {
+          firstLangTitle: 'Choose your language',
+          firstLangSub: 'You can change it later in Settings',
+          backBtn: 'Back',
+          drawerSubAccount: 'Account',
+          drawerSubLevel: 'Anatomy Level',
+          drawerSubTheme: 'Theme',
+          drawerSubLanguage: 'Language',
+          tabLevel: 'Level',
+          settingsLevelHeading: 'Anatomy Level',
+          settingsLevelDesc: 'You can change your level once every 30 days by passing an 8-question test at your target level.',
+          settingsTargetLevelLabel: 'Target level',
+          startLevelTestBtn: 'Start 8-question test',
+          levelCooldownLocked: 'Next change available in {days} day(s).',
+          levelCooldownReady: 'Ready to change level.',
+          levelSameErr: 'Choose a level different from your current one.',
+          levelTestPassed: 'Congrats! You passed ({c}/{t}) and moved to Level {lvl}/10.',
+          levelTestFailed: 'You scored {c}/{t}. You need at least 5 correct to switch to Level {lvl}.',
+          heatmapTitle4: 'Mastery by Area',
+          hm_locomotor: 'Musculoskeletal',
+          hm_neuro: 'Neuro & Head',
+          hm_visceral: 'Cardio & Visceral',
+          hm_clinica: 'Regions & Clinical'
+        },
+        pt: {
+          firstLangTitle: 'Escolha seu idioma',
+          firstLangSub: 'Você pode alterar depois em Configurações',
+          backBtn: 'Voltar',
+          drawerSubAccount: 'Conta',
+          drawerSubLevel: 'Nível de anatomia',
+          drawerSubTheme: 'Tema',
+          drawerSubLanguage: 'Idioma',
+          tabLevel: 'Nível',
+          settingsLevelHeading: 'Nível de anatomia',
+          settingsLevelDesc: 'Você pode alterar seu nível uma vez a cada 30 dias passando em um teste de 8 perguntas no nível desejado.',
+          settingsTargetLevelLabel: 'Nível desejado',
+          startLevelTestBtn: 'Fazer teste de 8 perguntas',
+          levelCooldownLocked: 'Próxima alteração em {days} dia(s).',
+          levelCooldownReady: 'Disponível para alterar o nível.',
+          levelSameErr: 'Escolha um nível diferente do atual.',
+          levelTestPassed: 'Parabéns! Você passou ({c}/{t}) e agora está no Nível {lvl}/10.',
+          levelTestFailed: 'Você acertou {c}/{t}. Precisa de pelo menos 5 acertos para mudar para o Nível {lvl}.',
+          heatmapTitle4: 'Domínio por áreas',
+          hm_locomotor: 'Locomotor',
+          hm_neuro: 'Neuro e Cabeça',
+          hm_visceral: 'Cardio e Visceral',
+          hm_clinica: 'Regiões e Clínica'
+        },
+        zh: {
+          firstLangTitle: '选择您的语言',
+          firstLangSub: '之后可在设置中更改',
+          backBtn: '返回',
+          drawerSubAccount: '账户',
+          drawerSubLevel: '解剖等级',
+          drawerSubTheme: '主题',
+          drawerSubLanguage: '语言',
+          tabLevel: '等级',
+          settingsLevelHeading: '解剖等级',
+          settingsLevelDesc: '每30天可更改一次等级，需通过目标难度的8道题测试。',
+          settingsTargetLevelLabel: '目标等级',
+          startLevelTestBtn: '开始8题测试',
+          levelCooldownLocked: '还需 {days} 天才能再次更改。',
+          levelCooldownReady: '当前可更改等级。',
+          levelSameErr: '请选择与当前不同的等级。',
+          levelTestPassed: '恭喜！您通过了测试 ({c}/{t})，现为 {lvl}/10 级。',
+          levelTestFailed: '得分 {c}/{t}，需至少答对5题才能切换至 {lvl} 级。',
+          heatmapTitle4: '各领域掌握度',
+          hm_locomotor: '运动系统',
+          hm_neuro: '神经与头颈',
+          hm_visceral: '心肺与内脏',
+          hm_clinica: '分区与临床'
+        },
+        fr: {
+          firstLangTitle: 'Choisissez votre langue',
+          firstLangSub: 'Modifiable plus tard dans Paramètres',
+          backBtn: 'Retour',
+          drawerSubAccount: 'Compte',
+          drawerSubLevel: 'Niveau d’anatomie',
+          drawerSubTheme: 'Thème',
+          drawerSubLanguage: 'Langue',
+          tabLevel: 'Niveau',
+          settingsLevelHeading: 'Niveau d’anatomie',
+          settingsLevelDesc: 'Modifiable une fois tous les 30 jours en réussissant un test de 8 questions au niveau souhaité.',
+          settingsTargetLevelLabel: 'Niveau souhaité',
+          startLevelTestBtn: 'Lancer le test (8 questions)',
+          levelCooldownLocked: 'Prochain changement dans {days} jour(s).',
+          levelCooldownReady: 'Changement de niveau disponible.',
+          levelSameErr: 'Choisissez un niveau différent de l’actuel.',
+          levelTestPassed: 'Bravo ! Test réussi ({c}/{t}), vous passez au Niveau {lvl}/10.',
+          levelTestFailed: 'Score {c}/{t}. Il faut au moins 5 bonnes réponses pour passer au Niveau {lvl}.',
+          heatmapTitle4: 'Maîtrise par domaine',
+          hm_locomotor: 'Locomoteur',
+          hm_neuro: 'Neuro & Tête',
+          hm_visceral: 'Cardio & Viscéral',
+          hm_clinica: 'Régions & Clinique'
+        },
+        ja: {
+          firstLangTitle: '言語を選択してください',
+          firstLangSub: 'あとから設定で変更できます',
+          backBtn: '戻る',
+          drawerSubAccount: 'アカウント',
+          drawerSubLevel: '解剖レベル',
+          drawerSubTheme: 'テーマ',
+          drawerSubLanguage: '言語',
+          tabLevel: 'レベル',
+          settingsLevelHeading: '解剖レベル',
+          settingsLevelDesc: '30日に1回、目標レベルの8問テストに合格するとレベルを変更できます。',
+          settingsTargetLevelLabel: '希望レベル',
+          startLevelTestBtn: '8問テストを開始',
+          levelCooldownLocked: 'あと {days} 日後に変更可能です。',
+          levelCooldownReady: 'レベル変更が可能です。',
+          levelSameErr: '現在とは異なるレベルを選んでください。',
+          levelTestPassed: '合格おめでとうございます ({c}/{t})！レベル {lvl}/10 になりました。',
+          levelTestFailed: '結果 {c}/{t}。レベル {lvl} に変更するには5問以上の正解が必要です。',
+          heatmapTitle4: '分野別の習熟度',
+          hm_locomotor: '運動器',
+          hm_neuro: '神経・頭部',
+          hm_visceral: '循環器・内臓',
+          hm_clinica: '部位・臨床'
+        },
+        de: {
+          firstLangTitle: 'Wähle deine Sprache',
+          firstLangSub: 'Später in den Einstellungen änderbar',
+          backBtn: 'Zurück',
+          drawerSubAccount: 'Konto',
+          drawerSubLevel: 'Anatomie-Level',
+          drawerSubTheme: 'Design',
+          drawerSubLanguage: 'Sprache',
+          tabLevel: 'Level',
+          settingsLevelHeading: 'Anatomie-Level',
+          settingsLevelDesc: 'Alle 30 Tage änderbar, indem du einen 8-Fragen-Test auf dem neuen Niveau bestehst.',
+          settingsTargetLevelLabel: 'Gewünschtes Level',
+          startLevelTestBtn: '8-Fragen-Test starten',
+          levelCooldownLocked: 'Nächste Änderung in {days} Tag(en).',
+          levelCooldownReady: 'Level-Änderung verfügbar.',
+          levelSameErr: 'Wähle ein anderes Level als dein aktuelles.',
+          levelTestPassed: 'Glückwunsch! Bestanden ({c}/{t}) – jetzt Level {lvl}/10.',
+          levelTestFailed: 'Ergebnis {c}/{t}. Mindestens 5 richtige Antworten nötig für Level {lvl}.',
+          heatmapTitle4: 'Beherrschung nach Bereich',
+          hm_locomotor: 'Bewegungsapparat',
+          hm_neuro: 'Neuro & Kopf',
+          hm_visceral: 'Herz & Organe',
+          hm_clinica: 'Regionen & Klinik'
+        },
+        ru: {
+          firstLangTitle: 'Выберите язык',
+          firstLangSub: 'Позже можно изменить в настройках',
+          backBtn: 'Назад',
+          drawerSubAccount: 'Аккаунт',
+          drawerSubLevel: 'Уровень анатомии',
+          drawerSubTheme: 'Тема',
+          drawerSubLanguage: 'Язык',
+          tabLevel: 'Уровень',
+          settingsLevelHeading: 'Уровень анатомии',
+          settingsLevelDesc: 'Можно менять раз в 30 дней, пройдя тест из 8 вопросов выбранного уровня.',
+          settingsTargetLevelLabel: 'Желаемый уровень',
+          startLevelTestBtn: 'Пройти тест (8 вопросов)',
+          levelCooldownLocked: 'Следующая смена через {days} дн.',
+          levelCooldownReady: 'Смена уровня доступна.',
+          levelSameErr: 'Выберите уровень, отличный от текущего.',
+          levelTestPassed: 'Поздравляем! Тест пройден ({c}/{t}), теперь у вас уровень {lvl}/10.',
+          levelTestFailed: 'Результат {c}/{t}. Нужно минимум 5 верных ответов для уровня {lvl}.',
+          heatmapTitle4: 'Освоение по областям',
+          hm_locomotor: 'Опорно-двигательная',
+          hm_neuro: 'Нервная и голова',
+          hm_visceral: 'Сердце и органы',
+          hm_clinica: 'Области и клиника'
+        },
+        it: {
+          firstLangTitle: 'Scegli la tua lingua',
+          firstLangSub: 'Puoi cambiarla dopo nelle Impostazioni',
+          backBtn: 'Indietro',
+          drawerSubAccount: 'Account',
+          drawerSubLevel: 'Livello di anatomia',
+          drawerSubTheme: 'Tema',
+          drawerSubLanguage: 'Lingua',
+          tabLevel: 'Livello',
+          settingsLevelHeading: 'Livello di anatomia',
+          settingsLevelDesc: 'Puoi cambiare livello una volta ogni 30 giorni superando un test di 8 domande del nuovo livello.',
+          settingsTargetLevelLabel: 'Livello desiderato',
+          startLevelTestBtn: 'Avvia test di 8 domande',
+          levelCooldownLocked: 'Prossimo cambio tra {days} giorno/i.',
+          levelCooldownReady: 'Cambio livello disponibile.',
+          levelSameErr: 'Scegli un livello diverso da quello attuale.',
+          levelTestPassed: 'Complimenti! Test superato ({c}/{t}), ora sei al Livello {lvl}/10.',
+          levelTestFailed: 'Punteggio {c}/{t}. Servono almeno 5 risposte corrette per passare al Livello {lvl}.',
+          heatmapTitle4: 'Padronanza per aree',
+          hm_locomotor: 'Locomotore',
+          hm_neuro: 'Neuro e Testa',
+          hm_visceral: 'Cardio e Viscerale',
+          hm_clinica: 'Regioni e Clinica'
+        }
+      };
+      Object.keys(V8_I18N).forEach((code) => {
+        if (I18N[code]) Object.assign(I18N[code], V8_I18N[code]);
+      });
+
+      // --- Vista inicial de idioma al tocar Comenzar ---
+      const firstLangView = document.getElementById('firstLangView');
+      const firstLangGrid = document.getElementById('firstLangGrid');
+      const firstLangContinueBtn = document.getElementById('firstLangContinueBtn');
+
+      function renderFirstLangGrid() {
+        if (!firstLangGrid || !Array.isArray(SUPPORTED_LANGUAGES)) return;
+        firstLangGrid.innerHTML = SUPPORTED_LANGUAGES.map((l) => `
+          <button type="button" class="lang-option-btn ${l.code === currentLang ? 'active' : ''}" data-first-lang="${l.code}">
+            <span class="text-lg leading-none">${l.flag}</span>
+            <span class="text-xs font-bold truncate">${l.native}</span>
+          </button>
+        `).join('');
+        firstLangGrid.querySelectorAll('[data-first-lang]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            playAutotuneTone(440, 523.25, 0.1, 0.25, 0);
+            setAppLanguage(btn.dataset.firstLang, false);
+            renderFirstLangGrid();
+          });
+        });
+      }
+
+      function openFirstLangView() {
+        if (!firstLangView) return;
+        renderFirstLangGrid();
+        firstLangView.classList.remove('hidden');
+      }
+
+      if (firstLangContinueBtn) {
+        firstLangContinueBtn.addEventListener('click', () => {
+          playAutotuneTone(523.25, 659.25, 0.16, 0.35, 0);
+          if (firstLangView) firstLangView.classList.add('hidden');
+          anatomyView.classList.remove('hidden');
+          requestAnimationFrame(() => applyAnatomyState(anatomySlider.value, false));
+        });
+      }
+
+      // --- Selector de 4 modos integrado en Main Menu (sin overlay) ---
+      const mainMenuModesPanel = document.getElementById('mainMenuModesPanel');
+      const mainMenuModesBackBtn = document.getElementById('mainMenuModesBackBtn');
+
+      function syncInlineModesLabels() {
+        setText('#inlineModeMainTitle', t('modeMainTitle'));
+        setText('#inlineModeMainSub', t('modeMainSub'));
+        setText('#inlineModeTimerTitle', t('modeTimerTitle'));
+        setText('#inlineModeTimerSub', t('modeTimerSub'));
+        setText('#inlineModeFlashTitle', t('modeFlashTitle'));
+        const rem = typeof getFlashWeeklyRemaining === 'function' ? getFlashWeeklyRemaining() : 3;
+        setText('#inlineModeFlashSub', rem > 0 ? t('flashWeeklySub', { rem, max: FLASH_WEEKLY_MAX }) : t('flashWeeklyLimitSub', { max: FLASH_WEEKLY_MAX }));
+        setText('#inlineMode3dTitle', t('mode3dTitle'));
+        setText('#inlineMode3dSub', t('mode3dSub'));
+        setText('#mainMenuModesBackLabel', t('backBtn'));
+      }
+
+      function showInlineLessonModes() {
+        syncInlineModesLabels();
+        if (startLessonBtn) startLessonBtn.classList.add('hidden');
+        if (mainMenuModesPanel) mainMenuModesPanel.classList.remove('hidden');
+      }
+
+      function hideInlineLessonModes(withSound) {
+        if (withSound) {
+          playAutotuneTone(440.00, 392.00, 0.14, 0.34, 0);
+          if (typeof playMenuOpenSound === 'function') playMenuOpenSound();
+        }
+        if (mainMenuModesPanel) mainMenuModesPanel.classList.add('hidden');
+        if (startLessonBtn) startLessonBtn.classList.remove('hidden');
+      }
+
+      if (mainMenuModesBackBtn) {
+        mainMenuModesBackBtn.addEventListener('click', () => hideInlineLessonModes(true));
+      }
+      if (mainMenuModesPanel) {
+        mainMenuModesPanel.querySelectorAll('[data-inline-mode]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const mode = btn.dataset.inlineMode;
+            playAutotuneTone(523.25, 659.25, 0.16, 0.36, 0);
+            hideInlineLessonModes(false);
+            if (mode === 'main_route') {
+              quizState.mode = 'main_route';
+              openLessonSetup();
+            } else if (mode === 'time_attack' || mode === 'flash_lesson') {
+              launchSpecialMode(mode);
+            } else if (mode === 'models_3d') {
+              showToast(t('mode3dSoonToast'));
+            }
+          });
+        });
+      }
+
+      // --- Cambio de nivel de anatomía en Configuración (1 vez cada 30 días + test 8 preguntas) ---
+      const settingsLevelSlider = document.getElementById('settingsLevelSlider');
+      const settingsTargetLevelVal = document.getElementById('settingsTargetLevelVal');
+      const settingsCurrentLevelPill = document.getElementById('settingsCurrentLevelPill');
+      const settingsLevelCooldownMsg = document.getElementById('settingsLevelCooldownMsg');
+      const startLevelTestBtn = document.getElementById('startLevelTestBtn');
+      let pendingLevelTestTarget = null;
+
+      function getLevelUpdatedLocalKey() {
+        return 'prysma_lvl_upd_' + (currentUserProfile.userId || 'guest');
+      }
+
+      async function getLastLevelChangeIso() {
+        let iso = null;
+        const sb = await getSupabaseClient();
+        if (sb && currentUserProfile.userId && currentUserProfile.userId !== 'guest') {
+          try {
+            const { data } = await sb.from('profiles').select('level_updated_at').eq('id', currentUserProfile.userId).maybeSingle();
+            if (data && data.level_updated_at) iso = data.level_updated_at;
+          } catch (e) {}
+          if (!iso) {
+            try {
+              const { data: uData } = await sb.auth.getUser();
+              const meta = uData && uData.user && uData.user.user_metadata;
+              if (meta && meta.level_updated_at) iso = meta.level_updated_at;
+            } catch (e) {}
+          }
+        }
+        if (!iso) {
+          try { iso = localStorage.getItem(getLevelUpdatedLocalKey()); } catch (e) {}
+        }
+        return iso;
+      }
+
+      async function renderLevelSettingsPanel() {
+        const curLvl = currentUserProfile.anatomyLevel || Number(anatomySlider.value) || 5;
+        if (settingsCurrentLevelPill) settingsCurrentLevelPill.textContent = t('levelWord') + ' ' + curLvl + '/10';
+        if (settingsLevelSlider && !settingsLevelSlider.dataset.touched) {
+          settingsLevelSlider.value = String(curLvl < 10 ? curLvl + 1 : curLvl - 1);
+        }
+        if (settingsTargetLevelVal && settingsLevelSlider) {
+          settingsTargetLevelVal.textContent = settingsLevelSlider.value + ' / 10';
+        }
+        const lastIso = await getLastLevelChangeIso();
+        let daysLeft = 0;
+        if (lastIso) {
+          const diffDays = (Date.now() - new Date(lastIso).getTime()) / (1000 * 60 * 60 * 24);
+          if (diffDays < 30) daysLeft = Math.ceil(30 - diffDays);
+        }
+        if (settingsLevelCooldownMsg) {
+          settingsLevelCooldownMsg.textContent = daysLeft > 0
+            ? t('levelCooldownLocked', { days: daysLeft })
+            : t('levelCooldownReady');
+          settingsLevelCooldownMsg.style.color = daysLeft > 0 ? '#ef4444' : '#10b981';
+        }
+        if (startLevelTestBtn) {
+          startLevelTestBtn.disabled = daysLeft > 0;
+          startLevelTestBtn.style.opacity = daysLeft > 0 ? '0.5' : '1';
+        }
+      }
+
+      if (settingsLevelSlider) {
+        settingsLevelSlider.addEventListener('input', () => {
+          settingsLevelSlider.dataset.touched = '1';
+          if (settingsTargetLevelVal) settingsTargetLevelVal.textContent = settingsLevelSlider.value + ' / 10';
+        });
+      }
+
+      if (startLevelTestBtn) {
+        startLevelTestBtn.addEventListener('click', async () => {
+          const curLvl = currentUserProfile.anatomyLevel || Number(anatomySlider.value) || 5;
+          const targetLvl = Number(settingsLevelSlider ? settingsLevelSlider.value : curLvl);
+          if (targetLvl === curLvl) {
+            showToast(t('levelSameErr'));
+            return;
+          }
+          const lastIso = await getLastLevelChangeIso();
+          if (lastIso) {
+            const diffDays = (Date.now() - new Date(lastIso).getTime()) / (1000 * 60 * 60 * 24);
+            if (diffDays < 30) {
+              showToast(t('levelCooldownLocked', { days: Math.ceil(30 - diffDays) }));
+              return;
+            }
+          }
+          const all = await ensureQuestionsLoaded();
+          if (!all || all.length === 0) {
+            showToast(t('noQuestionsSupabase'));
+            return;
+          }
+          closeSettingsModal();
+          pendingLevelTestTarget = targetLvl;
+          // Construir test de 8 preguntas al nivel deseado respetando el algoritmo del usuario
+          const prevLvl = currentUserProfile.anatomyLevel;
+          currentUserProfile.anatomyLevel = targetLvl;
+          const pool = buildAdaptiveQuestionPool(all, Math.min(8, all.length), {
+            selectedSystem: 'all',
+            selectedDiff: 'all',
+            mode: 'level_test'
+          });
+          currentUserProfile.anatomyLevel = prevLvl;
+
+          quizState.mode = 'level_test';
+          quizState.selectedSystem = 'all';
+          quizState.selectedDiff = 'all';
+          quizState.selectedCount = pool.length;
+          quizState.pool = pool;
+          quizState.index = 0;
+          quizState.correctCount = 0;
+          quizState.confidentCorrectCount = 0;
+          quizState.doubtfulCount = 0;
+          quizState.wrongCount = 0;
+          quizState.answeredCount = 0;
+          quizState.timedOut = false;
+          quizState.currentStreak = 0;
+          quizState.goodStreak = 0;
+          quizState.errorStreak = 0;
+          quizState.maxStreak = 0;
+          stopTimeAttackTimer();
+          lessonSetupView.classList.add('hidden');
+          quizSummaryStage.classList.add('hidden');
+          quizSummaryStage.classList.remove('flex', 'is-celebrating');
+          quizQuestionStage.classList.remove('hidden');
+          quizView.classList.remove('hidden');
+          renderCurrentQuestion();
+          prefetchRoundTranslations(quizState.pool, currentLang);
+        });
+      }
+
+      async function handleLevelTestFinished(correct, total) {
+        const targetLvl = pendingLevelTestTarget;
+        pendingLevelTestTarget = null;
+        if (!targetLvl) return;
+        const passed = correct >= Math.min(5, Math.ceil(total * 0.6));
+        if (passed) {
+          const nowIso = new Date().toISOString();
+          currentUserProfile.anatomyLevel = targetLvl;
+          if (anatomySlider) anatomySlider.value = String(targetLvl);
+          if (drawerKnowledgeBadge) drawerKnowledgeBadge.textContent = targetLvl + '/10';
+          knowledgeProgress.points = 0;
+          knowledgeProgress.pendingState = 'none';
+          saveKnowledgeProgress();
+          try { localStorage.setItem(getLevelUpdatedLocalKey(), nowIso); } catch (e) {}
+          const sb = await getSupabaseClient();
+          if (sb) {
+            try {
+              await sb.auth.updateUser({ data: { anatomy_level: targetLvl, level_updated_at: nowIso } }).catch(() => {});
+              if (currentUserProfile.userId && currentUserProfile.userId !== 'guest') {
+                await sb.from('profiles').update({ anatomy_level: targetLvl, level_updated_at: nowIso }).eq('id', currentUserProfile.userId).catch(() => {});
+              }
+            } catch (e) {}
+          }
+          showToast(t('levelTestPassed', { c: correct, t: total, lvl: targetLvl }));
+        } else {
+          showToast(t('levelTestFailed', { c: correct, t: total, lvl: targetLvl }));
+        }
+      }
+
+      function applyV8Language() {
+        setText('#firstLangTitle', t('firstLangTitle'));
+        setText('#firstLangSub', t('firstLangSub'));
+        setText('#firstLangContinueLabel', t('continueBtn'));
+        setText('#drawerSubAccount', t('drawerSubAccount'));
+        setText('#drawerSubLevel', t('drawerSubLevel'));
+        setText('#drawerSubTheme', t('drawerSubTheme'));
+        setText('#drawerSubLanguage', t('drawerSubLanguage'));
+        setText('#tabBtnLevel', t('tabLevel'));
+        setText('#settingsLevelHeading', t('settingsLevelHeading'));
+        setText('#settingsLevelDesc', t('settingsLevelDesc'));
+        setText('#settingsTargetLevelLabel', t('settingsTargetLevelLabel'));
+        setText('#startLevelTestBtn', t('startLevelTestBtn'));
+        setText('#knowledgeHeatmapTitle', t('heatmapTitle4'));
+        syncInlineModesLabels();
       }
 
       async function setAppLanguage(langCode, persistRemote) {
@@ -12333,6 +13191,12 @@ grant execute on function public.admin_list_users() to authenticated;`;
         }
         if (knowledgeModal && knowledgeModal.classList.contains('visible')) {
           closeKnowledgeModal();
+          try { history.pushState({ prysmaExitGuard: true }, '', location.href); } catch (e) {}
+          return;
+        }
+        const inlineModes = document.getElementById('mainMenuModesPanel');
+        if (inlineModes && !inlineModes.classList.contains('hidden')) {
+          if (typeof hideInlineLessonModes === 'function') hideInlineLessonModes(true);
           try { history.pushState({ prysmaExitGuard: true }, '', location.href); } catch (e) {}
           return;
         }
