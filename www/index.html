@@ -3931,33 +3931,95 @@
        V13: LOGO DINÁMICO, SUBMENÚ CONFIG SIN CORTE, AMIGOS, LOGROS Y VIDAS
        ========================================================================= */
 
-    /* 1. Botón logo del Main Menu: giro y agrandamiento suave y dinámico al tocarlo */
+    /* 1. Botón logo del Main Menu:
+          - Desaparece girando rápido y encogiéndose (300ms)
+          - Espera 0.5s invisible
+          - Reaparece girando al revés y agrandándose 50% más rápido (200ms)
+          - Línea brillante dorada ámbar recorre el borde y queda solo un glow ámbar (sin rojo) */
     #menuDrawerBtn.menu-logo-btn {
-      transition: transform 0.52s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.42s ease, border-color 0.35s ease !important;
-      will-change: transform;
+      overflow: visible !important;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.38s ease, border-color 0.35s ease, opacity 0.2s ease !important;
+      will-change: transform, opacity;
+    }
+    #menuDrawerBtn.menu-logo-btn img {
+      border-radius: 13px;
     }
     #menuDrawerBtn.menu-logo-btn:active {
-      transform: scale(0.90) rotate(-14deg) !important;
+      transform: scale(0.92) !important;
     }
-    @keyframes logoTapDynamicOpen {
-      0%   { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
-      45%  { transform: translate3d(3px, 3px, 0) rotate(200deg) scale(1.22); }
-      100% { transform: translate3d(2px, 3px, 0) rotate(348deg) scale(1.14); }
+
+    @keyframes logoVanishSpin {
+      0%   { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); opacity: 1; }
+      100% { transform: translate3d(0, 0, 0) rotate(360deg) scale(0); opacity: 0; }
     }
-    @keyframes logoTapDynamicClose {
-      0%   { transform: translate3d(2px, 3px, 0) rotate(348deg) scale(1.14); }
-      50%  { transform: translate3d(1px, 1px, 0) rotate(160deg) scale(1.10); }
-      100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+    @keyframes logoReappearSpin {
+      0%   { transform: translate3d(2px, 3px, 0) rotate(-360deg) scale(0); opacity: 0; }
+      100% { transform: translate3d(2px, 3px, 0) rotate(0deg) scale(1.14); opacity: 1; }
     }
+    @keyframes logoCloseReturn {
+      0%   { transform: translate3d(2px, 3px, 0) rotate(0deg) scale(1.14); opacity: 1; }
+      100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); opacity: 1; }
+    }
+
+    #menuDrawerBtn.menu-logo-btn.logo-phase-vanish {
+      animation: logoVanishSpin 0.30s cubic-bezier(0.4, 0, 1, 1) forwards !important;
+      box-shadow: none !important;
+    }
+    #menuDrawerBtn.menu-logo-btn.logo-phase-hidden {
+      transform: scale(0) !important;
+      opacity: 0 !important;
+      box-shadow: none !important;
+    }
+    #menuDrawerBtn.menu-logo-btn.logo-phase-reappear {
+      animation: logoReappearSpin 0.20s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+    }
+    #menuDrawerBtn.menu-logo-btn.logo-phase-close {
+      animation: logoCloseReturn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+    }
+
+    /* Estado activo con glow dorado ámbar puro (sin rojo) */
     #menuDrawerBtn.menu-logo-btn.drawer-logo-active {
-      transform: translate3d(2px, 3px, 0) rotate(-12deg) scale(1.14) !important;
-      box-shadow: 0 12px 28px rgba(220, 38, 38, 0.28), 0 4px 12px rgba(0, 0, 0, 0.22);
+      transform: translate3d(2px, 3px, 0) rotate(0deg) scale(1.14) !important;
+      border-color: rgba(251, 191, 36, 0.85) !important;
+      box-shadow:
+        0 0 16px 3px rgba(245, 158, 11, 0.52),
+        0 0 30px 6px rgba(251, 191, 36, 0.26) !important;
     }
-    #menuDrawerBtn.menu-logo-btn.logo-spin-opening {
-      animation: logoTapDynamicOpen 0.56s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+    #menuDrawerBtn.menu-logo-btn.logo-amber-glow {
+      border-color: rgba(251, 191, 36, 0.92) !important;
+      box-shadow:
+        0 0 18px 4px rgba(245, 158, 11, 0.62),
+        0 0 34px 8px rgba(251, 191, 36, 0.32) !important;
     }
-    #menuDrawerBtn.menu-logo-btn.logo-spin-closing {
-      animation: logoTapDynamicClose 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+
+    /* Pequeña línea brillante dorada ámbar recorriendo el borde */
+    .logo-amber-trace {
+      position: absolute;
+      inset: -3px;
+      width: calc(100% + 6px);
+      height: calc(100% + 6px);
+      pointer-events: none;
+      z-index: 10;
+      opacity: 0;
+      filter: drop-shadow(0 0 5px rgba(251, 191, 36, 0.95)) drop-shadow(0 0 10px rgba(245, 158, 11, 0.85));
+    }
+    .logo-amber-trace-rect {
+      stroke: #fde68a;
+      stroke-width: 2.6;
+      stroke-linecap: round;
+      stroke-dasharray: 42 158;
+      stroke-dashoffset: 200;
+    }
+    @keyframes logoAmberTraceLoop {
+      0%   { stroke-dashoffset: 200; opacity: 1; }
+      78%  { stroke-dashoffset: 0; opacity: 1; }
+      100% { stroke-dashoffset: -24; opacity: 0; }
+    }
+    #menuDrawerBtn.logo-trace-running .logo-amber-trace {
+      opacity: 1;
+    }
+    #menuDrawerBtn.logo-trace-running .logo-amber-trace-rect {
+      animation: logoAmberTraceLoop 0.68s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
     }
 
     /* 2. Submenú Configuración: animación suave desde el 1er toque + sin línea blanca abajo */
@@ -5155,6 +5217,9 @@
           aria-label="Abrir menú"
         >
           <img src="data:image/jpeg;base64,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" alt="Prysma" />
+          <svg class="logo-amber-trace" viewBox="0 0 56 56" fill="none" aria-hidden="true">
+            <rect class="logo-amber-trace-rect" x="2" y="2" width="52" height="52" rx="15" ry="15" />
+          </svg>
         </button>
 
 
@@ -9775,9 +9840,38 @@
           drawerKnowledgeBadge.textContent = lvl + '/10';
         }
         if (menuDrawerBtn) {
-          menuDrawerBtn.classList.remove('logo-menu-animate', 'logo-spin-closing');
+          clearTimeout(window.__logoAnimT1);
+          clearTimeout(window.__logoAnimT2);
+          clearTimeout(window.__logoAnimT3);
+          clearTimeout(window.__logoAnimT4);
+          menuDrawerBtn.classList.remove(
+            'logo-menu-animate', 'drawer-logo-active', 'logo-amber-glow',
+            'logo-trace-running', 'logo-phase-vanish', 'logo-phase-hidden',
+            'logo-phase-reappear', 'logo-phase-close'
+          );
           void menuDrawerBtn.offsetWidth;
-          menuDrawerBtn.classList.add('drawer-logo-active', 'logo-spin-opening');
+          // Fase 1: gira rápido y se encoge hasta desaparecer (300ms)
+          menuDrawerBtn.classList.add('logo-phase-vanish');
+          window.__logoAnimT1 = setTimeout(() => {
+            menuDrawerBtn.classList.remove('logo-phase-vanish');
+            menuDrawerBtn.classList.add('logo-phase-hidden');
+            // Pausa de 0.5s invisible -> Fase 2: gira al revés y se agranda 50% más rápido (200ms)
+            window.__logoAnimT2 = setTimeout(() => {
+              if (!sideDrawer || !sideDrawer.classList.contains('open')) return;
+              menuDrawerBtn.classList.remove('logo-phase-hidden');
+              void menuDrawerBtn.offsetWidth;
+              menuDrawerBtn.classList.add('logo-phase-reappear');
+              // Al terminar de agrandarse (200ms): traza dorada ámbar por el borde y queda el glow
+              window.__logoAnimT3 = setTimeout(() => {
+                if (!sideDrawer || !sideDrawer.classList.contains('open')) return;
+                menuDrawerBtn.classList.remove('logo-phase-reappear');
+                menuDrawerBtn.classList.add('drawer-logo-active', 'logo-amber-glow', 'logo-trace-running');
+                window.__logoAnimT4 = setTimeout(() => {
+                  menuDrawerBtn.classList.remove('logo-trace-running');
+                }, 700);
+              }, 200);
+            }, 500);
+          }, 300);
         }
         sideDrawerOverlay.classList.add('visible');
         sideDrawerOverlay.setAttribute('aria-hidden', 'false');
@@ -9791,11 +9885,21 @@
         sideDrawer.classList.remove('open');
         sideDrawer.setAttribute('aria-hidden', 'true');
         if (menuDrawerBtn) {
-          const wasActive = menuDrawerBtn.classList.contains('drawer-logo-active');
-          menuDrawerBtn.classList.remove('drawer-logo-active', 'logo-spin-opening');
+          clearTimeout(window.__logoAnimT1);
+          clearTimeout(window.__logoAnimT2);
+          clearTimeout(window.__logoAnimT3);
+          clearTimeout(window.__logoAnimT4);
+          const wasActive = menuDrawerBtn.classList.contains('drawer-logo-active')
+            || menuDrawerBtn.classList.contains('logo-phase-vanish')
+            || menuDrawerBtn.classList.contains('logo-phase-hidden')
+            || menuDrawerBtn.classList.contains('logo-phase-reappear');
+          menuDrawerBtn.classList.remove(
+            'drawer-logo-active', 'logo-amber-glow', 'logo-trace-running',
+            'logo-phase-vanish', 'logo-phase-hidden', 'logo-phase-reappear', 'logo-phase-close'
+          );
           if (wasActive) {
             void menuDrawerBtn.offsetWidth;
-            menuDrawerBtn.classList.add('logo-spin-closing');
+            menuDrawerBtn.classList.add('logo-phase-close');
           }
         }
         const sub = document.getElementById('drawerConfigSubmenu');
@@ -14728,10 +14832,8 @@ grant execute on function public.admin_list_users() to authenticated;`;
         menuDrawerBtn.addEventListener('animationend', (ev) => {
           if (ev.animationName === 'menuRiseTopItem') {
             menuDrawerBtn.classList.remove('logo-menu-animate');
-          } else if (ev.animationName === 'logoTapDynamicOpen') {
-            menuDrawerBtn.classList.remove('logo-spin-opening');
-          } else if (ev.animationName === 'logoTapDynamicClose') {
-            menuDrawerBtn.classList.remove('logo-spin-closing');
+          } else if (ev.animationName === 'logoCloseReturn') {
+            menuDrawerBtn.classList.remove('logo-phase-close');
           }
         });
       }
