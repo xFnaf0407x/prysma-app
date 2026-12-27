@@ -3932,20 +3932,16 @@
        ========================================================================= */
 
     /* 1. Botón logo del Main Menu:
-          - Desaparece girando rápido y encogiéndose (300ms)
-          - Espera 0.5s invisible
-          - Reaparece girando al revés y agrandándose 50% más rápido (200ms)
-          - Línea brillante dorada ámbar recorre el borde y queda solo un glow ámbar (sin rojo) */
+          - Abrir: desaparece en 0.15s -> espera 0.5s -> reaparece al revés en 0.10s (50% más rápido) -> línea dorada ámbar + glow
+          - Cerrar: exactamente la misma animación en reversa (0.15s -> 0.5s -> 0.10s) hasta tamaño normal
+          - Sin transition en transform para eliminar cualquier salto o movimiento raro al fijar el glow */
     #menuDrawerBtn.menu-logo-btn {
       overflow: visible !important;
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.38s ease, border-color 0.35s ease, opacity 0.2s ease !important;
+      transition: box-shadow 0.35s ease, border-color 0.35s ease !important;
       will-change: transform, opacity;
     }
     #menuDrawerBtn.menu-logo-btn img {
       border-radius: 13px;
-    }
-    #menuDrawerBtn.menu-logo-btn:active {
-      transform: scale(0.92) !important;
     }
 
     @keyframes logoVanishSpin {
@@ -3956,28 +3952,41 @@
       0%   { transform: translate3d(2px, 3px, 0) rotate(-360deg) scale(0); opacity: 0; }
       100% { transform: translate3d(2px, 3px, 0) rotate(0deg) scale(1.14); opacity: 1; }
     }
-    @keyframes logoCloseReturn {
+    @keyframes logoCloseVanishSpin {
       0%   { transform: translate3d(2px, 3px, 0) rotate(0deg) scale(1.14); opacity: 1; }
+      100% { transform: translate3d(2px, 3px, 0) rotate(-360deg) scale(0); opacity: 0; }
+    }
+    @keyframes logoCloseReappearSpin {
+      0%   { transform: translate3d(0, 0, 0) rotate(360deg) scale(0); opacity: 0; }
       100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); opacity: 1; }
     }
 
     #menuDrawerBtn.menu-logo-btn.logo-phase-vanish {
-      animation: logoVanishSpin 0.30s cubic-bezier(0.4, 0, 1, 1) forwards !important;
+      animation: logoVanishSpin 0.15s cubic-bezier(0.4, 0, 1, 1) forwards !important;
       box-shadow: none !important;
     }
     #menuDrawerBtn.menu-logo-btn.logo-phase-hidden {
-      transform: scale(0) !important;
+      transform: translate3d(2px, 3px, 0) scale(0) !important;
       opacity: 0 !important;
       box-shadow: none !important;
     }
     #menuDrawerBtn.menu-logo-btn.logo-phase-reappear {
-      animation: logoReappearSpin 0.20s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+      animation: logoReappearSpin 0.10s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
     }
-    #menuDrawerBtn.menu-logo-btn.logo-phase-close {
-      animation: logoCloseReturn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+    #menuDrawerBtn.menu-logo-btn.logo-phase-close-vanish {
+      animation: logoCloseVanishSpin 0.15s cubic-bezier(0.4, 0, 1, 1) forwards !important;
+      box-shadow: none !important;
+    }
+    #menuDrawerBtn.menu-logo-btn.logo-phase-close-hidden {
+      transform: translate3d(0, 0, 0) scale(0) !important;
+      opacity: 0 !important;
+      box-shadow: none !important;
+    }
+    #menuDrawerBtn.menu-logo-btn.logo-phase-close-reappear {
+      animation: logoCloseReappearSpin 0.10s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
     }
 
-    /* Estado activo con glow dorado ámbar puro (sin rojo) */
+    /* Estado activo con glow dorado ámbar puro (sin rojo) y transform idéntico al final de logoReappearSpin */
     #menuDrawerBtn.menu-logo-btn.drawer-logo-active {
       transform: translate3d(2px, 3px, 0) rotate(0deg) scale(1.14) !important;
       border-color: rgba(251, 191, 36, 0.85) !important;
@@ -9845,33 +9854,33 @@
           clearTimeout(window.__logoAnimT3);
           clearTimeout(window.__logoAnimT4);
           menuDrawerBtn.classList.remove(
-            'logo-menu-animate', 'drawer-logo-active', 'logo-amber-glow',
-            'logo-trace-running', 'logo-phase-vanish', 'logo-phase-hidden',
-            'logo-phase-reappear', 'logo-phase-close'
+            'logo-menu-animate', 'drawer-logo-active', 'logo-amber-glow', 'logo-trace-running',
+            'logo-phase-vanish', 'logo-phase-hidden', 'logo-phase-reappear',
+            'logo-phase-close-vanish', 'logo-phase-close-hidden', 'logo-phase-close-reappear'
           );
           void menuDrawerBtn.offsetWidth;
-          // Fase 1: gira rápido y se encoge hasta desaparecer (300ms)
+          // Fase 1: desaparece girando rápido en 0.15s (150ms)
           menuDrawerBtn.classList.add('logo-phase-vanish');
           window.__logoAnimT1 = setTimeout(() => {
             menuDrawerBtn.classList.remove('logo-phase-vanish');
             menuDrawerBtn.classList.add('logo-phase-hidden');
-            // Pausa de 0.5s invisible -> Fase 2: gira al revés y se agranda 50% más rápido (200ms)
+            // Pausa de 0.5s invisible -> Fase 2: reaparece girando al revés 50% más rápido (100ms)
             window.__logoAnimT2 = setTimeout(() => {
               if (!sideDrawer || !sideDrawer.classList.contains('open')) return;
               menuDrawerBtn.classList.remove('logo-phase-hidden');
               void menuDrawerBtn.offsetWidth;
               menuDrawerBtn.classList.add('logo-phase-reappear');
-              // Al terminar de agrandarse (200ms): traza dorada ámbar por el borde y queda el glow
+              // Al quedar grande (100ms): fijar drawer-logo-active ANTES de quitar la animación (cero saltos) + traza dorada
               window.__logoAnimT3 = setTimeout(() => {
                 if (!sideDrawer || !sideDrawer.classList.contains('open')) return;
-                menuDrawerBtn.classList.remove('logo-phase-reappear');
                 menuDrawerBtn.classList.add('drawer-logo-active', 'logo-amber-glow', 'logo-trace-running');
+                menuDrawerBtn.classList.remove('logo-phase-reappear');
                 window.__logoAnimT4 = setTimeout(() => {
                   menuDrawerBtn.classList.remove('logo-trace-running');
                 }, 700);
-              }, 200);
+              }, 105);
             }, 500);
-          }, 300);
+          }, 150);
         }
         sideDrawerOverlay.classList.add('visible');
         sideDrawerOverlay.setAttribute('aria-hidden', 'false');
@@ -9895,11 +9904,26 @@
             || menuDrawerBtn.classList.contains('logo-phase-reappear');
           menuDrawerBtn.classList.remove(
             'drawer-logo-active', 'logo-amber-glow', 'logo-trace-running',
-            'logo-phase-vanish', 'logo-phase-hidden', 'logo-phase-reappear', 'logo-phase-close'
+            'logo-phase-vanish', 'logo-phase-hidden', 'logo-phase-reappear',
+            'logo-phase-close-vanish', 'logo-phase-close-hidden', 'logo-phase-close-reappear'
           );
           if (wasActive) {
             void menuDrawerBtn.offsetWidth;
-            menuDrawerBtn.classList.add('logo-phase-close');
+            // Misma animación en reversa al cerrar: 0.15s desaparece -> 0.5s espera -> 0.10s reaparece normal
+            menuDrawerBtn.classList.add('logo-phase-close-vanish');
+            window.__logoAnimT1 = setTimeout(() => {
+              menuDrawerBtn.classList.remove('logo-phase-close-vanish');
+              menuDrawerBtn.classList.add('logo-phase-close-hidden');
+              window.__logoAnimT2 = setTimeout(() => {
+                if (sideDrawer && sideDrawer.classList.contains('open')) return;
+                menuDrawerBtn.classList.remove('logo-phase-close-hidden');
+                void menuDrawerBtn.offsetWidth;
+                menuDrawerBtn.classList.add('logo-phase-close-reappear');
+                window.__logoAnimT3 = setTimeout(() => {
+                  menuDrawerBtn.classList.remove('logo-phase-close-reappear');
+                }, 105);
+              }, 500);
+            }, 150);
           }
         }
         const sub = document.getElementById('drawerConfigSubmenu');
