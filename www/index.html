@@ -21,1012 +21,6 @@
         document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
       } catch (e) {}
 
-      // =========================================================================
-      // V13: SISTEMA DE VIDAS (5 MÁX, -1 POR FALLO, +1 CADA 10 MIN), AMIGOS (SUPABASE) Y LOGROS
-      // =========================================================================
-      (function initPrysmaV13Systems() {
-        const MAX_LIVES = 5;
-        const RECHARGE_MS = 10 * 60 * 1000; // 10 minutos por vida
-
-        const quizLivesPill = document.getElementById('quizLivesPill');
-        const quizHeartIcon = document.getElementById('quizHeartIcon');
-        const quizHeartPulseRing = document.getElementById('quizHeartPulseRing');
-        const quizLivesCount = document.getElementById('quizLivesCount');
-        const quizLivesTimer = document.getElementById('quizLivesTimer');
-        const noLivesModal = document.getElementById('noLivesModal');
-        const noLivesCountdownText = document.getElementById('noLivesCountdownText');
-        const noLivesCloseBtn = document.getElementById('noLivesCloseBtn');
-
-        function getLivesStorageKey() {
-          const uid = (typeof currentUserProfile !== 'undefined' && currentUserProfile && currentUserProfile.userId) ? currentUserProfile.userId : 'guest';
-          return 'prysma_lives_v1_' + uid;
-        }
-
-        function loadLivesState() {
-          let state = { lives: MAX_LIVES, lastRechargeAt: Date.now() };
-          try {
-            const raw = localStorage.getItem(getLivesStorageKey());
-            if (raw) {
-              const parsed = JSON.parse(raw);
-              if (typeof parsed.lives === 'number') {
-                state.lives = Math.max(0, Math.min(MAX_LIVES, parsed.lives));
-                state.lastRechargeAt = Number(parsed.lastRechargeAt) || Date.now();
-              }
-            }
-          } catch (e) {}
-          return reconcileLives(state);
-        }
-
-        function saveLivesState(state) {
-          try {
-            localStorage.setItem(getLivesStorageKey(), JSON.stringify(state));
-          } catch (e) {}
-          if (typeof getSupabaseClient === 'function') {
-            getSupabaseClient().then((sb) => {
-              if (!sb) return;
-              sb.auth.updateUser({ data: { prysma_lives: state } }).catch(() => {});
-            }).catch(() => {});
-          }
-        }
-
-        function reconcileLives(state) {
-          const now = Date.now();
-          if (state.lives >= MAX_LIVES) {
-            state.lives = MAX_LIVES;
-            state.lastRechargeAt = now;
-            return state;
-          }
-          const elapsed = Math.max(0, now - (state.lastRechargeAt || now));
-          const gained = Math.floor(elapsed / RECHARGE_MS);
-          if (gained > 0) {
-            state.lives = Math.min(MAX_LIVES, state.lives + gained);
-            state.lastRechargeAt = state.lives >= MAX_LIVES ? now : (state.lastRechargeAt + gained * RECHARGE_MS);
-            saveLivesState(state);
-          }
-          return state;
-        }
-
-        function formatMMSS(ms) {
-          const totalSec = Math.max(0, Math.ceil(ms / 1000));
-          const m = Math.floor(totalSec / 60);
-          const s = totalSec % 60;
-          return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
-        }
-
-        let livesState = loadLivesState();
-
-        function renderLivesUI() {
-          livesState = reconcileLives(livesState);
-          if (quizLivesCount) quizLivesCount.textContent = String(livesState.lives);
-          const remainingMs = livesState.lives < MAX_LIVES
-            ? Math.max(0, RECHARGE_MS - (Date.now() - livesState.lastRechargeAt))
-            : 0;
-          const mmss = formatMMSS(remainingMs);
-          if (quizLivesTimer) {
-            if (livesState.lives < MAX_LIVES) {
-              quizLivesTimer.textContent = mmss;
-              quizLivesTimer.classList.remove('hidden');
-            } else {
-              quizLivesTimer.classList.add('hidden');
-            }
-          }
-          if (noLivesCountdownText) {
-            noLivesCountdownText.textContent = livesState.lives > 0 ? '¡Lista!' : mmss;
-          }
-        }
-
-        function triggerWrongEffects() {
-          // 1. Vibración del celular (Web Vibration API + Capacitor Haptics si existe)
-          try {
-            if (navigator && typeof navigator.vibrate === 'function') {
-              navigator.vibrate([55, 35, 85]);
-            }
-          } catch (e) {}
-          try {
-            if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Haptics) {
-              const H = window.Capacitor.Plugins.Haptics;
-              if (typeof H.vibrate === 'function') H.vibrate({ duration: 150 });
-              else if (typeof H.impact === 'function') H.impact({ style: 'HEAVY' });
-            }
-          } catch (e) {}
-
-          // 2. Vibración del corazón + pulso rojo
-          if (quizHeartIcon) {
-            quizHeartIcon.classList.remove('heart-vibrate');
-            void quizHeartIcon.offsetWidth;
-            quizHeartIcon.classList.add('heart-vibrate');
-          }
-          if (quizHeartPulseRing) {
-            quizHeartPulseRing.classList.remove('heart-red-pulse');
-            void quizHeartPulseRing.offsetWidth;
-            quizHeartPulseRing.classList.add('heart-red-pulse');
-          }
-          if (quizLivesPill) {
-            quizLivesPill.classList.remove('pill-red-flash');
-            void quizLivesPill.offsetWidth;
-            quizLivesPill.classList.add('pill-red-flash');
-          }
-
-          // 3. Ligero movimiento de temblor en la pantalla
-          if (quizView) {
-            quizView.classList.remove('quiz-screen-shake');
-            void quizView.offsetWidth;
-            quizView.classList.add('quiz-screen-shake');
-          }
-        }
-
-        function openNoLivesModal() {
-          renderLivesUI();
-          if (noLivesModal) {
-            noLivesModal.classList.add('visible');
-            noLivesModal.setAttribute('aria-hidden', 'false');
-          }
-        }
-
-        function closeNoLivesModal() {
-          if (noLivesModal) {
-            noLivesModal.classList.remove('visible');
-            noLivesModal.setAttribute('aria-hidden', 'true');
-          }
-          if (quizView && !quizView.classList.contains('hidden')) {
-            if (typeof stopQuizTimer === 'function') stopQuizTimer();
-            quizView.classList.add('hidden');
-          }
-          if (lessonSetupView && !lessonSetupView.classList.contains('hidden')) {
-            lessonSetupView.classList.add('hidden');
-          }
-        }
-
-        if (noLivesCloseBtn) {
-          noLivesCloseBtn.addEventListener('click', () => {
-            if (typeof playAutotuneTone === 'function') playAutotuneTone(392, 330, 0.12, 0.3, 0);
-            closeNoLivesModal();
-          });
-        }
-        if (noLivesModal) {
-          noLivesModal.addEventListener('pointerdown', (e) => {
-            if (e.target === noLivesModal) closeNoLivesModal();
-          });
-        }
-
-        window.prysmaGetLives = function () {
-          livesState = reconcileLives(livesState);
-          return livesState.lives;
-        };
-        window.prysmaOpenNoLivesModal = openNoLivesModal;
-        window.prysmaCheckLivesBeforeStart = function () {
-          livesState = loadLivesState();
-          renderLivesUI();
-          if (livesState.lives <= 0) {
-            openNoLivesModal();
-            return false;
-          }
-          return true;
-        };
-        window.prysmaLoseOneLife = function () {
-          livesState = reconcileLives(livesState);
-          const wasFull = livesState.lives >= MAX_LIVES;
-          livesState.lives = Math.max(0, livesState.lives - 1);
-          if (wasFull && livesState.lives < MAX_LIVES) {
-            livesState.lastRechargeAt = Date.now();
-          }
-          saveLivesState(livesState);
-          renderLivesUI();
-          triggerWrongEffects();
-        };
-
-        renderLivesUI();
-        setInterval(renderLivesUI, 1000);
-
-        // =====================================================================
-        // AMIGOS (RESGUARDADO EN SUPABASE + BUSCAR USUARIOS)
-        // =====================================================================
-        const openFriendsBtn = document.getElementById('openFriendsBtn');
-        const openSearchUsersFromProfileBtn = document.getElementById('openSearchUsersFromProfileBtn');
-        const friendsModal = document.getElementById('friendsModal');
-        const closeFriendsModalBtn = document.getElementById('closeFriendsModalBtn');
-        const friendsTabListBtn = document.getElementById('friendsTabListBtn');
-        const friendsTabSearchBtn = document.getElementById('friendsTabSearchBtn');
-        const friendsPanelList = document.getElementById('friendsPanelList');
-        const friendsPanelSearch = document.getElementById('friendsPanelSearch');
-        const friendsListStatus = document.getElementById('friendsListStatus');
-        const friendsListContainer = document.getElementById('friendsListContainer');
-        const friendsCountBadge = document.getElementById('friendsCountBadge');
-        const friendsSearchInput = document.getElementById('friendsSearchInput');
-        const friendsSearchStatus = document.getElementById('friendsSearchStatus');
-        const friendsSearchResults = document.getElementById('friendsSearchResults');
-
-        function getLocalFriendsKey() {
-          const uid = (typeof currentUserProfile !== 'undefined' && currentUserProfile && currentUserProfile.userId) ? currentUserProfile.userId : 'guest';
-          return 'prysma_friends_v1_' + uid;
-        }
-
-        function getLocalFriendsList() {
-          try {
-            const raw = localStorage.getItem(getLocalFriendsKey());
-            const arr = raw ? JSON.parse(raw) : [];
-            return Array.isArray(arr) ? arr : [];
-          } catch (e) {
-            return [];
-          }
-        }
-
-        function setLocalFriendsList(list) {
-          try {
-            localStorage.setItem(getLocalFriendsKey(), JSON.stringify(Array.isArray(list) ? list : []));
-          } catch (e) {}
-        }
-
-        let cachedFriends = getLocalFriendsList();
-
-        async function fetchFriendsFromSupabase() {
-          const me = (typeof currentUserProfile !== 'undefined' && currentUserProfile && currentUserProfile.userId) ? String(currentUserProfile.userId) : 'guest';
-          let localList = getLocalFriendsList();
-          if (typeof getSupabaseClient !== 'function' || me === 'guest') {
-            cachedFriends = localList;
-            return cachedFriends;
-          }
-          const sb = await getSupabaseClient();
-          if (!sb) {
-            cachedFriends = localList;
-            return cachedFriends;
-          }
-          try {
-            let friendIds = [];
-            const resFriends = await sb.from('user_friends').select('friend_id').eq('user_id', me);
-            if (!resFriends.error && Array.isArray(resFriends.data)) {
-              friendIds = resFriends.data.map((r) => String(r.friend_id));
-            } else {
-              const resFollows = await sb.from('user_follows').select('following_id').eq('follower_id', me);
-              if (!resFollows.error && Array.isArray(resFollows.data)) {
-                friendIds = resFollows.data.map((r) => String(r.following_id));
-              }
-            }
-            if (friendIds.length > 0) {
-              const profRes = await sb.from('profiles')
-                .select('id, username, anatomy_level, avatar_type, avatar_value, bio')
-                .in('id', friendIds);
-              if (!profRes.error && Array.isArray(profRes.data)) {
-                cachedFriends = profRes.data.map((p) => ({
-                  id: String(p.id),
-                  username: p.username || 'usuario',
-                  anatomy_level: Number(p.anatomy_level) || 5,
-                  avatar_type: p.avatar_type || 'preset',
-                  avatar_value: p.avatar_value || 'brain',
-                  bio: p.bio || ''
-                }));
-                setLocalFriendsList(cachedFriends);
-                return cachedFriends;
-              }
-            } else if (!resFriends.error) {
-              cachedFriends = [];
-              setLocalFriendsList([]);
-              return cachedFriends;
-            }
-          } catch (e) {}
-          cachedFriends = localList;
-          return cachedFriends;
-        }
-
-        async function addOrRemoveFriend(profileObj) {
-          if (!profileObj || !profileObj.id) return false;
-          const me = (typeof currentUserProfile !== 'undefined' && currentUserProfile && currentUserProfile.userId) ? String(currentUserProfile.userId) : 'guest';
-          const fid = String(profileObj.id);
-          if (fid === me) return false;
-
-          const exists = cachedFriends.some((f) => String(f.id) === fid);
-          if (exists) {
-            cachedFriends = cachedFriends.filter((f) => String(f.id) !== fid);
-          } else {
-            cachedFriends.unshift({
-              id: fid,
-              username: profileObj.username || 'usuario',
-              anatomy_level: Number(profileObj.anatomy_level) || 5,
-              avatar_type: profileObj.avatar_type || 'preset',
-              avatar_value: profileObj.avatar_value || 'brain',
-              bio: profileObj.bio || ''
-            });
-          }
-          setLocalFriendsList(cachedFriends);
-
-          if (typeof getSupabaseClient === 'function' && me !== 'guest') {
-            const sb = await getSupabaseClient();
-            if (sb) {
-              try {
-                if (!exists) {
-                  const ins = await sb.from('user_friends').insert({ user_id: me, friend_id: fid });
-                  if (ins && ins.error) {
-                    await sb.from('user_follows').insert({ follower_id: me, following_id: fid }).catch(() => {});
-                  }
-                } else {
-                  const del = await sb.from('user_friends').delete().eq('user_id', me).eq('friend_id', fid);
-                  if (del && del.error) {
-                    await sb.from('user_follows').delete().eq('follower_id', me).eq('following_id', fid).catch(() => {});
-                  }
-                }
-              } catch (e) {}
-            }
-          }
-          if (typeof showToast === 'function') {
-            showToast(exists
-              ? ('Eliminaste a @' + (profileObj.username || 'usuario') + ' de tus amigos')
-              : ('Agregaste a @' + (profileObj.username || 'usuario') + ' a tus amigos'));
-          }
-          renderFriendsListUI();
-          return !exists;
-        }
-
-        function renderFriendsListUI() {
-          if (friendsCountBadge) friendsCountBadge.textContent = String(cachedFriends.length);
-          if (!friendsListContainer || !friendsListStatus) return;
-          friendsListContainer.innerHTML = '';
-          if (cachedFriends.length === 0) {
-            friendsListStatus.textContent = 'Aún no tienes amigos agregados. Usa la pestaña «Buscar usuarios» para añadir colegas.';
-            friendsListStatus.classList.remove('hidden');
-            return;
-          }
-          friendsListStatus.classList.add('hidden');
-          cachedFriends.forEach((f) => {
-            const row = document.createElement('div');
-            row.className = 'friend-row-card';
-            const av = document.createElement('div');
-            av.className = 'w-10 h-10 rounded-full overflow-hidden flex items-center justify-center bg-slate-200 dark:bg-white/10 shrink-0';
-            if (typeof renderAvatarContent === 'function') {
-              renderAvatarContent(av, f.avatar_type || 'preset', f.avatar_value || 'brain', true);
-            }
-            const info = document.createElement('div');
-            info.className = 'flex-1 min-w-0 cursor-pointer';
-            info.innerHTML = '<div class="text-sm font-extrabold truncate">@' + String(f.username || 'usuario').replace(/</g, '&lt;') + '</div>'
-              + '<div class="text-[11px] opacity-70">Nivel ' + (Number(f.anatomy_level) || 5) + '/10</div>';
-            info.addEventListener('click', () => {
-              closeFriendsModal();
-              if (typeof openUserProfileModal === 'function') openUserProfileModal(f);
-            });
-            const rmBtn = document.createElement('button');
-            rmBtn.type = 'button';
-            rmBtn.className = 'friend-remove-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold shrink-0';
-            rmBtn.textContent = 'Quitar';
-            rmBtn.addEventListener('click', (ev) => {
-              ev.stopPropagation();
-              if (typeof playAutotuneTone === 'function') playAutotuneTone(349, 293, 0.12, 0.25, 0);
-              addOrRemoveFriend(f);
-            });
-            row.appendChild(av);
-            row.appendChild(info);
-            row.appendChild(rmBtn);
-            friendsListContainer.appendChild(row);
-          });
-        }
-
-        let friendsSearchDebounce = null;
-        async function runFriendsSearch(queryText) {
-          const q = String(queryText || '').trim().replace(/^@+/, '');
-          if (!friendsSearchResults || !friendsSearchStatus) return;
-          friendsSearchResults.innerHTML = '';
-          if (q.length < 2) {
-            friendsSearchStatus.textContent = 'Escribe al menos 2 letras para buscar usuarios.';
-            return;
-          }
-          friendsSearchStatus.textContent = 'Buscando usuarios...';
-          const me = (typeof currentUserProfile !== 'undefined' && currentUserProfile && currentUserProfile.userId) ? String(currentUserProfile.userId) : 'guest';
-          let matches = [];
-          if (typeof getSupabaseClient === 'function') {
-            const sb = await getSupabaseClient();
-            if (sb) {
-              try {
-                const res = await sb.from('profiles')
-                  .select('id, username, anatomy_level, avatar_type, avatar_value, bio')
-                  .ilike('username', '%' + q + '%')
-                  .limit(15);
-                if (!res.error && Array.isArray(res.data)) {
-                  matches = res.data.filter((p) => String(p.id) !== me);
-                }
-              } catch (e) {}
-            }
-          }
-          if (matches.length === 0) {
-            friendsSearchStatus.textContent = 'No se encontraron usuarios con «' + q + '».';
-            return;
-          }
-          friendsSearchStatus.textContent = matches.length + ' usuario(s) encontrado(s):';
-          matches.forEach((u) => {
-            const isFriend = cachedFriends.some((f) => String(f.id) === String(u.id));
-            const row = document.createElement('div');
-            row.className = 'friend-row-card';
-            const av = document.createElement('div');
-            av.className = 'w-10 h-10 rounded-full overflow-hidden flex items-center justify-center bg-slate-200 dark:bg-white/10 shrink-0';
-            if (typeof renderAvatarContent === 'function') {
-              renderAvatarContent(av, u.avatar_type || 'preset', u.avatar_value || 'brain', true);
-            }
-            const info = document.createElement('div');
-            info.className = 'flex-1 min-w-0 cursor-pointer';
-            info.innerHTML = '<div class="text-sm font-extrabold truncate">@' + String(u.username || 'usuario').replace(/</g, '&lt;') + '</div>'
-              + '<div class="text-[11px] opacity-70">Nivel ' + (Number(u.anatomy_level) || 5) + '/10</div>';
-            info.addEventListener('click', () => {
-              closeFriendsModal();
-              if (typeof openUserProfileModal === 'function') openUserProfileModal(u);
-            });
-            const actionBtn = document.createElement('button');
-            actionBtn.type = 'button';
-            actionBtn.className = (isFriend ? 'friend-remove-btn' : 'friend-add-btn') + ' px-3 py-1.5 rounded-xl text-[11px] font-bold shrink-0';
-            actionBtn.textContent = isFriend ? 'Amigo ✓' : '+ Agregar';
-            actionBtn.addEventListener('click', async (ev) => {
-              ev.stopPropagation();
-              if (typeof playAutotuneTone === 'function') playAutotuneTone(493, 587, 0.12, 0.28, 0);
-              const nowFriend = await addOrRemoveFriend(u);
-              actionBtn.className = (nowFriend ? 'friend-remove-btn' : 'friend-add-btn') + ' px-3 py-1.5 rounded-xl text-[11px] font-bold shrink-0';
-              actionBtn.textContent = nowFriend ? 'Amigo ✓' : '+ Agregar';
-            });
-            row.appendChild(av);
-            row.appendChild(info);
-            row.appendChild(actionBtn);
-            friendsSearchResults.appendChild(row);
-          });
-        }
-
-        function switchFriendsTab(tab) {
-          const isList = tab === 'list';
-          if (friendsTabListBtn) {
-            friendsTabListBtn.classList.toggle('active', isList);
-            friendsTabListBtn.setAttribute('aria-selected', String(isList));
-          }
-          if (friendsTabSearchBtn) {
-            friendsTabSearchBtn.classList.toggle('active', !isList);
-            friendsTabSearchBtn.setAttribute('aria-selected', String(!isList));
-          }
-          if (friendsPanelList) friendsPanelList.classList.toggle('hidden', !isList);
-          if (friendsPanelSearch) friendsPanelSearch.classList.toggle('hidden', isList);
-          if (!isList && friendsSearchInput) {
-            setTimeout(() => friendsSearchInput.focus(), 100);
-          }
-        }
-
-        async function openFriendsModal(initialTab) {
-          if (profilePopover) {
-            profilePopover.classList.remove('visible');
-            profilePopover.setAttribute('aria-hidden', 'true');
-          }
-          if (typeof closeUserProfileModal === 'function') closeUserProfileModal();
-          switchFriendsTab(initialTab === 'search' ? 'search' : 'list');
-          if (friendsModal) {
-            friendsModal.classList.add('visible');
-            friendsModal.setAttribute('aria-hidden', 'false');
-          }
-          renderFriendsListUI();
-          await fetchFriendsFromSupabase();
-          renderFriendsListUI();
-        }
-
-        function closeFriendsModal() {
-          if (friendsModal) {
-            friendsModal.classList.remove('visible');
-            friendsModal.setAttribute('aria-hidden', 'true');
-          }
-        }
-
-        if (openFriendsBtn) {
-          openFriendsBtn.addEventListener('click', () => {
-            if (typeof playAutotuneTone === 'function') playAutotuneTone(440, 523.25, 0.12, 0.3, 0);
-            openFriendsModal('list');
-          });
-        }
-        if (openSearchUsersFromProfileBtn) {
-          openSearchUsersFromProfileBtn.addEventListener('click', () => {
-            if (typeof playAutotuneTone === 'function') playAutotuneTone(440, 523.25, 0.12, 0.3, 0);
-            openFriendsModal('search');
-          });
-        }
-        if (closeFriendsModalBtn) closeFriendsModalBtn.addEventListener('click', closeFriendsModal);
-        if (friendsModal) {
-          friendsModal.addEventListener('pointerdown', (e) => {
-            if (e.target === friendsModal) closeFriendsModal();
-          });
-        }
-        if (friendsTabListBtn) friendsTabListBtn.addEventListener('click', () => switchFriendsTab('list'));
-        if (friendsTabSearchBtn) friendsTabSearchBtn.addEventListener('click', () => switchFriendsTab('search'));
-        if (friendsSearchInput) {
-          friendsSearchInput.addEventListener('input', () => {
-            clearTimeout(friendsSearchDebounce);
-            friendsSearchDebounce = setTimeout(() => runFriendsSearch(friendsSearchInput.value), 260);
-          });
-        }
-
-        // =====================================================================
-        // LOGROS DEL USUARIO
-        // =====================================================================
-        const openAchievementsBtn = document.getElementById('openAchievementsBtn');
-        const achievementsModal = document.getElementById('achievementsModal');
-        const closeAchievementsModalBtn = document.getElementById('closeAchievementsModalBtn');
-        const achievementsSummaryText = document.getElementById('achievementsSummaryText');
-        const achievementsProgressFill = document.getElementById('achievementsProgressFill');
-        const achievementsList = document.getElementById('achievementsList');
-
-        function computeUserAchievements() {
-          const hist = (typeof knowledgeProgress !== 'undefined' && knowledgeProgress && Array.isArray(knowledgeProgress.history))
-            ? knowledgeProgress.history : [];
-          const streak = (typeof currentStreakData !== 'undefined' && currentStreakData)
-            ? (Number(currentStreakData.streak) || 0) : 0;
-          const level = (typeof currentUserProfile !== 'undefined' && currentUserProfile)
-            ? (Number(currentUserProfile.anatomyLevel) || 1) : 1;
-          const friendsCount = cachedFriends.length;
-          const completedLessons = hist.length;
-          const hasPerfect = hist.some((h) => Number(h.correct) > 0 && Number(h.wrong) === 0);
-          const hasTimeAttack = hist.some((h) => h.type === 'time_attack');
-          const hasFlash = hist.some((h) => h.type === 'flash_lesson');
-
-          return [
-            { id: 'first_lesson', icon: '🩺', title: 'Primer Diagnóstico', desc: 'Completa tu primera lección en Prysma.', unlocked: completedLessons >= 1, progress: Math.min(1, completedLessons) + '/1' },
-            { id: 'five_lessons', icon: '📚', title: 'Estudiante Constante', desc: 'Completa 5 lecciones de práctica.', unlocked: completedLessons >= 5, progress: Math.min(5, completedLessons) + '/5' },
-            { id: 'perfect_round', icon: '✨', title: 'Precisión Quirúrgica', desc: 'Termina una lección sin ningún error.', unlocked: hasPerfect, progress: hasPerfect ? '1/1' : '0/1' },
-            { id: 'streak_3', icon: '🔥', title: 'Racha Encendida', desc: 'Alcanza una racha de 3 días seguidos.', unlocked: streak >= 3, progress: Math.min(3, streak) + '/3' },
-            { id: 'streak_7', icon: '⚡', title: 'Semana Imparable', desc: 'Mantén una racha de 7 días.', unlocked: streak >= 7, progress: Math.min(7, streak) + '/7' },
-            { id: 'level_6', icon: '🧠', title: 'Anatomista Avanzado', desc: 'Alcanza el nivel 6 o superior en Conocimientos.', unlocked: level >= 6, progress: Math.min(6, level) + '/6' },
-            { id: 'social_friend', icon: '🤝', title: 'Colega de Estudio', desc: 'Agrega al menos 1 amigo a tu lista.', unlocked: friendsCount >= 1, progress: Math.min(1, friendsCount) + '/1' },
-            { id: 'speed_runner', icon: '⏱️', title: 'Velocista Clínico', desc: 'Completa una ronda Contrarreloj o Flash.', unlocked: hasTimeAttack || hasFlash, progress: (hasTimeAttack || hasFlash) ? '1/1' : '0/1' }
-          ];
-        }
-
-        function renderAchievementsModal() {
-          const items = computeUserAchievements();
-          const unlockedCount = items.filter((a) => a.unlocked).length;
-          if (achievementsSummaryText) {
-            achievementsSummaryText.textContent = unlockedCount + ' / ' + items.length + ' desbloqueados';
-          }
-          if (achievementsProgressFill) {
-            achievementsProgressFill.style.width = Math.round((unlockedCount / items.length) * 100) + '%';
-          }
-          if (!achievementsList) return;
-          achievementsList.innerHTML = '';
-          items.forEach((a) => {
-            const card = document.createElement('div');
-            card.className = 'achievement-card ' + (a.unlocked ? 'unlocked' : 'locked');
-            card.innerHTML =
-              '<div class="w-11 h-11 rounded-2xl flex items-center justify-center text-xl shrink-0 '
-              + (a.unlocked ? 'bg-amber-500/20' : 'bg-slate-200/80 dark:bg-white/10 grayscale') + '">' + a.icon + '</div>'
-              + '<div class="flex-1 min-w-0">'
-              + '<div class="flex items-center justify-between gap-2">'
-              + '<span class="text-sm font-extrabold truncate">' + a.title + '</span>'
-              + '<span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full '
-              + (a.unlocked ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300' : 'bg-slate-200 dark:bg-white/10 opacity-75') + '">'
-              + (a.unlocked ? 'Desbloqueado' : a.progress) + '</span>'
-              + '</div>'
-              + '<p class="text-xs opacity-75 mt-0.5">' + a.desc + '</p>'
-              + '</div>';
-            achievementsList.appendChild(card);
-          });
-        }
-
-        function openAchievementsModal() {
-          if (profilePopover) {
-            profilePopover.classList.remove('visible');
-            profilePopover.setAttribute('aria-hidden', 'true');
-          }
-          if (typeof closeUserProfileModal === 'function') closeUserProfileModal();
-          renderAchievementsModal();
-          if (achievementsModal) {
-            achievementsModal.classList.add('visible');
-            achievementsModal.setAttribute('aria-hidden', 'false');
-          }
-        }
-
-        function closeAchievementsModal() {
-          if (achievementsModal) {
-            achievementsModal.classList.remove('visible');
-            achievementsModal.setAttribute('aria-hidden', 'true');
-          }
-        }
-
-        if (openAchievementsBtn) {
-          openAchievementsBtn.addEventListener('click', () => {
-            if (typeof playAutotuneTone === 'function') playAutotuneTone(523.25, 659.25, 0.14, 0.32, 0);
-            openAchievementsModal();
-          });
-        }
-        if (closeAchievementsModalBtn) closeAchievementsModalBtn.addEventListener('click', closeAchievementsModal);
-        if (achievementsModal) {
-          achievementsModal.addEventListener('pointerdown', (e) => {
-            if (e.target === achievementsModal) closeAchievementsModal();
-          });
-        }
-      })();
-
-
-      // =========================================================================
-      // V14: CUENTA EXPANDIBLE, SEGURIDAD OTP, OLVIDÉ CONTRASEÑA Y NOTIFICACIONES
-      // =========================================================================
-      (function initPrysmaV14AccountSecurityNotifs() {
-        // 1. Acordeones suaves del menú de Cuenta
-        document.querySelectorAll('.acc-group-toggle').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            if (typeof playAutotuneTone === 'function') playAutotuneTone(440, 493.88, 0.11, 0.26, 0);
-            const targetId = btn.dataset.accTarget;
-            const body = targetId ? document.getElementById(targetId) : null;
-            if (!body) return;
-            const willOpen = !body.classList.contains('open');
-            btn.setAttribute('aria-expanded', String(willOpen));
-            void body.offsetHeight;
-            requestAnimationFrame(() => {
-              body.classList.toggle('open', willOpen);
-              body.setAttribute('aria-hidden', String(!willOpen));
-            });
-            if (targetId === 'accBodySecurity' && willOpen) {
-              syncSecurityEmailLabel();
-            }
-          });
-        });
-
-        // 2. Preferencias de uso -> Notificaciones (Activar / Desactivar)
-        const NOTIF_KEY = 'prysma_notifs_enabled_v1';
-        const notifEnableBtn = document.getElementById('notifEnableBtn');
-        const notifDisableBtn = document.getElementById('notifDisableBtn');
-        const notifStatusBadge = document.getElementById('notifStatusBadge');
-        const prysmaPushBanner = document.getElementById('prysmaPushBanner');
-        const prysmaPushLogo = document.getElementById('prysmaPushLogo');
-        const prysmaPushTitle = document.getElementById('prysmaPushTitle');
-        const prysmaPushBody = document.getElementById('prysmaPushBody');
-        let pushBannerTimer = null;
-
-        function areNotificationsEnabled() {
-          try {
-            const v = localStorage.getItem(NOTIF_KEY);
-            return v === null ? true : v === 'true';
-          } catch (e) {
-            return true;
-          }
-        }
-
-        function syncNotifButtonsUI() {
-          const enabled = areNotificationsEnabled();
-          if (notifEnableBtn) notifEnableBtn.classList.toggle('active', enabled);
-          if (notifDisableBtn) notifDisableBtn.classList.toggle('active', !enabled);
-          if (notifStatusBadge) {
-            notifStatusBadge.textContent = enabled ? 'Activas' : 'Desactivadas';
-            notifStatusBadge.className = enabled
-              ? 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
-              : 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-500/15 text-red-600 dark:text-red-400';
-          }
-        }
-
-        function getPrysmaLogoSrc() {
-          const logoImg = document.querySelector('#menuDrawerBtn img');
-          return logoImg && logoImg.getAttribute('src') ? logoImg.getAttribute('src') : '';
-        }
-
-        async function requestDeviceNotificationPermission() {
-          try {
-            if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications) {
-              await window.Capacitor.Plugins.LocalNotifications.requestPermissions();
-            }
-          } catch (e) {}
-          try {
-            if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
-              await Notification.requestPermission();
-            }
-          } catch (e) {}
-        }
-
-        window.prysmaSendDeviceNotification = async function (title, body) {
-          if (!areNotificationsEnabled()) return;
-          const logoSrc = getPrysmaLogoSrc();
-
-          // A. Capacitor LocalNotifications (APK Android nativo)
-          try {
-            if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications) {
-              const LN = window.Capacitor.Plugins.LocalNotifications;
-              await LN.schedule({
-                notifications: [{
-                  id: Math.floor(Date.now() % 1000000),
-                  title: title || 'Prysma',
-                  body: body || '',
-                  largeIcon: 'ic_launcher',
-                  smallIcon: 'ic_launcher',
-                  schedule: { at: new Date(Date.now() + 250) }
-                }]
-              });
-            }
-          } catch (e) {}
-
-          // B. Web Notification API (Celular navegador / PWA / Escritorio)
-          try {
-            if (typeof Notification !== 'undefined') {
-              let perm = Notification.permission;
-              if (perm === 'default') {
-                perm = await Notification.requestPermission();
-              }
-              if (perm === 'granted') {
-                new Notification(title || 'Prysma', {
-                  body: body || '',
-                  icon: logoSrc || undefined,
-                  badge: logoSrc || undefined
-                });
-              }
-            }
-          } catch (e) {}
-
-          // C. Banner push deslizante visual con el logo de Prysma (visible siempre)
-          if (prysmaPushBanner) {
-            if (prysmaPushLogo && logoSrc) prysmaPushLogo.src = logoSrc;
-            if (prysmaPushTitle) prysmaPushTitle.textContent = title || 'Prysma';
-            if (prysmaPushBody) prysmaPushBody.textContent = body || '';
-            prysmaPushBanner.classList.add('visible');
-            prysmaPushBanner.setAttribute('aria-hidden', 'false');
-            if (typeof playAutotuneTone === 'function') playAutotuneTone(587.33, 880.0, 0.14, 0.28, 0);
-            clearTimeout(pushBannerTimer);
-            pushBannerTimer = setTimeout(() => {
-              prysmaPushBanner.classList.remove('visible');
-              prysmaPushBanner.setAttribute('aria-hidden', 'true');
-            }, 4600);
-          }
-        };
-
-        if (notifEnableBtn) {
-          notifEnableBtn.addEventListener('click', async () => {
-            if (typeof playAutotuneTone === 'function') playAutotuneTone(523.25, 659.25, 0.12, 0.28, 0);
-            try { localStorage.setItem(NOTIF_KEY, 'true'); } catch (e) {}
-            syncNotifButtonsUI();
-            await requestDeviceNotificationPermission();
-            if (typeof showToast === 'function') showToast('Notificaciones activadas');
-          });
-        }
-        if (notifDisableBtn) {
-          notifDisableBtn.addEventListener('click', () => {
-            if (typeof playAutotuneTone === 'function') playAutotuneTone(392.0, 329.63, 0.12, 0.28, 0);
-            try { localStorage.setItem(NOTIF_KEY, 'false'); } catch (e) {}
-            syncNotifButtonsUI();
-            if (typeof showToast === 'function') showToast('Notificaciones desactivadas');
-          });
-        }
-        syncNotifButtonsUI();
-
-        // 3. Seguridad -> Cambiar contraseña solo con correo de verificación (OTP Supabase)
-        const secUserEmailLabel = document.getElementById('secUserEmailLabel');
-        const secSendCodeBtn = document.getElementById('secSendCodeBtn');
-        const secStatusMsg = document.getElementById('secStatusMsg');
-        const secVerifyBox = document.getElementById('secVerifyBox');
-        const secOtpInput = document.getElementById('secOtpInput');
-        const secNewPwInput = document.getElementById('secNewPwInput');
-        const secConfirmPwInput = document.getElementById('secConfirmPwInput');
-        const secChangePwBtn = document.getElementById('secChangePwBtn');
-        let secPendingEmail = '';
-
-        async function resolveCurrentUserEmail() {
-          if (typeof profileEmailText !== 'undefined' && profileEmailText) {
-            const txt = (profileEmailText.textContent || '').trim();
-            if (txt.includes('@')) return txt;
-          }
-          if (typeof getSupabaseClient === 'function') {
-            const sb = await getSupabaseClient();
-            if (sb) {
-              try {
-                const { data } = await sb.auth.getSession();
-                if (data && data.session && data.session.user && data.session.user.email) {
-                  return data.session.user.email;
-                }
-              } catch (e) {}
-            }
-          }
-          return '';
-        }
-
-        async function syncSecurityEmailLabel() {
-          const email = await resolveCurrentUserEmail();
-          secPendingEmail = email;
-          if (secUserEmailLabel) {
-            secUserEmailLabel.textContent = email || 'tu correo registrado';
-          }
-        }
-
-        function setSecStatus(msg, isError) {
-          if (!secStatusMsg) return;
-          secStatusMsg.textContent = msg;
-          secStatusMsg.classList.remove('hidden', 'text-red-500', 'text-emerald-600', 'dark:text-emerald-400');
-          secStatusMsg.classList.add(isError ? 'text-red-500' : 'text-emerald-600');
-          if (!isError) secStatusMsg.classList.add('dark:text-emerald-400');
-        }
-
-        if (secSendCodeBtn) {
-          secSendCodeBtn.addEventListener('click', async () => {
-            const email = await resolveCurrentUserEmail();
-            if (!email) {
-              setSecStatus('Inicia sesión con tu correo para recibir el código de verificación.', true);
-              return;
-            }
-            secPendingEmail = email;
-            const sb = typeof getSupabaseClient === 'function' ? await getSupabaseClient() : null;
-            if (!sb) {
-              setSecStatus('No se pudo conectar con Supabase en este momento.', true);
-              return;
-            }
-            secSendCodeBtn.disabled = true;
-            secSendCodeBtn.textContent = 'Enviando código...';
-            try {
-              const { error } = await sb.auth.signInWithOtp({
-                email,
-                options: { shouldCreateUser: false }
-              });
-              if (error) {
-                setSecStatus(typeof translateSupabaseError === 'function' ? translateSupabaseError(error) : error.message, true);
-              } else {
-                setSecStatus('Código enviado a ' + email + '. Ingrésalo abajo junto con tu nueva contraseña.', false);
-                if (secVerifyBox) secVerifyBox.classList.remove('hidden');
-              }
-            } catch (err) {
-              setSecStatus('Error al enviar el código de verificación.', true);
-            } finally {
-              secSendCodeBtn.disabled = false;
-              secSendCodeBtn.textContent = 'Reenviar código de verificación';
-            }
-          });
-        }
-
-        if (secChangePwBtn) {
-          secChangePwBtn.addEventListener('click', async () => {
-            const token = (secOtpInput && secOtpInput.value || '').trim();
-            const npw = (secNewPwInput && secNewPwInput.value || '');
-            const cpw = (secConfirmPwInput && secConfirmPwInput.value || '');
-            if (token.length < 4) {
-              setSecStatus('Ingresa el código enviado a tu correo.', true);
-              return;
-            }
-            if (npw.length < 6) {
-              setSecStatus('La nueva contraseña debe tener al menos 6 caracteres.', true);
-              return;
-            }
-            if (npw !== cpw) {
-              setSecStatus('Las contraseñas no coinciden.', true);
-              return;
-            }
-            const sb = typeof getSupabaseClient === 'function' ? await getSupabaseClient() : null;
-            if (!sb || !secPendingEmail) {
-              setSecStatus('No se pudo verificar con Supabase.', true);
-              return;
-            }
-            secChangePwBtn.disabled = true;
-            secChangePwBtn.textContent = 'Verificando...';
-            try {
-              const { error: vErr } = await sb.auth.verifyOtp({
-                email: secPendingEmail,
-                token,
-                type: 'email'
-              });
-              if (vErr) {
-                setSecStatus(typeof translateSupabaseError === 'function' ? translateSupabaseError(vErr) : vErr.message, true);
-              } else {
-                const { error: uErr } = await sb.auth.updateUser({ password: npw });
-                if (uErr) {
-                  setSecStatus(typeof translateSupabaseError === 'function' ? translateSupabaseError(uErr) : uErr.message, true);
-                } else {
-                  setSecStatus('¡Contraseña actualizada correctamente!', false);
-                  if (secOtpInput) secOtpInput.value = '';
-                  if (secNewPwInput) secNewPwInput.value = '';
-                  if (secConfirmPwInput) secConfirmPwInput.value = '';
-                  if (secVerifyBox) secVerifyBox.classList.add('hidden');
-                  if (typeof showToast === 'function') showToast('Contraseña actualizada');
-                }
-              }
-            } catch (err) {
-              setSecStatus('No se pudo actualizar la contraseña.', true);
-            } finally {
-              secChangePwBtn.disabled = false;
-              secChangePwBtn.textContent = 'Verificar y cambiar contraseña';
-            }
-          });
-        }
-
-        // 4. Pantalla de Login -> "¿Has olvidado tu contraseña?" (Iniciar sesión con código OTP)
-        const authForgotPwBtn = document.getElementById('authForgotPwBtn');
-        const authForgotPanel = document.getElementById('authForgotPanel');
-        const authForgotEmailInput = document.getElementById('authForgotEmailInput');
-        const authForgotSendBtn = document.getElementById('authForgotSendBtn');
-        const authForgotCodeWrap = document.getElementById('authForgotCodeWrap');
-        const authForgotCodeInput = document.getElementById('authForgotCodeInput');
-        const authForgotVerifyBtn = document.getElementById('authForgotVerifyBtn');
-        const authForgotStatus = document.getElementById('authForgotStatus');
-        const authForgotBackBtn = document.getElementById('authForgotBackBtn');
-        let forgotOtpEmail = '';
-
-        function setForgotStatus(msg, isError) {
-          if (!authForgotStatus) return;
-          authForgotStatus.textContent = msg;
-          authForgotStatus.classList.remove('hidden', 'text-red-500', 'text-emerald-600', 'dark:text-emerald-400');
-          authForgotStatus.classList.add(isError ? 'text-red-500' : 'text-emerald-600');
-          if (!isError) authForgotStatus.classList.add('dark:text-emerald-400');
-        }
-
-        if (authForgotPwBtn && authForgotPanel) {
-          authForgotPwBtn.addEventListener('click', () => {
-            if (typeof playAutotuneTone === 'function') playAutotuneTone(440, 493.88, 0.12, 0.28, 0);
-            if (typeof authFormPanel !== 'undefined' && authFormPanel) authFormPanel.classList.add('hidden');
-            authForgotPanel.classList.remove('hidden');
-            if (authForgotEmailInput && typeof authEmail !== 'undefined' && authEmail && authEmail.value) {
-              authForgotEmailInput.value = authEmail.value.trim();
-            }
-            if (authForgotStatus) authForgotStatus.classList.add('hidden');
-          });
-        }
-
-        if (authForgotBackBtn && authForgotPanel) {
-          authForgotBackBtn.addEventListener('click', () => {
-            authForgotPanel.classList.add('hidden');
-            if (typeof authFormPanel !== 'undefined' && authFormPanel) authFormPanel.classList.remove('hidden');
-          });
-        }
-
-        if (authForgotSendBtn) {
-          authForgotSendBtn.addEventListener('click', async () => {
-            const email = (authForgotEmailInput && authForgotEmailInput.value || '').trim();
-            if (!email || !email.includes('@')) {
-              setForgotStatus('Escribe un correo electrónico válido.', true);
-              return;
-            }
-            const sb = typeof getSupabaseClient === 'function' ? await getSupabaseClient() : null;
-            if (!sb) {
-              setForgotStatus('Supabase no está disponible en este momento.', true);
-              return;
-            }
-            authForgotSendBtn.disabled = true;
-            authForgotSendBtn.textContent = 'Enviando código...';
-            try {
-              const { error } = await sb.auth.signInWithOtp({
-                email,
-                options: { shouldCreateUser: false }
-              });
-              if (error) {
-                setForgotStatus(typeof translateSupabaseError === 'function' ? translateSupabaseError(error) : error.message, true);
-              } else {
-                forgotOtpEmail = email;
-                if (authForgotCodeWrap) authForgotCodeWrap.classList.remove('hidden');
-                setForgotStatus('Código enviado a ' + email + '. Úsalo abajo para iniciar sesión.', false);
-                if (authForgotCodeInput) setTimeout(() => authForgotCodeInput.focus(), 100);
-              }
-            } catch (err) {
-              setForgotStatus('No se pudo enviar el código.', true);
-            } finally {
-              authForgotSendBtn.disabled = false;
-              authForgotSendBtn.textContent = 'Reenviar código al correo';
-            }
-          });
-        }
-
-        if (authForgotVerifyBtn) {
-          authForgotVerifyBtn.addEventListener('click', async () => {
-            const email = forgotOtpEmail || (authForgotEmailInput && authForgotEmailInput.value || '').trim();
-            const token = (authForgotCodeInput && authForgotCodeInput.value || '').trim();
-            if (!email || token.length < 4) {
-              setForgotStatus('Ingresa el código que llegó a tu correo.', true);
-              return;
-            }
-            const sb = typeof getSupabaseClient === 'function' ? await getSupabaseClient() : null;
-            if (!sb) {
-              setForgotStatus('Supabase no está disponible en este momento.', true);
-              return;
-            }
-            authForgotVerifyBtn.disabled = true;
-            authForgotVerifyBtn.textContent = 'Iniciando sesión...';
-            try {
-              const { data, error } = await sb.auth.verifyOtp({
-                email,
-                token,
-                type: 'email'
-              });
-              if (error) {
-                setForgotStatus(typeof translateSupabaseError === 'function' ? translateSupabaseError(error) : error.message, true);
-              } else if (data && data.user) {
-                authForgotPanel.classList.add('hidden');
-                if (typeof authFormPanel !== 'undefined' && authFormPanel) authFormPanel.classList.remove('hidden');
-                if (typeof hydrateAccountProfile === 'function') await hydrateAccountProfile(data.user);
-                if (typeof openMainMenu === 'function') openMainMenu(data.user.email || email);
-              }
-            } catch (err) {
-              setForgotStatus('Código inválido o expirado.', true);
-            } finally {
-              authForgotVerifyBtn.disabled = false;
-              authForgotVerifyBtn.textContent = 'Iniciar sesión con código';
-            }
-          });
-        }
-      })();
-
     })();
   </script>
   <style>
@@ -16008,6 +15002,1013 @@ grant execute on function public.admin_list_users() to authenticated;`;
           });
         }
       } catch (e) {}
+
+      // =========================================================================
+      // V13: SISTEMA DE VIDAS (5 MÁX, -1 POR FALLO, +1 CADA 10 MIN), AMIGOS (SUPABASE) Y LOGROS
+      // =========================================================================
+      (function initPrysmaV13Systems() {
+        const MAX_LIVES = 5;
+        const RECHARGE_MS = 10 * 60 * 1000; // 10 minutos por vida
+
+        const quizLivesPill = document.getElementById('quizLivesPill');
+        const quizHeartIcon = document.getElementById('quizHeartIcon');
+        const quizHeartPulseRing = document.getElementById('quizHeartPulseRing');
+        const quizLivesCount = document.getElementById('quizLivesCount');
+        const quizLivesTimer = document.getElementById('quizLivesTimer');
+        const noLivesModal = document.getElementById('noLivesModal');
+        const noLivesCountdownText = document.getElementById('noLivesCountdownText');
+        const noLivesCloseBtn = document.getElementById('noLivesCloseBtn');
+
+        function getLivesStorageKey() {
+          const uid = (typeof currentUserProfile !== 'undefined' && currentUserProfile && currentUserProfile.userId) ? currentUserProfile.userId : 'guest';
+          return 'prysma_lives_v1_' + uid;
+        }
+
+        function loadLivesState() {
+          let state = { lives: MAX_LIVES, lastRechargeAt: Date.now() };
+          try {
+            const raw = localStorage.getItem(getLivesStorageKey());
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              if (typeof parsed.lives === 'number') {
+                state.lives = Math.max(0, Math.min(MAX_LIVES, parsed.lives));
+                state.lastRechargeAt = Number(parsed.lastRechargeAt) || Date.now();
+              }
+            }
+          } catch (e) {}
+          return reconcileLives(state);
+        }
+
+        function saveLivesState(state) {
+          try {
+            localStorage.setItem(getLivesStorageKey(), JSON.stringify(state));
+          } catch (e) {}
+          if (typeof getSupabaseClient === 'function') {
+            getSupabaseClient().then((sb) => {
+              if (!sb) return;
+              sb.auth.updateUser({ data: { prysma_lives: state } }).catch(() => {});
+            }).catch(() => {});
+          }
+        }
+
+        function reconcileLives(state) {
+          const now = Date.now();
+          if (state.lives >= MAX_LIVES) {
+            state.lives = MAX_LIVES;
+            state.lastRechargeAt = now;
+            return state;
+          }
+          const elapsed = Math.max(0, now - (state.lastRechargeAt || now));
+          const gained = Math.floor(elapsed / RECHARGE_MS);
+          if (gained > 0) {
+            state.lives = Math.min(MAX_LIVES, state.lives + gained);
+            state.lastRechargeAt = state.lives >= MAX_LIVES ? now : (state.lastRechargeAt + gained * RECHARGE_MS);
+            saveLivesState(state);
+          }
+          return state;
+        }
+
+        function formatMMSS(ms) {
+          const totalSec = Math.max(0, Math.ceil(ms / 1000));
+          const m = Math.floor(totalSec / 60);
+          const s = totalSec % 60;
+          return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+        }
+
+        let livesState = loadLivesState();
+
+        function renderLivesUI() {
+          livesState = reconcileLives(livesState);
+          if (quizLivesCount) quizLivesCount.textContent = String(livesState.lives);
+          const remainingMs = livesState.lives < MAX_LIVES
+            ? Math.max(0, RECHARGE_MS - (Date.now() - livesState.lastRechargeAt))
+            : 0;
+          const mmss = formatMMSS(remainingMs);
+          if (quizLivesTimer) {
+            if (livesState.lives < MAX_LIVES) {
+              quizLivesTimer.textContent = mmss;
+              quizLivesTimer.classList.remove('hidden');
+            } else {
+              quizLivesTimer.classList.add('hidden');
+            }
+          }
+          if (noLivesCountdownText) {
+            noLivesCountdownText.textContent = livesState.lives > 0 ? '¡Lista!' : mmss;
+          }
+        }
+
+        function triggerWrongEffects() {
+          // 1. Vibración del celular (Web Vibration API + Capacitor Haptics si existe)
+          try {
+            if (navigator && typeof navigator.vibrate === 'function') {
+              navigator.vibrate([55, 35, 85]);
+            }
+          } catch (e) {}
+          try {
+            if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Haptics) {
+              const H = window.Capacitor.Plugins.Haptics;
+              if (typeof H.vibrate === 'function') H.vibrate({ duration: 150 });
+              else if (typeof H.impact === 'function') H.impact({ style: 'HEAVY' });
+            }
+          } catch (e) {}
+
+          // 2. Vibración del corazón + pulso rojo
+          if (quizHeartIcon) {
+            quizHeartIcon.classList.remove('heart-vibrate');
+            void quizHeartIcon.offsetWidth;
+            quizHeartIcon.classList.add('heart-vibrate');
+          }
+          if (quizHeartPulseRing) {
+            quizHeartPulseRing.classList.remove('heart-red-pulse');
+            void quizHeartPulseRing.offsetWidth;
+            quizHeartPulseRing.classList.add('heart-red-pulse');
+          }
+          if (quizLivesPill) {
+            quizLivesPill.classList.remove('pill-red-flash');
+            void quizLivesPill.offsetWidth;
+            quizLivesPill.classList.add('pill-red-flash');
+          }
+
+          // 3. Ligero movimiento de temblor en la pantalla
+          if (quizView) {
+            quizView.classList.remove('quiz-screen-shake');
+            void quizView.offsetWidth;
+            quizView.classList.add('quiz-screen-shake');
+          }
+        }
+
+        function openNoLivesModal() {
+          renderLivesUI();
+          if (noLivesModal) {
+            noLivesModal.classList.add('visible');
+            noLivesModal.setAttribute('aria-hidden', 'false');
+          }
+        }
+
+        function closeNoLivesModal() {
+          if (noLivesModal) {
+            noLivesModal.classList.remove('visible');
+            noLivesModal.setAttribute('aria-hidden', 'true');
+          }
+          if (quizView && !quizView.classList.contains('hidden')) {
+            if (typeof stopQuizTimer === 'function') stopQuizTimer();
+            quizView.classList.add('hidden');
+          }
+          if (lessonSetupView && !lessonSetupView.classList.contains('hidden')) {
+            lessonSetupView.classList.add('hidden');
+          }
+        }
+
+        if (noLivesCloseBtn) {
+          noLivesCloseBtn.addEventListener('click', () => {
+            if (typeof playAutotuneTone === 'function') playAutotuneTone(392, 330, 0.12, 0.3, 0);
+            closeNoLivesModal();
+          });
+        }
+        if (noLivesModal) {
+          noLivesModal.addEventListener('pointerdown', (e) => {
+            if (e.target === noLivesModal) closeNoLivesModal();
+          });
+        }
+
+        window.prysmaGetLives = function () {
+          livesState = reconcileLives(livesState);
+          return livesState.lives;
+        };
+        window.prysmaOpenNoLivesModal = openNoLivesModal;
+        window.prysmaCheckLivesBeforeStart = function () {
+          livesState = loadLivesState();
+          renderLivesUI();
+          if (livesState.lives <= 0) {
+            openNoLivesModal();
+            return false;
+          }
+          return true;
+        };
+        window.prysmaLoseOneLife = function () {
+          livesState = reconcileLives(livesState);
+          const wasFull = livesState.lives >= MAX_LIVES;
+          livesState.lives = Math.max(0, livesState.lives - 1);
+          if (wasFull && livesState.lives < MAX_LIVES) {
+            livesState.lastRechargeAt = Date.now();
+          }
+          saveLivesState(livesState);
+          renderLivesUI();
+          triggerWrongEffects();
+        };
+
+        renderLivesUI();
+        setInterval(renderLivesUI, 1000);
+
+        // =====================================================================
+        // AMIGOS (RESGUARDADO EN SUPABASE + BUSCAR USUARIOS)
+        // =====================================================================
+        const openFriendsBtn = document.getElementById('openFriendsBtn');
+        const openSearchUsersFromProfileBtn = document.getElementById('openSearchUsersFromProfileBtn');
+        const friendsModal = document.getElementById('friendsModal');
+        const closeFriendsModalBtn = document.getElementById('closeFriendsModalBtn');
+        const friendsTabListBtn = document.getElementById('friendsTabListBtn');
+        const friendsTabSearchBtn = document.getElementById('friendsTabSearchBtn');
+        const friendsPanelList = document.getElementById('friendsPanelList');
+        const friendsPanelSearch = document.getElementById('friendsPanelSearch');
+        const friendsListStatus = document.getElementById('friendsListStatus');
+        const friendsListContainer = document.getElementById('friendsListContainer');
+        const friendsCountBadge = document.getElementById('friendsCountBadge');
+        const friendsSearchInput = document.getElementById('friendsSearchInput');
+        const friendsSearchStatus = document.getElementById('friendsSearchStatus');
+        const friendsSearchResults = document.getElementById('friendsSearchResults');
+
+        function getLocalFriendsKey() {
+          const uid = (typeof currentUserProfile !== 'undefined' && currentUserProfile && currentUserProfile.userId) ? currentUserProfile.userId : 'guest';
+          return 'prysma_friends_v1_' + uid;
+        }
+
+        function getLocalFriendsList() {
+          try {
+            const raw = localStorage.getItem(getLocalFriendsKey());
+            const arr = raw ? JSON.parse(raw) : [];
+            return Array.isArray(arr) ? arr : [];
+          } catch (e) {
+            return [];
+          }
+        }
+
+        function setLocalFriendsList(list) {
+          try {
+            localStorage.setItem(getLocalFriendsKey(), JSON.stringify(Array.isArray(list) ? list : []));
+          } catch (e) {}
+        }
+
+        let cachedFriends = getLocalFriendsList();
+
+        async function fetchFriendsFromSupabase() {
+          const me = (typeof currentUserProfile !== 'undefined' && currentUserProfile && currentUserProfile.userId) ? String(currentUserProfile.userId) : 'guest';
+          let localList = getLocalFriendsList();
+          if (typeof getSupabaseClient !== 'function' || me === 'guest') {
+            cachedFriends = localList;
+            return cachedFriends;
+          }
+          const sb = await getSupabaseClient();
+          if (!sb) {
+            cachedFriends = localList;
+            return cachedFriends;
+          }
+          try {
+            let friendIds = [];
+            const resFriends = await sb.from('user_friends').select('friend_id').eq('user_id', me);
+            if (!resFriends.error && Array.isArray(resFriends.data)) {
+              friendIds = resFriends.data.map((r) => String(r.friend_id));
+            } else {
+              const resFollows = await sb.from('user_follows').select('following_id').eq('follower_id', me);
+              if (!resFollows.error && Array.isArray(resFollows.data)) {
+                friendIds = resFollows.data.map((r) => String(r.following_id));
+              }
+            }
+            if (friendIds.length > 0) {
+              const profRes = await sb.from('profiles')
+                .select('id, username, anatomy_level, avatar_type, avatar_value, bio')
+                .in('id', friendIds);
+              if (!profRes.error && Array.isArray(profRes.data)) {
+                cachedFriends = profRes.data.map((p) => ({
+                  id: String(p.id),
+                  username: p.username || 'usuario',
+                  anatomy_level: Number(p.anatomy_level) || 5,
+                  avatar_type: p.avatar_type || 'preset',
+                  avatar_value: p.avatar_value || 'brain',
+                  bio: p.bio || ''
+                }));
+                setLocalFriendsList(cachedFriends);
+                return cachedFriends;
+              }
+            } else if (!resFriends.error) {
+              cachedFriends = [];
+              setLocalFriendsList([]);
+              return cachedFriends;
+            }
+          } catch (e) {}
+          cachedFriends = localList;
+          return cachedFriends;
+        }
+
+        async function addOrRemoveFriend(profileObj) {
+          if (!profileObj || !profileObj.id) return false;
+          const me = (typeof currentUserProfile !== 'undefined' && currentUserProfile && currentUserProfile.userId) ? String(currentUserProfile.userId) : 'guest';
+          const fid = String(profileObj.id);
+          if (fid === me) return false;
+
+          const exists = cachedFriends.some((f) => String(f.id) === fid);
+          if (exists) {
+            cachedFriends = cachedFriends.filter((f) => String(f.id) !== fid);
+          } else {
+            cachedFriends.unshift({
+              id: fid,
+              username: profileObj.username || 'usuario',
+              anatomy_level: Number(profileObj.anatomy_level) || 5,
+              avatar_type: profileObj.avatar_type || 'preset',
+              avatar_value: profileObj.avatar_value || 'brain',
+              bio: profileObj.bio || ''
+            });
+          }
+          setLocalFriendsList(cachedFriends);
+
+          if (typeof getSupabaseClient === 'function' && me !== 'guest') {
+            const sb = await getSupabaseClient();
+            if (sb) {
+              try {
+                if (!exists) {
+                  const ins = await sb.from('user_friends').insert({ user_id: me, friend_id: fid });
+                  if (ins && ins.error) {
+                    await sb.from('user_follows').insert({ follower_id: me, following_id: fid }).catch(() => {});
+                  }
+                } else {
+                  const del = await sb.from('user_friends').delete().eq('user_id', me).eq('friend_id', fid);
+                  if (del && del.error) {
+                    await sb.from('user_follows').delete().eq('follower_id', me).eq('following_id', fid).catch(() => {});
+                  }
+                }
+              } catch (e) {}
+            }
+          }
+          if (typeof showToast === 'function') {
+            showToast(exists
+              ? ('Eliminaste a @' + (profileObj.username || 'usuario') + ' de tus amigos')
+              : ('Agregaste a @' + (profileObj.username || 'usuario') + ' a tus amigos'));
+          }
+          renderFriendsListUI();
+          return !exists;
+        }
+
+        function renderFriendsListUI() {
+          if (friendsCountBadge) friendsCountBadge.textContent = String(cachedFriends.length);
+          if (!friendsListContainer || !friendsListStatus) return;
+          friendsListContainer.innerHTML = '';
+          if (cachedFriends.length === 0) {
+            friendsListStatus.textContent = 'Aún no tienes amigos agregados. Usa la pestaña «Buscar usuarios» para añadir colegas.';
+            friendsListStatus.classList.remove('hidden');
+            return;
+          }
+          friendsListStatus.classList.add('hidden');
+          cachedFriends.forEach((f) => {
+            const row = document.createElement('div');
+            row.className = 'friend-row-card';
+            const av = document.createElement('div');
+            av.className = 'w-10 h-10 rounded-full overflow-hidden flex items-center justify-center bg-slate-200 dark:bg-white/10 shrink-0';
+            if (typeof renderAvatarContent === 'function') {
+              renderAvatarContent(av, f.avatar_type || 'preset', f.avatar_value || 'brain', true);
+            }
+            const info = document.createElement('div');
+            info.className = 'flex-1 min-w-0 cursor-pointer';
+            info.innerHTML = '<div class="text-sm font-extrabold truncate">@' + String(f.username || 'usuario').replace(/</g, '&lt;') + '</div>'
+              + '<div class="text-[11px] opacity-70">Nivel ' + (Number(f.anatomy_level) || 5) + '/10</div>';
+            info.addEventListener('click', () => {
+              closeFriendsModal();
+              if (typeof openUserProfileModal === 'function') openUserProfileModal(f);
+            });
+            const rmBtn = document.createElement('button');
+            rmBtn.type = 'button';
+            rmBtn.className = 'friend-remove-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold shrink-0';
+            rmBtn.textContent = 'Quitar';
+            rmBtn.addEventListener('click', (ev) => {
+              ev.stopPropagation();
+              if (typeof playAutotuneTone === 'function') playAutotuneTone(349, 293, 0.12, 0.25, 0);
+              addOrRemoveFriend(f);
+            });
+            row.appendChild(av);
+            row.appendChild(info);
+            row.appendChild(rmBtn);
+            friendsListContainer.appendChild(row);
+          });
+        }
+
+        let friendsSearchDebounce = null;
+        async function runFriendsSearch(queryText) {
+          const q = String(queryText || '').trim().replace(/^@+/, '');
+          if (!friendsSearchResults || !friendsSearchStatus) return;
+          friendsSearchResults.innerHTML = '';
+          if (q.length < 2) {
+            friendsSearchStatus.textContent = 'Escribe al menos 2 letras para buscar usuarios.';
+            return;
+          }
+          friendsSearchStatus.textContent = 'Buscando usuarios...';
+          const me = (typeof currentUserProfile !== 'undefined' && currentUserProfile && currentUserProfile.userId) ? String(currentUserProfile.userId) : 'guest';
+          let matches = [];
+          if (typeof getSupabaseClient === 'function') {
+            const sb = await getSupabaseClient();
+            if (sb) {
+              try {
+                const res = await sb.from('profiles')
+                  .select('id, username, anatomy_level, avatar_type, avatar_value, bio')
+                  .ilike('username', '%' + q + '%')
+                  .limit(15);
+                if (!res.error && Array.isArray(res.data)) {
+                  matches = res.data.filter((p) => String(p.id) !== me);
+                }
+              } catch (e) {}
+            }
+          }
+          if (matches.length === 0) {
+            friendsSearchStatus.textContent = 'No se encontraron usuarios con «' + q + '».';
+            return;
+          }
+          friendsSearchStatus.textContent = matches.length + ' usuario(s) encontrado(s):';
+          matches.forEach((u) => {
+            const isFriend = cachedFriends.some((f) => String(f.id) === String(u.id));
+            const row = document.createElement('div');
+            row.className = 'friend-row-card';
+            const av = document.createElement('div');
+            av.className = 'w-10 h-10 rounded-full overflow-hidden flex items-center justify-center bg-slate-200 dark:bg-white/10 shrink-0';
+            if (typeof renderAvatarContent === 'function') {
+              renderAvatarContent(av, u.avatar_type || 'preset', u.avatar_value || 'brain', true);
+            }
+            const info = document.createElement('div');
+            info.className = 'flex-1 min-w-0 cursor-pointer';
+            info.innerHTML = '<div class="text-sm font-extrabold truncate">@' + String(u.username || 'usuario').replace(/</g, '&lt;') + '</div>'
+              + '<div class="text-[11px] opacity-70">Nivel ' + (Number(u.anatomy_level) || 5) + '/10</div>';
+            info.addEventListener('click', () => {
+              closeFriendsModal();
+              if (typeof openUserProfileModal === 'function') openUserProfileModal(u);
+            });
+            const actionBtn = document.createElement('button');
+            actionBtn.type = 'button';
+            actionBtn.className = (isFriend ? 'friend-remove-btn' : 'friend-add-btn') + ' px-3 py-1.5 rounded-xl text-[11px] font-bold shrink-0';
+            actionBtn.textContent = isFriend ? 'Amigo ✓' : '+ Agregar';
+            actionBtn.addEventListener('click', async (ev) => {
+              ev.stopPropagation();
+              if (typeof playAutotuneTone === 'function') playAutotuneTone(493, 587, 0.12, 0.28, 0);
+              const nowFriend = await addOrRemoveFriend(u);
+              actionBtn.className = (nowFriend ? 'friend-remove-btn' : 'friend-add-btn') + ' px-3 py-1.5 rounded-xl text-[11px] font-bold shrink-0';
+              actionBtn.textContent = nowFriend ? 'Amigo ✓' : '+ Agregar';
+            });
+            row.appendChild(av);
+            row.appendChild(info);
+            row.appendChild(actionBtn);
+            friendsSearchResults.appendChild(row);
+          });
+        }
+
+        function switchFriendsTab(tab) {
+          const isList = tab === 'list';
+          if (friendsTabListBtn) {
+            friendsTabListBtn.classList.toggle('active', isList);
+            friendsTabListBtn.setAttribute('aria-selected', String(isList));
+          }
+          if (friendsTabSearchBtn) {
+            friendsTabSearchBtn.classList.toggle('active', !isList);
+            friendsTabSearchBtn.setAttribute('aria-selected', String(!isList));
+          }
+          if (friendsPanelList) friendsPanelList.classList.toggle('hidden', !isList);
+          if (friendsPanelSearch) friendsPanelSearch.classList.toggle('hidden', isList);
+          if (!isList && friendsSearchInput) {
+            setTimeout(() => friendsSearchInput.focus(), 100);
+          }
+        }
+
+        async function openFriendsModal(initialTab) {
+          if (profilePopover) {
+            profilePopover.classList.remove('visible');
+            profilePopover.setAttribute('aria-hidden', 'true');
+          }
+          if (typeof closeUserProfileModal === 'function') closeUserProfileModal();
+          switchFriendsTab(initialTab === 'search' ? 'search' : 'list');
+          if (friendsModal) {
+            friendsModal.classList.add('visible');
+            friendsModal.setAttribute('aria-hidden', 'false');
+          }
+          renderFriendsListUI();
+          await fetchFriendsFromSupabase();
+          renderFriendsListUI();
+        }
+
+        function closeFriendsModal() {
+          if (friendsModal) {
+            friendsModal.classList.remove('visible');
+            friendsModal.setAttribute('aria-hidden', 'true');
+          }
+        }
+
+        if (openFriendsBtn) {
+          openFriendsBtn.addEventListener('click', () => {
+            if (typeof playAutotuneTone === 'function') playAutotuneTone(440, 523.25, 0.12, 0.3, 0);
+            openFriendsModal('list');
+          });
+        }
+        if (openSearchUsersFromProfileBtn) {
+          openSearchUsersFromProfileBtn.addEventListener('click', () => {
+            if (typeof playAutotuneTone === 'function') playAutotuneTone(440, 523.25, 0.12, 0.3, 0);
+            openFriendsModal('search');
+          });
+        }
+        if (closeFriendsModalBtn) closeFriendsModalBtn.addEventListener('click', closeFriendsModal);
+        if (friendsModal) {
+          friendsModal.addEventListener('pointerdown', (e) => {
+            if (e.target === friendsModal) closeFriendsModal();
+          });
+        }
+        if (friendsTabListBtn) friendsTabListBtn.addEventListener('click', () => switchFriendsTab('list'));
+        if (friendsTabSearchBtn) friendsTabSearchBtn.addEventListener('click', () => switchFriendsTab('search'));
+        if (friendsSearchInput) {
+          friendsSearchInput.addEventListener('input', () => {
+            clearTimeout(friendsSearchDebounce);
+            friendsSearchDebounce = setTimeout(() => runFriendsSearch(friendsSearchInput.value), 260);
+          });
+        }
+
+        // =====================================================================
+        // LOGROS DEL USUARIO
+        // =====================================================================
+        const openAchievementsBtn = document.getElementById('openAchievementsBtn');
+        const achievementsModal = document.getElementById('achievementsModal');
+        const closeAchievementsModalBtn = document.getElementById('closeAchievementsModalBtn');
+        const achievementsSummaryText = document.getElementById('achievementsSummaryText');
+        const achievementsProgressFill = document.getElementById('achievementsProgressFill');
+        const achievementsList = document.getElementById('achievementsList');
+
+        function computeUserAchievements() {
+          const hist = (typeof knowledgeProgress !== 'undefined' && knowledgeProgress && Array.isArray(knowledgeProgress.history))
+            ? knowledgeProgress.history : [];
+          const streak = (typeof currentStreakData !== 'undefined' && currentStreakData)
+            ? (Number(currentStreakData.streak) || 0) : 0;
+          const level = (typeof currentUserProfile !== 'undefined' && currentUserProfile)
+            ? (Number(currentUserProfile.anatomyLevel) || 1) : 1;
+          const friendsCount = cachedFriends.length;
+          const completedLessons = hist.length;
+          const hasPerfect = hist.some((h) => Number(h.correct) > 0 && Number(h.wrong) === 0);
+          const hasTimeAttack = hist.some((h) => h.type === 'time_attack');
+          const hasFlash = hist.some((h) => h.type === 'flash_lesson');
+
+          return [
+            { id: 'first_lesson', icon: '🩺', title: 'Primer Diagnóstico', desc: 'Completa tu primera lección en Prysma.', unlocked: completedLessons >= 1, progress: Math.min(1, completedLessons) + '/1' },
+            { id: 'five_lessons', icon: '📚', title: 'Estudiante Constante', desc: 'Completa 5 lecciones de práctica.', unlocked: completedLessons >= 5, progress: Math.min(5, completedLessons) + '/5' },
+            { id: 'perfect_round', icon: '✨', title: 'Precisión Quirúrgica', desc: 'Termina una lección sin ningún error.', unlocked: hasPerfect, progress: hasPerfect ? '1/1' : '0/1' },
+            { id: 'streak_3', icon: '🔥', title: 'Racha Encendida', desc: 'Alcanza una racha de 3 días seguidos.', unlocked: streak >= 3, progress: Math.min(3, streak) + '/3' },
+            { id: 'streak_7', icon: '⚡', title: 'Semana Imparable', desc: 'Mantén una racha de 7 días.', unlocked: streak >= 7, progress: Math.min(7, streak) + '/7' },
+            { id: 'level_6', icon: '🧠', title: 'Anatomista Avanzado', desc: 'Alcanza el nivel 6 o superior en Conocimientos.', unlocked: level >= 6, progress: Math.min(6, level) + '/6' },
+            { id: 'social_friend', icon: '🤝', title: 'Colega de Estudio', desc: 'Agrega al menos 1 amigo a tu lista.', unlocked: friendsCount >= 1, progress: Math.min(1, friendsCount) + '/1' },
+            { id: 'speed_runner', icon: '⏱️', title: 'Velocista Clínico', desc: 'Completa una ronda Contrarreloj o Flash.', unlocked: hasTimeAttack || hasFlash, progress: (hasTimeAttack || hasFlash) ? '1/1' : '0/1' }
+          ];
+        }
+
+        function renderAchievementsModal() {
+          const items = computeUserAchievements();
+          const unlockedCount = items.filter((a) => a.unlocked).length;
+          if (achievementsSummaryText) {
+            achievementsSummaryText.textContent = unlockedCount + ' / ' + items.length + ' desbloqueados';
+          }
+          if (achievementsProgressFill) {
+            achievementsProgressFill.style.width = Math.round((unlockedCount / items.length) * 100) + '%';
+          }
+          if (!achievementsList) return;
+          achievementsList.innerHTML = '';
+          items.forEach((a) => {
+            const card = document.createElement('div');
+            card.className = 'achievement-card ' + (a.unlocked ? 'unlocked' : 'locked');
+            card.innerHTML =
+              '<div class="w-11 h-11 rounded-2xl flex items-center justify-center text-xl shrink-0 '
+              + (a.unlocked ? 'bg-amber-500/20' : 'bg-slate-200/80 dark:bg-white/10 grayscale') + '">' + a.icon + '</div>'
+              + '<div class="flex-1 min-w-0">'
+              + '<div class="flex items-center justify-between gap-2">'
+              + '<span class="text-sm font-extrabold truncate">' + a.title + '</span>'
+              + '<span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full '
+              + (a.unlocked ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300' : 'bg-slate-200 dark:bg-white/10 opacity-75') + '">'
+              + (a.unlocked ? 'Desbloqueado' : a.progress) + '</span>'
+              + '</div>'
+              + '<p class="text-xs opacity-75 mt-0.5">' + a.desc + '</p>'
+              + '</div>';
+            achievementsList.appendChild(card);
+          });
+        }
+
+        function openAchievementsModal() {
+          if (profilePopover) {
+            profilePopover.classList.remove('visible');
+            profilePopover.setAttribute('aria-hidden', 'true');
+          }
+          if (typeof closeUserProfileModal === 'function') closeUserProfileModal();
+          renderAchievementsModal();
+          if (achievementsModal) {
+            achievementsModal.classList.add('visible');
+            achievementsModal.setAttribute('aria-hidden', 'false');
+          }
+        }
+
+        function closeAchievementsModal() {
+          if (achievementsModal) {
+            achievementsModal.classList.remove('visible');
+            achievementsModal.setAttribute('aria-hidden', 'true');
+          }
+        }
+
+        if (openAchievementsBtn) {
+          openAchievementsBtn.addEventListener('click', () => {
+            if (typeof playAutotuneTone === 'function') playAutotuneTone(523.25, 659.25, 0.14, 0.32, 0);
+            openAchievementsModal();
+          });
+        }
+        if (closeAchievementsModalBtn) closeAchievementsModalBtn.addEventListener('click', closeAchievementsModal);
+        if (achievementsModal) {
+          achievementsModal.addEventListener('pointerdown', (e) => {
+            if (e.target === achievementsModal) closeAchievementsModal();
+          });
+        }
+      })();
+
+
+      // =========================================================================
+      // V14: CUENTA EXPANDIBLE, SEGURIDAD OTP, OLVIDÉ CONTRASEÑA Y NOTIFICACIONES
+      // =========================================================================
+      (function initPrysmaV14AccountSecurityNotifs() {
+        // 1. Acordeones suaves del menú de Cuenta
+        document.querySelectorAll('.acc-group-toggle').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (typeof playAutotuneTone === 'function') playAutotuneTone(440, 493.88, 0.11, 0.26, 0);
+            const targetId = btn.dataset.accTarget;
+            const body = targetId ? document.getElementById(targetId) : null;
+            if (!body) return;
+            const willOpen = !body.classList.contains('open');
+            btn.setAttribute('aria-expanded', String(willOpen));
+            void body.offsetHeight;
+            requestAnimationFrame(() => {
+              body.classList.toggle('open', willOpen);
+              body.setAttribute('aria-hidden', String(!willOpen));
+            });
+            if (targetId === 'accBodySecurity' && willOpen) {
+              syncSecurityEmailLabel();
+            }
+          });
+        });
+
+        // 2. Preferencias de uso -> Notificaciones (Activar / Desactivar)
+        const NOTIF_KEY = 'prysma_notifs_enabled_v1';
+        const notifEnableBtn = document.getElementById('notifEnableBtn');
+        const notifDisableBtn = document.getElementById('notifDisableBtn');
+        const notifStatusBadge = document.getElementById('notifStatusBadge');
+        const prysmaPushBanner = document.getElementById('prysmaPushBanner');
+        const prysmaPushLogo = document.getElementById('prysmaPushLogo');
+        const prysmaPushTitle = document.getElementById('prysmaPushTitle');
+        const prysmaPushBody = document.getElementById('prysmaPushBody');
+        let pushBannerTimer = null;
+
+        function areNotificationsEnabled() {
+          try {
+            const v = localStorage.getItem(NOTIF_KEY);
+            return v === null ? true : v === 'true';
+          } catch (e) {
+            return true;
+          }
+        }
+
+        function syncNotifButtonsUI() {
+          const enabled = areNotificationsEnabled();
+          if (notifEnableBtn) notifEnableBtn.classList.toggle('active', enabled);
+          if (notifDisableBtn) notifDisableBtn.classList.toggle('active', !enabled);
+          if (notifStatusBadge) {
+            notifStatusBadge.textContent = enabled ? 'Activas' : 'Desactivadas';
+            notifStatusBadge.className = enabled
+              ? 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+              : 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-500/15 text-red-600 dark:text-red-400';
+          }
+        }
+
+        function getPrysmaLogoSrc() {
+          const logoImg = document.querySelector('#menuDrawerBtn img');
+          return logoImg && logoImg.getAttribute('src') ? logoImg.getAttribute('src') : '';
+        }
+
+        async function requestDeviceNotificationPermission() {
+          try {
+            if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications) {
+              await window.Capacitor.Plugins.LocalNotifications.requestPermissions();
+            }
+          } catch (e) {}
+          try {
+            if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
+              await Notification.requestPermission();
+            }
+          } catch (e) {}
+        }
+
+        window.prysmaSendDeviceNotification = async function (title, body) {
+          if (!areNotificationsEnabled()) return;
+          const logoSrc = getPrysmaLogoSrc();
+
+          // A. Capacitor LocalNotifications (APK Android nativo)
+          try {
+            if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications) {
+              const LN = window.Capacitor.Plugins.LocalNotifications;
+              await LN.schedule({
+                notifications: [{
+                  id: Math.floor(Date.now() % 1000000),
+                  title: title || 'Prysma',
+                  body: body || '',
+                  largeIcon: 'ic_launcher',
+                  smallIcon: 'ic_launcher',
+                  schedule: { at: new Date(Date.now() + 250) }
+                }]
+              });
+            }
+          } catch (e) {}
+
+          // B. Web Notification API (Celular navegador / PWA / Escritorio)
+          try {
+            if (typeof Notification !== 'undefined') {
+              let perm = Notification.permission;
+              if (perm === 'default') {
+                perm = await Notification.requestPermission();
+              }
+              if (perm === 'granted') {
+                new Notification(title || 'Prysma', {
+                  body: body || '',
+                  icon: logoSrc || undefined,
+                  badge: logoSrc || undefined
+                });
+              }
+            }
+          } catch (e) {}
+
+          // C. Banner push deslizante visual con el logo de Prysma (visible siempre)
+          if (prysmaPushBanner) {
+            if (prysmaPushLogo && logoSrc) prysmaPushLogo.src = logoSrc;
+            if (prysmaPushTitle) prysmaPushTitle.textContent = title || 'Prysma';
+            if (prysmaPushBody) prysmaPushBody.textContent = body || '';
+            prysmaPushBanner.classList.add('visible');
+            prysmaPushBanner.setAttribute('aria-hidden', 'false');
+            if (typeof playAutotuneTone === 'function') playAutotuneTone(587.33, 880.0, 0.14, 0.28, 0);
+            clearTimeout(pushBannerTimer);
+            pushBannerTimer = setTimeout(() => {
+              prysmaPushBanner.classList.remove('visible');
+              prysmaPushBanner.setAttribute('aria-hidden', 'true');
+            }, 4600);
+          }
+        };
+
+        if (notifEnableBtn) {
+          notifEnableBtn.addEventListener('click', async () => {
+            if (typeof playAutotuneTone === 'function') playAutotuneTone(523.25, 659.25, 0.12, 0.28, 0);
+            try { localStorage.setItem(NOTIF_KEY, 'true'); } catch (e) {}
+            syncNotifButtonsUI();
+            await requestDeviceNotificationPermission();
+            if (typeof showToast === 'function') showToast('Notificaciones activadas');
+          });
+        }
+        if (notifDisableBtn) {
+          notifDisableBtn.addEventListener('click', () => {
+            if (typeof playAutotuneTone === 'function') playAutotuneTone(392.0, 329.63, 0.12, 0.28, 0);
+            try { localStorage.setItem(NOTIF_KEY, 'false'); } catch (e) {}
+            syncNotifButtonsUI();
+            if (typeof showToast === 'function') showToast('Notificaciones desactivadas');
+          });
+        }
+        syncNotifButtonsUI();
+
+        // 3. Seguridad -> Cambiar contraseña solo con correo de verificación (OTP Supabase)
+        const secUserEmailLabel = document.getElementById('secUserEmailLabel');
+        const secSendCodeBtn = document.getElementById('secSendCodeBtn');
+        const secStatusMsg = document.getElementById('secStatusMsg');
+        const secVerifyBox = document.getElementById('secVerifyBox');
+        const secOtpInput = document.getElementById('secOtpInput');
+        const secNewPwInput = document.getElementById('secNewPwInput');
+        const secConfirmPwInput = document.getElementById('secConfirmPwInput');
+        const secChangePwBtn = document.getElementById('secChangePwBtn');
+        let secPendingEmail = '';
+
+        async function resolveCurrentUserEmail() {
+          if (typeof profileEmailText !== 'undefined' && profileEmailText) {
+            const txt = (profileEmailText.textContent || '').trim();
+            if (txt.includes('@')) return txt;
+          }
+          if (typeof getSupabaseClient === 'function') {
+            const sb = await getSupabaseClient();
+            if (sb) {
+              try {
+                const { data } = await sb.auth.getSession();
+                if (data && data.session && data.session.user && data.session.user.email) {
+                  return data.session.user.email;
+                }
+              } catch (e) {}
+            }
+          }
+          return '';
+        }
+
+        async function syncSecurityEmailLabel() {
+          const email = await resolveCurrentUserEmail();
+          secPendingEmail = email;
+          if (secUserEmailLabel) {
+            secUserEmailLabel.textContent = email || 'tu correo registrado';
+          }
+        }
+
+        function setSecStatus(msg, isError) {
+          if (!secStatusMsg) return;
+          secStatusMsg.textContent = msg;
+          secStatusMsg.classList.remove('hidden', 'text-red-500', 'text-emerald-600', 'dark:text-emerald-400');
+          secStatusMsg.classList.add(isError ? 'text-red-500' : 'text-emerald-600');
+          if (!isError) secStatusMsg.classList.add('dark:text-emerald-400');
+        }
+
+        if (secSendCodeBtn) {
+          secSendCodeBtn.addEventListener('click', async () => {
+            const email = await resolveCurrentUserEmail();
+            if (!email) {
+              setSecStatus('Inicia sesión con tu correo para recibir el código de verificación.', true);
+              return;
+            }
+            secPendingEmail = email;
+            const sb = typeof getSupabaseClient === 'function' ? await getSupabaseClient() : null;
+            if (!sb) {
+              setSecStatus('No se pudo conectar con Supabase en este momento.', true);
+              return;
+            }
+            secSendCodeBtn.disabled = true;
+            secSendCodeBtn.textContent = 'Enviando código...';
+            try {
+              const { error } = await sb.auth.signInWithOtp({
+                email,
+                options: { shouldCreateUser: false }
+              });
+              if (error) {
+                setSecStatus(typeof translateSupabaseError === 'function' ? translateSupabaseError(error) : error.message, true);
+              } else {
+                setSecStatus('Código enviado a ' + email + '. Ingrésalo abajo junto con tu nueva contraseña.', false);
+                if (secVerifyBox) secVerifyBox.classList.remove('hidden');
+              }
+            } catch (err) {
+              setSecStatus('Error al enviar el código de verificación.', true);
+            } finally {
+              secSendCodeBtn.disabled = false;
+              secSendCodeBtn.textContent = 'Reenviar código de verificación';
+            }
+          });
+        }
+
+        if (secChangePwBtn) {
+          secChangePwBtn.addEventListener('click', async () => {
+            const token = (secOtpInput && secOtpInput.value || '').trim();
+            const npw = (secNewPwInput && secNewPwInput.value || '');
+            const cpw = (secConfirmPwInput && secConfirmPwInput.value || '');
+            if (token.length < 4) {
+              setSecStatus('Ingresa el código enviado a tu correo.', true);
+              return;
+            }
+            if (npw.length < 6) {
+              setSecStatus('La nueva contraseña debe tener al menos 6 caracteres.', true);
+              return;
+            }
+            if (npw !== cpw) {
+              setSecStatus('Las contraseñas no coinciden.', true);
+              return;
+            }
+            const sb = typeof getSupabaseClient === 'function' ? await getSupabaseClient() : null;
+            if (!sb || !secPendingEmail) {
+              setSecStatus('No se pudo verificar con Supabase.', true);
+              return;
+            }
+            secChangePwBtn.disabled = true;
+            secChangePwBtn.textContent = 'Verificando...';
+            try {
+              const { error: vErr } = await sb.auth.verifyOtp({
+                email: secPendingEmail,
+                token,
+                type: 'email'
+              });
+              if (vErr) {
+                setSecStatus(typeof translateSupabaseError === 'function' ? translateSupabaseError(vErr) : vErr.message, true);
+              } else {
+                const { error: uErr } = await sb.auth.updateUser({ password: npw });
+                if (uErr) {
+                  setSecStatus(typeof translateSupabaseError === 'function' ? translateSupabaseError(uErr) : uErr.message, true);
+                } else {
+                  setSecStatus('¡Contraseña actualizada correctamente!', false);
+                  if (secOtpInput) secOtpInput.value = '';
+                  if (secNewPwInput) secNewPwInput.value = '';
+                  if (secConfirmPwInput) secConfirmPwInput.value = '';
+                  if (secVerifyBox) secVerifyBox.classList.add('hidden');
+                  if (typeof showToast === 'function') showToast('Contraseña actualizada');
+                }
+              }
+            } catch (err) {
+              setSecStatus('No se pudo actualizar la contraseña.', true);
+            } finally {
+              secChangePwBtn.disabled = false;
+              secChangePwBtn.textContent = 'Verificar y cambiar contraseña';
+            }
+          });
+        }
+
+        // 4. Pantalla de Login -> "¿Has olvidado tu contraseña?" (Iniciar sesión con código OTP)
+        const authForgotPwBtn = document.getElementById('authForgotPwBtn');
+        const authForgotPanel = document.getElementById('authForgotPanel');
+        const authForgotEmailInput = document.getElementById('authForgotEmailInput');
+        const authForgotSendBtn = document.getElementById('authForgotSendBtn');
+        const authForgotCodeWrap = document.getElementById('authForgotCodeWrap');
+        const authForgotCodeInput = document.getElementById('authForgotCodeInput');
+        const authForgotVerifyBtn = document.getElementById('authForgotVerifyBtn');
+        const authForgotStatus = document.getElementById('authForgotStatus');
+        const authForgotBackBtn = document.getElementById('authForgotBackBtn');
+        let forgotOtpEmail = '';
+
+        function setForgotStatus(msg, isError) {
+          if (!authForgotStatus) return;
+          authForgotStatus.textContent = msg;
+          authForgotStatus.classList.remove('hidden', 'text-red-500', 'text-emerald-600', 'dark:text-emerald-400');
+          authForgotStatus.classList.add(isError ? 'text-red-500' : 'text-emerald-600');
+          if (!isError) authForgotStatus.classList.add('dark:text-emerald-400');
+        }
+
+        if (authForgotPwBtn && authForgotPanel) {
+          authForgotPwBtn.addEventListener('click', () => {
+            if (typeof playAutotuneTone === 'function') playAutotuneTone(440, 493.88, 0.12, 0.28, 0);
+            if (typeof authFormPanel !== 'undefined' && authFormPanel) authFormPanel.classList.add('hidden');
+            authForgotPanel.classList.remove('hidden');
+            if (authForgotEmailInput && typeof authEmail !== 'undefined' && authEmail && authEmail.value) {
+              authForgotEmailInput.value = authEmail.value.trim();
+            }
+            if (authForgotStatus) authForgotStatus.classList.add('hidden');
+          });
+        }
+
+        if (authForgotBackBtn && authForgotPanel) {
+          authForgotBackBtn.addEventListener('click', () => {
+            authForgotPanel.classList.add('hidden');
+            if (typeof authFormPanel !== 'undefined' && authFormPanel) authFormPanel.classList.remove('hidden');
+          });
+        }
+
+        if (authForgotSendBtn) {
+          authForgotSendBtn.addEventListener('click', async () => {
+            const email = (authForgotEmailInput && authForgotEmailInput.value || '').trim();
+            if (!email || !email.includes('@')) {
+              setForgotStatus('Escribe un correo electrónico válido.', true);
+              return;
+            }
+            const sb = typeof getSupabaseClient === 'function' ? await getSupabaseClient() : null;
+            if (!sb) {
+              setForgotStatus('Supabase no está disponible en este momento.', true);
+              return;
+            }
+            authForgotSendBtn.disabled = true;
+            authForgotSendBtn.textContent = 'Enviando código...';
+            try {
+              const { error } = await sb.auth.signInWithOtp({
+                email,
+                options: { shouldCreateUser: false }
+              });
+              if (error) {
+                setForgotStatus(typeof translateSupabaseError === 'function' ? translateSupabaseError(error) : error.message, true);
+              } else {
+                forgotOtpEmail = email;
+                if (authForgotCodeWrap) authForgotCodeWrap.classList.remove('hidden');
+                setForgotStatus('Código enviado a ' + email + '. Úsalo abajo para iniciar sesión.', false);
+                if (authForgotCodeInput) setTimeout(() => authForgotCodeInput.focus(), 100);
+              }
+            } catch (err) {
+              setForgotStatus('No se pudo enviar el código.', true);
+            } finally {
+              authForgotSendBtn.disabled = false;
+              authForgotSendBtn.textContent = 'Reenviar código al correo';
+            }
+          });
+        }
+
+        if (authForgotVerifyBtn) {
+          authForgotVerifyBtn.addEventListener('click', async () => {
+            const email = forgotOtpEmail || (authForgotEmailInput && authForgotEmailInput.value || '').trim();
+            const token = (authForgotCodeInput && authForgotCodeInput.value || '').trim();
+            if (!email || token.length < 4) {
+              setForgotStatus('Ingresa el código que llegó a tu correo.', true);
+              return;
+            }
+            const sb = typeof getSupabaseClient === 'function' ? await getSupabaseClient() : null;
+            if (!sb) {
+              setForgotStatus('Supabase no está disponible en este momento.', true);
+              return;
+            }
+            authForgotVerifyBtn.disabled = true;
+            authForgotVerifyBtn.textContent = 'Iniciando sesión...';
+            try {
+              const { data, error } = await sb.auth.verifyOtp({
+                email,
+                token,
+                type: 'email'
+              });
+              if (error) {
+                setForgotStatus(typeof translateSupabaseError === 'function' ? translateSupabaseError(error) : error.message, true);
+              } else if (data && data.user) {
+                authForgotPanel.classList.add('hidden');
+                if (typeof authFormPanel !== 'undefined' && authFormPanel) authFormPanel.classList.remove('hidden');
+                if (typeof hydrateAccountProfile === 'function') await hydrateAccountProfile(data.user);
+                if (typeof openMainMenu === 'function') openMainMenu(data.user.email || email);
+              }
+            } catch (err) {
+              setForgotStatus('Código inválido o expirado.', true);
+            } finally {
+              authForgotVerifyBtn.disabled = false;
+              authForgotVerifyBtn.textContent = 'Iniciar sesión con código';
+            }
+          });
+        }
+      })();
+
     })();
   </script>
 
