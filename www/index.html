@@ -3260,6 +3260,141 @@
       justify-content: space-between;
       gap: 0.5rem;
     }
+
+    /* === V10: Logo Drawer Morph, Slow Soft-Edge Drawer, Staggered Items, Topbar Streak, Breathing/Bounce Lesson Btn, Red Pulse Dots === */
+    .main-menu-pulse-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 24;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    @keyframes menuRedPulseDot {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.35); }
+      35% { opacity: 0.72; transform: translate(-50%, -50%) scale(1.15); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(1.55); }
+    }
+    .menu-red-pulse-dot {
+      position: absolute;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(220, 38, 38, 0.78) 0%, rgba(220, 38, 38, 0.25) 55%, transparent 100%);
+      filter: blur(11px);
+      pointer-events: none;
+      animation: menuRedPulseDot 920ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Botón logo que reemplaza las 3 rayitas y se integra al panel lateral al abrirse */
+    #menuDrawerBtn.menu-logo-btn {
+      position: relative;
+      z-index: 70 !important;
+      padding: 0 !important;
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1.5px solid rgba(15, 23, 42, 0.14);
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14);
+      transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s ease, border-color 0.35s ease;
+    }
+    html.dark #menuDrawerBtn.menu-logo-btn {
+      border-color: rgba(255, 255, 255, 0.2);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    }
+    #menuDrawerBtn.menu-logo-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    #menuDrawerBtn.menu-logo-btn.drawer-logo-active {
+      transform: translate3d(4px, 2px, 0) rotate(-10deg) scale(1.16) !important;
+      box-shadow: 0 12px 28px rgba(220, 38, 38, 0.28), 0 4px 12px rgba(0, 0, 0, 0.22);
+    }
+
+    /* Racha al lado del avatar en la barra superior */
+    .topbar-streak-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.42rem 0.78rem;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      color: #0f172a;
+      font-size: 0.85rem;
+      font-weight: 800;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    html.dark .topbar-streak-pill {
+      background: rgba(15, 23, 42, 0.78);
+      border-color: rgba(255, 255, 255, 0.14);
+      color: #f8fafc;
+    }
+    .topbar-streak-pill:active { transform: scale(0.94); }
+
+    /* Panel lateral más lento, bordes blancos difuminados y opciones con cascada arriba->abajo */
+    .side-drawer {
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.86) 82%, rgba(255, 255, 255, 0.56) 100%) !important;
+      border-right: none !important;
+      box-shadow: 28px 0 64px rgba(255, 255, 255, 0.78), 14px 0 38px rgba(15, 23, 42, 0.14) !important;
+      transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    }
+    html.dark .side-drawer {
+      background: linear-gradient(90deg, rgba(15, 23, 42, 0.95) 0%, rgba(15, 23, 42, 0.88) 82%, rgba(15, 23, 42, 0.62) 100%) !important;
+      border-right: none !important;
+      box-shadow: 28px 0 64px rgba(15, 23, 42, 0.75), 14px 0 38px rgba(0, 0, 0, 0.45) !important;
+    }
+    .side-drawer .drawer-nav-btn {
+      opacity: 0;
+      transform: translate3d(0, -14px, 0);
+      transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease !important;
+    }
+    .side-drawer.open .drawer-nav-btn {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+    .side-drawer.open .drawer-nav-btn:nth-of-type(1) { transition-delay: 0.10s !important; }
+    .side-drawer.open .drawer-nav-btn:nth-of-type(2) { transition-delay: 0.16s !important; }
+    .side-drawer.open .drawer-nav-btn:nth-of-type(3) { transition-delay: 0.22s !important; }
+    .side-drawer.open .drawer-nav-btn:nth-of-type(4) { transition-delay: 0.28s !important; }
+    .side-drawer.open .drawer-nav-btn:nth-of-type(5) { transition-delay: 0.34s !important; }
+    .side-drawer.open .drawer-nav-btn:nth-of-type(6) { transition-delay: 0.40s !important; }
+
+    /* Botón negro Comenzar lección: respiración suave + rebote al tocar + animación de reaparición */
+    @keyframes lessonBtnBreathe {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 20px 44px -12px rgba(0, 0, 0, 0.45), 0 0 0 0 rgba(220, 38, 38, 0);
+      }
+      50% {
+        transform: scale(1.032);
+        box-shadow: 0 26px 54px -10px rgba(0, 0, 0, 0.56), 0 0 26px -4px rgba(220, 38, 38, 0.24);
+      }
+    }
+    @keyframes lessonBtnBounce {
+      0% { transform: scale(1); }
+      32% { transform: scale(0.89); }
+      68% { transform: scale(1.075); }
+      100% { transform: scale(1); }
+    }
+    @keyframes lessonBtnReturnIn {
+      0% { opacity: 0; transform: translate3d(0, 26px, 0) scale(0.90); }
+      65% { opacity: 1; transform: translate3d(0, -3px, 0) scale(1.025); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    #startLessonBtn.is-breathing {
+      animation: lessonBtnBreathe 3.2s ease-in-out infinite;
+    }
+    #startLessonBtn.is-bouncing {
+      animation: lessonBtnBounce 260ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+    }
+    #startLessonBtn.is-returning {
+      animation: lessonBtnReturnIn 420ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
   </style>
 </head>
 <body class="relative min-h-screen flex flex-col selection:bg-red-100 selection:text-red-900">
@@ -3694,31 +3829,40 @@
       aria-label="Menú principal"
       class="main-menu-view hidden"
     >
+      <div id="mainMenuPulseLayer" class="main-menu-pulse-layer" aria-hidden="true"></div>
       <header class="main-menu-topbar">
         <button
           id="menuDrawerBtn"
           type="button"
-          class="menu-icon-btn"
+          class="menu-icon-btn menu-logo-btn"
           aria-label="Abrir menú"
         >
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true">
-            <line x1="4" y1="6.5" x2="20" y2="6.5"></line>
-            <line x1="4" y1="12" x2="20" y2="12"></line>
-            <line x1="4" y1="17.5" x2="20" y2="17.5"></line>
-          </svg>
+          <img src="data:image/jpeg;base64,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" alt="Prysma" />
         </button>
 
-        <button
-          id="menuProfileBtn"
-          type="button"
-          class="menu-avatar-btn"
-          aria-label="Perfil de usuario"
-        >
+        <div class="flex items-center gap-2.5">
+          <button
+            id="topbarStreakPill"
+            type="button"
+            class="topbar-streak-pill"
+            aria-label="Racha"
+          >
+            <span id="topbarStreakFlame" class="inline-flex items-center">🔥</span>
+            <span id="topbarStreakCount">0</span>
+          </button>
+
+          <button
+            id="menuProfileBtn"
+            type="button"
+            class="menu-avatar-btn"
+            aria-label="Perfil de usuario"
+          >
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="8.5" r="3.5"></circle>
             <path d="M5.5 19.5a6.5 6.5 0 0 1 13 0"></path>
           </svg>
         </button>
+        </div>
       </header>
 
       <div id="profilePopover" class="profile-popover" aria-hidden="true">
@@ -3966,7 +4110,7 @@
   <aside id="sideDrawer" class="side-drawer" aria-label="Menú lateral" aria-hidden="true">
     <div class="flex items-center justify-between mb-6 px-1">
       <div class="flex items-center gap-3">
-        <img src="data:image/jpeg;base64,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" alt="Logo de Prysma" class="drawer-logo-img" />
+        <img style="opacity:0;pointer-events:none;width:44px;height:44px;" src="data:image/jpeg;base64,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" alt="Logo de Prysma" class="drawer-logo-img" />
         <div>
           <div class="text-lg font-extrabold tracking-widest uppercase leading-none">PRYSMA</div>
           <div class="text-[11px] opacity-60 mt-1">Menú principal</div>
@@ -8381,10 +8525,12 @@
       function openSideDrawer() {
         profilePopover.classList.remove('visible');
         profilePopover.setAttribute('aria-hidden', 'true');
+        if (typeof updateAdminAccessUI === 'function') updateAdminAccessUI();
         if (drawerKnowledgeBadge) {
           const lvl = currentUserProfile.anatomyLevel || Number(anatomySlider.value) || 5;
           drawerKnowledgeBadge.textContent = lvl + '/10';
         }
+        if (menuDrawerBtn) menuDrawerBtn.classList.add('drawer-logo-active');
         sideDrawerOverlay.classList.add('visible');
         sideDrawerOverlay.setAttribute('aria-hidden', 'false');
         sideDrawer.classList.add('open');
@@ -8396,6 +8542,7 @@
         sideDrawerOverlay.setAttribute('aria-hidden', 'true');
         sideDrawer.classList.remove('open');
         sideDrawer.setAttribute('aria-hidden', 'true');
+        if (menuDrawerBtn) menuDrawerBtn.classList.remove('drawer-logo-active');
         const sub = document.getElementById('drawerConfigSubmenu');
         const toggleBtn = document.getElementById('drawerSettingsToggleBtn');
         if (sub) {
@@ -8500,6 +8647,7 @@
       }
 
       async function saveCurrentStreak() {
+        if (typeof syncTopbarStreakUI === 'function') syncTopbarStreakUI();
         try {
           localStorage.setItem(getStreakStorageKey(), JSON.stringify(currentStreak));
         } catch (e) {}
@@ -9757,6 +9905,7 @@
         }
         updateFlashModeCardSub();
         if (typeof hydrateAdaptiveState === 'function') hydrateAdaptiveState(meta);
+        if (typeof syncTopbarStreakUI === 'function') syncTopbarStreakUI();
         if (meta.flash_level && Number(meta.flash_level) >= 1 && Number(meta.flash_level) <= 4) {
           currentFlashLevel = Math.max(currentFlashLevel, Number(meta.flash_level));
         }
@@ -10671,16 +10820,27 @@
         }
       });
 
+      if (startLessonBtn) startLessonBtn.classList.add('is-breathing');
       startLessonBtn.addEventListener('click', () => {
         playAutotuneTone(523.25, 440.00, 0.22, 0.52, 0);
-        if (typeof showInlineLessonModes === 'function') {
-          showInlineLessonModes();
-        }
+        startLessonBtn.classList.remove('is-breathing', 'is-returning', 'is-bouncing');
+        void startLessonBtn.offsetWidth;
+        startLessonBtn.classList.add('is-bouncing');
+        setTimeout(() => {
+          startLessonBtn.classList.remove('is-bouncing');
+          if (typeof showInlineLessonModes === 'function') {
+            showInlineLessonModes();
+          }
+        }, 230);
       });
 
       menuDrawerBtn.addEventListener('click', () => {
         playAutotuneTone(392.00, 349.23, 0.14, 0.36, 0);
-        openSideDrawer();
+        if (sideDrawer && sideDrawer.classList.contains('open')) {
+          closeSideDrawer();
+        } else {
+          openSideDrawer();
+        }
       });
 
       menuProfileBtn.addEventListener('click', (e) => {
@@ -12973,7 +13133,17 @@ grant execute on function public.admin_list_users() to authenticated;`;
           if (typeof playMenuOpenSound === 'function') playMenuOpenSound();
         }
         if (mainMenuModesPanel) mainMenuModesPanel.classList.add('hidden');
-        if (startLessonBtn) startLessonBtn.classList.remove('hidden');
+        if (startLessonBtn) {
+          startLessonBtn.classList.remove('hidden', 'is-breathing', 'is-bouncing', 'is-returning');
+          void startLessonBtn.offsetWidth;
+          startLessonBtn.classList.add('is-returning');
+          setTimeout(() => {
+            if (!startLessonBtn.classList.contains('hidden')) {
+              startLessonBtn.classList.remove('is-returning');
+              startLessonBtn.classList.add('is-breathing');
+            }
+          }, 430);
+        }
         if (mainMenuTopbar) mainMenuTopbar.classList.remove('hidden');
       }
 
@@ -13171,6 +13341,54 @@ grant execute on function public.admin_list_users() to authenticated;`;
         setText('#knowledgeHeatmapTitle', t('heatmapTitle4'));
         syncInlineModesLabels();
       }
+
+      // === V10: RACHA EN BARRA SUPERIOR + PULSOS ROJOS ALEATORIOS (2s–10s) ===
+      const topbarStreakPill = document.getElementById('topbarStreakPill');
+      const topbarStreakFlame = document.getElementById('topbarStreakFlame');
+      const topbarStreakCount = document.getElementById('topbarStreakCount');
+
+      function syncTopbarStreakUI() {
+        try {
+          currentStreak = normalizeAndCheckStreak(currentStreak);
+          const count = Number(currentStreak && currentStreak.count) || 0;
+          if (topbarStreakCount) topbarStreakCount.textContent = String(count);
+          if (topbarStreakFlame && typeof getFlameSvg === 'function') {
+            topbarStreakFlame.innerHTML = getFlameSvg(18, count > 0);
+          }
+        } catch (e) {}
+      }
+      if (topbarStreakPill) {
+        topbarStreakPill.addEventListener('click', () => {
+          playAutotuneTone(440.0, 523.25, 0.14, 0.34, 0);
+          openStreakModal();
+        });
+      }
+      syncTopbarStreakUI();
+
+      // Pulsos rojos difuminados aleatorios en el Main Menu cada 2s - 10s
+      const mainMenuPulseLayer = document.getElementById('mainMenuPulseLayer');
+      function scheduleNextMainMenuPulse() {
+        const delay = 2000 + Math.floor(Math.random() * 8000);
+        setTimeout(() => {
+          if (mainMenuPulseLayer && mainMenuView && !mainMenuView.classList.contains('hidden')) {
+            const dot = document.createElement('span');
+            dot.className = 'menu-red-pulse-dot';
+            const size = 28 + Math.floor(Math.random() * 24);
+            const leftPct = 10 + Math.random() * 80;
+            const topPct = 14 + Math.random() * 72;
+            dot.style.width = size + 'px';
+            dot.style.height = size + 'px';
+            dot.style.left = leftPct.toFixed(1) + '%';
+            dot.style.top = topPct.toFixed(1) + '%';
+            mainMenuPulseLayer.appendChild(dot);
+            setTimeout(() => {
+              if (dot.parentNode) dot.parentNode.removeChild(dot);
+            }, 980);
+          }
+          scheduleNextMainMenuPulse();
+        }, delay);
+      }
+      scheduleNextMainMenuPulse();
 
       async function setAppLanguage(langCode, persistRemote) {
         if (!I18N[langCode]) return;
