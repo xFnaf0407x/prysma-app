@@ -3555,11 +3555,25 @@
   <style id="prysma-keycap-3d-theme">
     /* =========================================================================
        PRYSMA — ESTILO TECLA 3D DOBLE CAPA ("DON'T PUSH ME") EN TODOS LOS BOTONES
-       Conserva los colores originales de cada botón en modo claro y modo oscuro
+       Usa :where() (especificidad 0) en la base para que cada botón conserve
+       exactamente su propia paleta de color en modo claro y modo oscuro.
+       Excluye avatar del menú principal, logo del panel lateral, links y nodos.
        ========================================================================= */
 
-    /* Base común para TODOS los botones pulsables (excluyendo links de texto, ojito de contraseña, ticks del slider y nodos absolutos) */
-    button:not(.auth-link-btn):not(.terms-inline-link):not(.pw-eye-btn):not(.anatomy-tick):not(.knowledge-node-btn):not(.knowledge-brain-btn):not(.user-search-main):not(.knowledge-zone-pill) {
+    :where(
+      button:not(.auth-link-btn)
+            :not(.terms-inline-link)
+            :not(.pw-eye-btn)
+            :not(.anatomy-tick)
+            :not(.knowledge-node-btn)
+            :not(.knowledge-brain-btn)
+            :not(.user-search-main)
+            :not(.knowledge-zone-pill)
+            :not(.menu-avatar-btn)
+            :not(.menu-logo-btn)
+            :not(#menuProfileBtn)
+            :not(#menuDrawerBtn)
+    ) {
       --kc-h1: 4px;
       --kc-h2: 8px;
       --kc-press: 7px;
@@ -3577,7 +3591,20 @@
       margin-bottom: var(--kc-h2);
     }
 
-    html.dark button:not(.auth-link-btn):not(.terms-inline-link):not(.pw-eye-btn):not(.anatomy-tick):not(.knowledge-node-btn):not(.knowledge-brain-btn):not(.user-search-main):not(.knowledge-zone-pill) {
+    :where(
+      html.dark button:not(.auth-link-btn)
+                      :not(.terms-inline-link)
+                      :not(.pw-eye-btn)
+                      :not(.anatomy-tick)
+                      :not(.knowledge-node-btn)
+                      :not(.knowledge-brain-btn)
+                      :not(.user-search-main)
+                      :not(.knowledge-zone-pill)
+                      :not(.menu-avatar-btn)
+                      :not(.menu-logo-btn)
+                      :not(#menuProfileBtn)
+                      :not(#menuDrawerBtn)
+    ) {
       --kc-border: #475569;
       --kc-mid: #1e293b;
       --kc-base: #020617;
@@ -3588,7 +3615,21 @@
     }
 
     /* Efecto táctil al presionar: se hunde exactamente la altura de la tecla */
-    button:not(.auth-link-btn):not(.terms-inline-link):not(.pw-eye-btn):not(.anatomy-tick):not(.knowledge-node-btn):not(.knowledge-brain-btn):not(.user-search-main):not(.knowledge-zone-pill):not(:disabled):active {
+    :where(
+      button:not(.auth-link-btn)
+            :not(.terms-inline-link)
+            :not(.pw-eye-btn)
+            :not(.anatomy-tick)
+            :not(.knowledge-node-btn)
+            :not(.knowledge-brain-btn)
+            :not(.user-search-main)
+            :not(.knowledge-zone-pill)
+            :not(.menu-avatar-btn)
+            :not(.menu-logo-btn)
+            :not(#menuProfileBtn)
+            :not(#menuDrawerBtn)
+            :not(:disabled)
+    ):active {
       transform: translate3d(0, var(--kc-press), 0) !important;
       box-shadow:
         0 0 0 0 var(--kc-mid),
@@ -3598,12 +3639,26 @@
 
     /* Hover sutil en escritorio */
     @media (hover: hover) and (pointer: fine) {
-      button:not(.auth-link-btn):not(.terms-inline-link):not(.pw-eye-btn):not(.anatomy-tick):not(.knowledge-node-btn):not(.knowledge-brain-btn):not(.user-search-main):not(.knowledge-zone-pill):not(:disabled):hover {
+      :where(
+        button:not(.auth-link-btn)
+              :not(.terms-inline-link)
+              :not(.pw-eye-btn)
+              :not(.anatomy-tick)
+              :not(.knowledge-node-btn)
+              :not(.knowledge-brain-btn)
+              :not(.user-search-main)
+              :not(.knowledge-zone-pill)
+              :not(.menu-avatar-btn)
+              :not(.menu-logo-btn)
+              :not(#menuProfileBtn)
+              :not(#menuDrawerBtn)
+              :not(:disabled)
+      ):hover {
         filter: brightness(1.04);
       }
     }
 
-    /* Botones deshabilitados: tecla más baja y sin hundimiento */
+    /* Botones deshabilitados: tecla baja y sin hundimiento */
     button:disabled,
     .auth-submit-locked {
       --kc-h1: 2px !important;
@@ -3622,8 +3677,10 @@
 
     /* -------------------------------------------------------------------------
        1. BOTONES PRINCIPALES OSCUROS (CLARO) / BLANCOS (OSCURO)
-          (.btn-start, #startLessonBtn, .main-menu-back-pill, .offline-pure-btn,
-           .knowledge-start-pill, #openAvatarEditorBtn, #settingsChangeAvatarBtn, #adminRefreshBtn)
+          - .btn-start es negro tanto en claro como en oscuro
+          - .lesson-card-btn ("Comenzar lección"), .main-menu-back-pill ("Volver"),
+            .offline-pure-btn, .knowledge-start-pill, #openAvatarEditorBtn,
+            #settingsChangeAvatarBtn, #adminRefreshBtn son negros en claro y blancos en oscuro
        ------------------------------------------------------------------------- */
     .btn-start,
     .lesson-card-btn,
@@ -3636,13 +3693,17 @@
       --kc-h1: 5px;
       --kc-h2: 10px;
       --kc-press: 9px;
-      --kc-border: #3f3f46;
-      --kc-mid: #27272a;
+      --kc-border: #52525b;
+      --kc-mid: #3f3f46;
       --kc-base: #000000;
     }
 
-    html.dark .btn-start,
-    html.dark #startBtn,
+    html.dark .btn-start {
+      --kc-border: #71717a;
+      --kc-mid: #3f3f46;
+      --kc-base: #000000;
+    }
+
     html.dark .lesson-card-btn,
     html.dark .main-menu-back-pill,
     html.dark .offline-pure-btn,
@@ -3650,7 +3711,7 @@
     html.dark #openAvatarEditorBtn,
     html.dark #settingsChangeAvatarBtn,
     html.dark #adminRefreshBtn {
-      --kc-border: #e2e8f0;
+      --kc-border: #ffffff;
       --kc-mid: #cbd5e1;
       --kc-base: #64748b;
     }
@@ -3666,10 +3727,7 @@
     }
 
     /* -------------------------------------------------------------------------
-       2. BOTONES ROJOS / CARMESÍ
-          (.quiz-primary-btn, .settings-action-btn, .follow-toggle-btn,
-           #logoutBtn, #settingsLogoutBtn, .mode-ruta, #startLevelTestBtn.level-test-btn-active,
-           .diff-chip.active)
+       2. BOTONES ROJOS / CARMESÍ (CLARO Y OSCURO)
        ------------------------------------------------------------------------- */
     .quiz-primary-btn,
     .settings-action-btn,
@@ -3688,12 +3746,20 @@
     }
 
     /* -------------------------------------------------------------------------
-       3. TARJETAS DE MODOS DE LECCIÓN (4 COLORES VIBRANTES)
+       3. TARJETAS DE MODOS DE LECCIÓN (4 COLORES VIBRANTES — CLARO Y OSCURO)
        ------------------------------------------------------------------------- */
     .lesson-mode-card {
       --kc-h1: 5px;
       --kc-h2: 10px;
       --kc-press: 9px;
+    }
+    .lesson-mode-card.mode-ruta {
+      --kc-h1: 5px;
+      --kc-h2: 10px;
+      --kc-press: 9px;
+      --kc-border: #fca5a5;
+      --kc-mid: #b91c1c;
+      --kc-base: #7f1d1d;
     }
     .lesson-mode-card.mode-contrarreloj {
       --kc-border: #fde68a;
@@ -3701,7 +3767,7 @@
       --kc-base: #78350f;
     }
     .lesson-mode-card.mode-flash {
-      --kc-border: #bae6fd;
+      --kc-border: #7dd3fc;
       --kc-mid: #1d4ed8;
       --kc-base: #1e3a8a;
     }
@@ -3713,8 +3779,6 @@
 
     /* -------------------------------------------------------------------------
        4. BOTONES AZULES / ÍNDIGO / CIAN
-          (#flashLevelUpBtn, #adminCopySqlBtn, #adminQuestionsLoadMoreBtn,
-           .admin-diff-chip.active, #adminToggleSqlBtn)
        ------------------------------------------------------------------------- */
     #flashLevelUpBtn {
       --kc-h1: 5px;
@@ -3749,7 +3813,7 @@
     }
 
     /* -------------------------------------------------------------------------
-       5. BOTONES DE OPCIONES DE QUIZ Y SUS ESTADOS (NORMAL / SELECTED / CORRECT / WRONG)
+       5. BOTONES DE OPCIONES DE QUIZ Y SUS ESTADOS
        ------------------------------------------------------------------------- */
     .quiz-option-btn {
       --kc-h1: 4px;
@@ -3798,8 +3862,6 @@
     .diff-chip,
     .admin-diff-chip,
     .avatar-choice-btn,
-    .menu-icon-btn,
-    .menu-avatar-btn,
     .topbar-streak-pill,
     .quiz-close-btn,
     .settings-tab-btn,
@@ -3900,7 +3962,6 @@
        8. LIMPIEZA DE MÁRGENES EN BARRAS SUPERIORES Y GRIDS COMPACTOS
        ------------------------------------------------------------------------- */
     .main-menu-topbar button,
-    #menuDrawerBtn,
     .quiz-header button,
     .settings-tabs-bar button,
     .admin-tab-bar button,
