@@ -6,7 +6,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Interfaz de Prueba</title>
+  <title>Prysma — Anatomía</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script>
     if (window.tailwind) {
@@ -2286,6 +2286,13 @@
       border-color: #fde68a !important;
       box-shadow: 0 0 28px rgba(250, 204, 21, 0.78), 0 8px 22px rgba(217, 119, 6, 0.45) !important;
       animation: knowledgeHeartbeat 1.25s ease-in-out infinite;
+    }
+    @keyframes knowledgeHeartbeat {
+      0%, 100% { transform: scale(1); }
+      18% { transform: scale(1.14); }
+      34% { transform: scale(1.03); }
+      52% { transform: scale(1.10); }
+      72% { transform: scale(1); }
     }
     .knowledge-hero-brain-btn.is-black-down {
       background: linear-gradient(135deg, #09090b 0%, #18181b 100%) !important;
@@ -8932,6 +8939,7 @@
       }
 
       function playAutotuneTone(targetFreq, startFreq, duration, volume, delay) {
+        if (typeof window.tocarSonido === 'function') return;
         const ctx = ensureAudio();
         if (!ctx || !masterGain) return;
 
@@ -10309,6 +10317,9 @@
           currentStreak.lastCompletedDate = todayKey;
           currentStreak.wasBroken = false;
           await saveCurrentStreak();
+          if (typeof window.tocarSonido === 'function') {
+            window.tocarSonido('streak_up');
+          }
         }
         return currentStreak;
       };
@@ -11500,6 +11511,9 @@
           sb.from('profiles').update({ last_seen_at: new Date().toISOString() }).eq('id', user.id).then(() => {}).catch(() => {});
         }
         loadLocalFlashAndKnowledge();
+        if (typeof window.prysmaHydrateLives === 'function') {
+          window.prysmaHydrateLives(meta.prysma_lives || null);
+        }
         if (meta.flash_weekly_usage && typeof meta.flash_weekly_usage === 'object') {
           const wk = getFlashWeekKey();
           if (meta.flash_weekly_usage.weekKey === wk) {
@@ -12120,6 +12134,9 @@
           if (typeof onAdaptiveLessonCompleted === 'function') {
             onAdaptiveLessonCompleted();
           }
+          if (typeof window.prysmaCompleteLesson === 'function') {
+            window.prysmaCompleteLesson().catch(() => {});
+          }
         }
 
         quizSummaryTitle.textContent = pct >= 80 ? t('summaryGreat') : pct >= 50 ? t('summaryGood') : t('summaryKeepGoing');
@@ -12133,6 +12150,9 @@
 
         if (flashLevelUpBtn) {
           flashLevelUpBtn.classList.add('hidden');
+        }
+        if (typeof window.tocarSonido === 'function') {
+          window.tocarSonido('session_complete');
         }
         playAutotuneTone(523.25, 659.25, 0.25, 0.45, 0);
       }
@@ -12346,6 +12366,9 @@
             quizState.maxStreak = Math.max(quizState.maxStreak, quizState.currentStreak);
             quizFeedbackBar.className = 'quiz-feedback-bar show is-correct';
             quizFeedbackBar.textContent = t('correctFeedback');
+            if (typeof window.tocarSonido === 'function') {
+              window.tocarSonido('quiz_correct');
+            }
             playAutotuneTone(523.25, 659.25, 0.18, 0.4, 0);
             if (isFastConfident) {
               quizState.confidentCorrectCount += 1;
@@ -12373,6 +12396,9 @@
             }
             quizFeedbackBar.className = 'quiz-feedback-bar show is-wrong';
             quizFeedbackBar.textContent = t('wrongFeedbackPrefix') + (quizState.currentTranslatedCorrect || q.correct_answer);
+            if (typeof window.tocarSonido === 'function') {
+              window.tocarSonido('quiz_wrong');
+            }
             playAutotuneTone(246.94, 196.0, 0.22, 0.35, 0);
             // Re-encolar al final de esta lección + programar para la siguiente y la tercera próxima
             if (!q._requeuedInRound) {
@@ -12741,6 +12767,98 @@
           }
         }
         if (typeof applyAdminLanguage === 'function') applyAdminLanguage();
+        if (typeof applyV15Language === 'function') applyV15Language();
+      }
+
+      // === TRADUCCIONES V13-V15 (VIDAS, AMIGOS, LOGROS, SEGURIDAD, NOTIFICACIONES, OTP) ===
+      const V15_I18N = {"es": {"noLivesTitle": "Te quedaste sin vidas", "noLivesSub": "Recuperas 1 vida automáticamente cada 10 minutos.", "noLivesNext": "⏳ Próxima vida en", "noLivesReady": "¡Lista!", "noLivesClose": "Volver al menú", "friendsTitle": "Amigos", "friendsSub": "Tu lista de amigos y buscador de usuarios", "friendsTabList": "Mis amigos", "friendsTabSearch": "Buscar usuarios", "friendsLoading": "Cargando tus amigos...", "friendsSearchPlaceholder": "Buscar por @usuario...", "friendsSearchInit": "Escribe un nombre de usuario para buscar y agregar amigos.", "friendsEmpty": "Aún no tienes amigos agregados. Usa la pestaña «Buscar usuarios» para añadir colegas.", "friendsMinChars": "Escribe al menos 2 letras para buscar usuarios.", "friendsSearching": "Buscando usuarios...", "friendsNoneFound": "No se encontraron usuarios con «{q}».", "friendsFoundCount": "{n} usuario(s) encontrado(s):", "friendsLevel": "Nivel {n}/10", "friendsRemove": "Quitar", "friendsAdd": "+ Agregar", "friendsAddedBadge": "Amigo ✓", "friendsToastRemoved": "Eliminaste a @{u} de tus amigos", "friendsToastAdded": "Agregaste a @{u} a tus amigos", "achTitle": "Logros", "achSummary": "{m} / {tm} medallas · {u} / {tu} logros", "achTierGold": "Oro", "achTierSilver": "Plata", "achTierBronze": "Bronce", "achTierLocked": "Bloqueado", "achMaxReached": "Máximo alcanzado ({v})", "achUnitLessons": "lecciones", "achUnitDays": "días", "achUnitRounds": "rondas", "achUnitLevel": "nivel", "achUnitCats": "categorías", "achUnitFriends": "amigos", "ach_bisturi_title": "Bisturí de Precisión", "ach_bisturi_desc": "Completa lecciones de práctica en Prysma.", "ach_llama_title": "Llama Inextinguible", "ach_llama_desc": "Mantén tu racha diaria de estudio sin interrupciones.", "ach_pulso_title": "Pulso Perfecto", "ach_pulso_desc": "Termina rondas completas sin perder ninguna vida.", "ach_mente_title": "Mente Maestra", "ach_mente_desc": "Sube tu nivel global en Conocimientos.", "ach_velocista_title": "Velocista Clínico", "ach_velocista_desc": "Completa rondas en el Modo Contrarreloj.", "ach_reflejo_title": "Reflejo Flash", "ach_reflejo_desc": "Desbloquea niveles avanzados en Lección Flash.", "ach_atlas_title": "Atlas Completo", "ach_atlas_desc": "Domina categorías anatómicas (≥ 85% de precisión · permanente).", "ach_colegas_title": "Red de Colegas", "ach_colegas_desc": "Agrega amigos y colegas de estudio en Prysma.", "accPersonalization": "Personalización", "accSecurity": "Seguridad", "accPrefs": "Preferencias de uso", "accNotifs": "Notificaciones", "notifActive": "Activas", "notifInactive": "Desactivadas", "notifEnable": "Activar", "notifDisable": "Desactivar", "notifToastOn": "Notificaciones activadas", "notifToastOff": "Notificaciones desactivadas", "secDescPrefix": "Cambia tu contraseña verificando tu identidad con un código enviado a tu correo", "secEmailFallback": "tu correo registrado", "secSendBtn": "Enviar código de verificación", "secSendingBtn": "Enviando código...", "secResendBtn": "Reenviar código de verificación", "secOtpPlaceholder": "Código de verificación (correo)", "secNewPwPlaceholder": "Nueva contraseña (8-32 caracteres)", "secConfirmPwPlaceholder": "Confirmar nueva contraseña", "secChangeBtn": "Verificar y cambiar contraseña", "secVerifyingBtn": "Verificando...", "secErrNoEmail": "Inicia sesión con tu correo para recibir el código de verificación.", "secErrNoSb": "No se pudo conectar con Supabase en este momento.", "secCodeSent": "Código enviado a {email}. Ingrésalo abajo junto con tu nueva contraseña.", "secErrSend": "Error al enviar el código de verificación.", "secErrOtpShort": "Ingresa el código enviado a tu correo.", "secErrPwRules": "Usa entre 8 y 32 caracteres con mayúscula, minúscula, número y símbolo.", "secErrPwMatch": "Las contraseñas no coinciden.", "secErrVerifySb": "No se pudo verificar con Supabase.", "secSuccess": "¡Contraseña actualizada correctamente!", "secToastSuccess": "Contraseña actualizada", "secErrUpdate": "No se pudo actualizar la contraseña.", "forgotBtn": "¿Has olvidado tu contraseña?", "forgotTitle": "Acceder con código", "forgotSub": "Te enviaremos un código a tu correo para iniciar sesión sin contraseña.", "forgotSendBtn": "Enviar código al correo", "forgotSendingBtn": "Enviando código...", "forgotResendBtn": "Reenviar código al correo", "forgotCodePlaceholder": "Ingresa el código recibido", "forgotVerifyBtn": "Iniciar sesión con código", "forgotVerifyingBtn": "Iniciando sesión...", "forgotBackBtn": "Volver a iniciar sesión", "forgotErrEmail": "Escribe un correo electrónico válido.", "forgotErrSb": "Supabase no está disponible en este momento.", "forgotCodeSent": "Código enviado a {email}. Úsalo abajo para iniciar sesión.", "forgotErrSend": "No se pudo enviar el código.", "forgotErrCode": "Ingresa el código que llegó a tu correo.", "forgotErrInvalid": "Código inválido o expirado."}, "en": {"noLivesTitle": "You ran out of lives", "noLivesSub": "You automatically recover 1 life every 10 minutes.", "noLivesNext": "⏳ Next life in", "noLivesReady": "Ready!", "noLivesClose": "Back to menu", "friendsTitle": "Friends", "friendsSub": "Your friends list and user search", "friendsTabList": "My friends", "friendsTabSearch": "Search users", "friendsLoading": "Loading your friends...", "friendsSearchPlaceholder": "Search by @username...", "friendsSearchInit": "Type a username to find and add friends.", "friendsEmpty": "You haven't added any friends yet. Use the «Search users» tab to add classmates.", "friendsMinChars": "Type at least 2 letters to search users.", "friendsSearching": "Searching users...", "friendsNoneFound": "No users found matching «{q}».", "friendsFoundCount": "{n} user(s) found:", "friendsLevel": "Level {n}/10", "friendsRemove": "Remove", "friendsAdd": "+ Add", "friendsAddedBadge": "Friend ✓", "friendsToastRemoved": "Removed @{u} from your friends", "friendsToastAdded": "Added @{u} to your friends", "achTitle": "Achievements", "achSummary": "{m} / {tm} medals · {u} / {tu} achievements", "achTierGold": "Gold", "achTierSilver": "Silver", "achTierBronze": "Bronze", "achTierLocked": "Locked", "achMaxReached": "Max reached ({v})", "achUnitLessons": "lessons", "achUnitDays": "days", "achUnitRounds": "rounds", "achUnitLevel": "level", "achUnitCats": "categories", "achUnitFriends": "friends", "ach_bisturi_title": "Precision Scalpel", "ach_bisturi_desc": "Complete practice lessons in Prysma.", "ach_llama_title": "Unquenchable Flame", "ach_llama_desc": "Maintain your daily study streak without interruptions.", "ach_pulso_title": "Perfect Pulse", "ach_pulso_desc": "Finish complete rounds without losing a single life.", "ach_mente_title": "Mastermind", "ach_mente_desc": "Raise your overall level in Knowledge.", "ach_velocista_title": "Clinical Sprinter", "ach_velocista_desc": "Complete rounds in Time Attack mode.", "ach_reflejo_title": "Flash Reflex", "ach_reflejo_desc": "Unlock advanced levels in Flash Lesson.", "ach_atlas_title": "Complete Atlas", "ach_atlas_desc": "Master anatomical categories (≥ 85% accuracy · permanent).", "ach_colegas_title": "Colleague Network", "ach_colegas_desc": "Add friends and study peers on Prysma.", "accPersonalization": "Personalization", "accSecurity": "Security", "accPrefs": "Usage preferences", "accNotifs": "Notifications", "notifActive": "Active", "notifInactive": "Disabled", "notifEnable": "Enable", "notifDisable": "Disable", "notifToastOn": "Notifications enabled", "notifToastOff": "Notifications disabled", "secDescPrefix": "Change your password by verifying your identity with a code sent to your email", "secEmailFallback": "your registered email", "secSendBtn": "Send verification code", "secSendingBtn": "Sending code...", "secResendBtn": "Resend verification code", "secOtpPlaceholder": "Verification code (email)", "secNewPwPlaceholder": "New password (8-32 characters)", "secConfirmPwPlaceholder": "Confirm new password", "secChangeBtn": "Verify and change password", "secVerifyingBtn": "Verifying...", "secErrNoEmail": "Sign in with your email to receive the verification code.", "secErrNoSb": "Could not connect to Supabase right now.", "secCodeSent": "Code sent to {email}. Enter it below along with your new password.", "secErrSend": "Error sending verification code.", "secErrOtpShort": "Enter the code sent to your email.", "secErrPwRules": "Use 8 to 32 characters with uppercase, lowercase, number, and symbol.", "secErrPwMatch": "Passwords do not match.", "secErrVerifySb": "Could not verify with Supabase.", "secSuccess": "Password updated successfully!", "secToastSuccess": "Password updated", "secErrUpdate": "Could not update password.", "forgotBtn": "Forgot your password?", "forgotTitle": "Sign in with code", "forgotSub": "We'll send a code to your email so you can sign in without a password.", "forgotSendBtn": "Send code to email", "forgotSendingBtn": "Sending code...", "forgotResendBtn": "Resend code to email", "forgotCodePlaceholder": "Enter the received code", "forgotVerifyBtn": "Sign in with code", "forgotVerifyingBtn": "Signing in...", "forgotBackBtn": "Back to sign in", "forgotErrEmail": "Enter a valid email address.", "forgotErrSb": "Supabase is not available right now.", "forgotCodeSent": "Code sent to {email}. Use it below to sign in.", "forgotErrSend": "Could not send code.", "forgotErrCode": "Enter the code sent to your email.", "forgotErrInvalid": "Invalid or expired code."}, "pt": {"noLivesTitle": "Você ficou sem vidas", "noLivesSub": "Você recupera 1 vida automaticamente a cada 10 minutos.", "noLivesNext": "⏳ Próxima vida em", "noLivesReady": "Pronta!", "noLivesClose": "Voltar ao menu", "friendsTitle": "Amigos", "friendsSub": "Sua lista de amigos e busca de usuários", "friendsTabList": "Meus amigos", "friendsTabSearch": "Buscar usuários", "friendsLoading": "Carregando seus amigos...", "friendsSearchPlaceholder": "Buscar por @usuário...", "friendsSearchInit": "Digite um nome de usuário para buscar e adicionar amigos.", "friendsEmpty": "Você ainda não adicionou amigos. Use a aba «Buscar usuários» para adicionar colegas.", "friendsMinChars": "Digite pelo menos 2 letras para buscar usuários.", "friendsSearching": "Buscando usuários...", "friendsNoneFound": "Nenhum usuário encontrado com «{q}».", "friendsFoundCount": "{n} usuário(s) encontrado(s):", "friendsLevel": "Nível {n}/10", "friendsRemove": "Remover", "friendsAdd": "+ Adicionar", "friendsAddedBadge": "Amigo ✓", "friendsToastRemoved": "Você removeu @{u} dos seus amigos", "friendsToastAdded": "Você adicionou @{u} aos seus amigos", "achTitle": "Conquistas", "achSummary": "{m} / {tm} medalhas · {u} / {tu} conquistas", "achTierGold": "Ouro", "achTierSilver": "Prata", "achTierBronze": "Bronze", "achTierLocked": "Bloqueado", "achMaxReached": "Máximo atingido ({v})", "achUnitLessons": "lições", "achUnitDays": "dias", "achUnitRounds": "rodadas", "achUnitLevel": "nível", "achUnitCats": "categorias", "achUnitFriends": "amigos", "ach_bisturi_title": "Bisturi de Precisão", "ach_bisturi_desc": "Complete lições práticas no Prysma.", "ach_llama_title": "Chama Inextinguível", "ach_llama_desc": "Mantenha sua sequência diária de estudos sem interrupções.", "ach_pulso_title": "Pulso Perfeito", "ach_pulso_desc": "Termine rodadas completas sem perder nenhuma vida.", "ach_mente_title": "Mente Mestra", "ach_mente_desc": "Suba seu nível global em Conhecimentos.", "ach_velocista_title": "Velocista Clínico", "ach_velocista_desc": "Complete rodadas no Modo Contra o Tempo.", "ach_reflejo_title": "Reflexo Flash", "ach_reflejo_desc": "Desbloqueie níveis avançados na Lição Flash.", "ach_atlas_title": "Atlas Completo", "ach_atlas_desc": "Domine categorias anatômicas (≥ 85% de precisão · permanente).", "ach_colegas_title": "Rede de Colegas", "ach_colegas_desc": "Adicione amigos e colegas de estudo no Prysma.", "accPersonalization": "Personalização", "accSecurity": "Segurança", "accPrefs": "Preferências de uso", "accNotifs": "Notificações", "notifActive": "Ativas", "notifInactive": "Desativadas", "notifEnable": "Ativar", "notifDisable": "Desativar", "notifToastOn": "Notificações ativadas", "notifToastOff": "Notificações desativadas", "secDescPrefix": "Altere sua senha verificando sua identidade com um código enviado ao seu e-mail", "secEmailFallback": "seu e-mail cadastrado", "secSendBtn": "Enviar código de verificação", "secSendingBtn": "Enviando código...", "secResendBtn": "Reenviar código de verificação", "secOtpPlaceholder": "Código de verificação (e-mail)", "secNewPwPlaceholder": "Nova senha (8-32 caracteres)", "secConfirmPwPlaceholder": "Confirmar nova senha", "secChangeBtn": "Verificar e alterar senha", "secVerifyingBtn": "Verificando...", "secErrNoEmail": "Entre com seu e-mail para receber o código de verificação.", "secErrNoSb": "Não foi possível conectar ao Supabase no momento.", "secCodeSent": "Código enviado para {email}. Digite-o abaixo junto com sua nova senha.", "secErrSend": "Erro ao enviar o código de verificação.", "secErrOtpShort": "Digite o código enviado ao seu e-mail.", "secErrPwRules": "Use de 8 a 32 caracteres com maiúscula, minúscula, número e símbolo.", "secErrPwMatch": "As senhas não coincidem.", "secErrVerifySb": "Não foi possível verificar com o Supabase.", "secSuccess": "Senha atualizada com sucesso!", "secToastSuccess": "Senha atualizada", "secErrUpdate": "Não foi possível atualizar a senha.", "forgotBtn": "Esqueceu sua senha?", "forgotTitle": "Entrar com código", "forgotSub": "Enviaremos um código para o seu e-mail para entrar sem senha.", "forgotSendBtn": "Enviar código por e-mail", "forgotSendingBtn": "Enviando código...", "forgotResendBtn": "Reenviar código por e-mail", "forgotCodePlaceholder": "Digite o código recebido", "forgotVerifyBtn": "Entrar com código", "forgotVerifyingBtn": "Entrando...", "forgotBackBtn": "Voltar ao login", "forgotErrEmail": "Digite um endereço de e-mail válido.", "forgotErrSb": "Supabase não está disponível no momento.", "forgotCodeSent": "Código enviado para {email}. Use-o abaixo para entrar.", "forgotErrSend": "Não foi possível enviar o código.", "forgotErrCode": "Digite o código recebido no seu e-mail.", "forgotErrInvalid": "Código inválido ou expirado."}, "zh": {"noLivesTitle": "生命值已用完", "noLivesSub": "每10分钟自动恢复1点生命值。", "noLivesNext": "⏳ 下一次恢复", "noLivesReady": "已恢复！", "noLivesClose": "返回菜单", "friendsTitle": "好友", "friendsSub": "你的好友列表与用户搜索", "friendsTabList": "我的好友", "friendsTabSearch": "搜索用户", "friendsLoading": "正在加载好友...", "friendsSearchPlaceholder": "按 @用户名 搜索...", "friendsSearchInit": "输入用户名以搜索并添加好友。", "friendsEmpty": "还没有添加好友。使用「搜索用户」标签添加学习伙伴。", "friendsMinChars": "请至少输入2个字符进行搜索。", "friendsSearching": "正在搜索用户...", "friendsNoneFound": "未找到包含「{q}」的用户。", "friendsFoundCount": "找到 {n} 位用户：", "friendsLevel": "等级 {n}/10", "friendsRemove": "移除", "friendsAdd": "+ 添加", "friendsAddedBadge": "已为好友 ✓", "friendsToastRemoved": "已将 @{u} 从好友中移除", "friendsToastAdded": "已将 @{u} 添加为好友", "achTitle": "成就", "achSummary": "{m} / {tm} 枚奖章 · {u} / {tu} 项成就", "achTierGold": "黄金", "achTierSilver": "白银", "achTierBronze": "青铜", "achTierLocked": "未解锁", "achMaxReached": "已达最高 ({v})", "achUnitLessons": "节课程", "achUnitDays": "天", "achUnitRounds": "轮", "achUnitLevel": "级", "achUnitCats": "个分类", "achUnitFriends": "位好友", "ach_bisturi_title": "精准手术刀", "ach_bisturi_desc": "在 Prysma 完成练习课程。", "ach_llama_title": "不灭之火", "ach_llama_desc": "保持每日学习连胜不中断。", "ach_pulso_title": "完美脉搏", "ach_pulso_desc": "不损失任何生命完成完整回合。", "ach_mente_title": "解剖大师", "ach_mente_desc": "提升你的综合知识等级。", "ach_velocista_title": "临床竞速者", "ach_velocista_desc": "完成限时挑战模式回合。", "ach_reflejo_title": "闪速反射", "ach_reflejo_desc": "在闪速课程中解锁更高等级。", "ach_atlas_title": "完整图谱", "ach_atlas_desc": "精通解剖分类（正确率 ≥ 85% · 永久）。", "ach_colegas_title": "同行网络", "ach_colegas_desc": "在 Prysma 添加好友与学习伙伴。", "accPersonalization": "个性化", "accSecurity": "安全", "accPrefs": "使用偏好", "accNotifs": "通知", "notifActive": "已开启", "notifInactive": "已关闭", "notifEnable": "开启", "notifDisable": "关闭", "notifToastOn": "通知已开启", "notifToastOff": "通知已关闭", "secDescPrefix": "通过发送至你邮箱的验证码验证身份并修改密码", "secEmailFallback": "你的注册邮箱", "secSendBtn": "发送验证码", "secSendingBtn": "正在发送...", "secResendBtn": "重新发送验证码", "secOtpPlaceholder": "验证码（邮箱）", "secNewPwPlaceholder": "新密码（8-32位）", "secConfirmPwPlaceholder": "确认新密码", "secChangeBtn": "验证并修改密码", "secVerifyingBtn": "正在验证...", "secErrNoEmail": "请使用邮箱登录以接收验证码。", "secErrNoSb": "当前无法连接到 Supabase。", "secCodeSent": "验证码已发送至 {email}，请在下方输入并设置新密码。", "secErrSend": "发送验证码失败。", "secErrOtpShort": "请输入发送到你邮箱的验证码。", "secErrPwRules": "请使用8至32位字符，包含大写、小写、数字和符号。", "secErrPwMatch": "两次输入的密码不一致。", "secErrVerifySb": "无法通过 Supabase 验证。", "secSuccess": "密码更新成功！", "secToastSuccess": "密码已更新", "secErrUpdate": "无法更新密码。", "forgotBtn": "忘记密码？", "forgotTitle": "验证码登录", "forgotSub": "我们将向你的邮箱发送验证码，以便无密码登录。", "forgotSendBtn": "发送验证码到邮箱", "forgotSendingBtn": "正在发送...", "forgotResendBtn": "重新发送验证码", "forgotCodePlaceholder": "输入收到的验证码", "forgotVerifyBtn": "使用验证码登录", "forgotVerifyingBtn": "正在登录...", "forgotBackBtn": "返回登录", "forgotErrEmail": "请输入有效的电子邮箱。", "forgotErrSb": "Supabase 当前不可用。", "forgotCodeSent": "验证码已发送至 {email}，请在下方输入登录。", "forgotErrSend": "无法发送验证码。", "forgotErrCode": "请输入邮箱收到的验证码。", "forgotErrInvalid": "验证码无效或已过期。"}, "fr": {"noLivesTitle": "Vous n'avez plus de vies", "noLivesSub": "Vous récupérez automatiquement 1 vie toutes les 10 minutes.", "noLivesNext": "⏳ Prochaine vie dans", "noLivesReady": "Prête !", "noLivesClose": "Retour au menu", "friendsTitle": "Amis", "friendsSub": "Votre liste d'amis et recherche d'utilisateurs", "friendsTabList": "Mes amis", "friendsTabSearch": "Rechercher", "friendsLoading": "Chargement de vos amis...", "friendsSearchPlaceholder": "Rechercher par @pseudo...", "friendsSearchInit": "Tapez un nom d'utilisateur pour rechercher et ajouter des amis.", "friendsEmpty": "Vous n'avez pas encore d'amis. Utilisez l'onglet « Rechercher » pour ajouter des collègues.", "friendsMinChars": "Tapez au moins 2 lettres pour rechercher.", "friendsSearching": "Recherche en cours...", "friendsNoneFound": "Aucun utilisateur trouvé pour « {q} ».", "friendsFoundCount": "{n} utilisateur(s) trouvé(s) :", "friendsLevel": "Niveau {n}/10", "friendsRemove": "Retirer", "friendsAdd": "+ Ajouter", "friendsAddedBadge": "Ami ✓", "friendsToastRemoved": "@{u} retiré de vos amis", "friendsToastAdded": "@{u} ajouté à vos amis", "achTitle": "Succès", "achSummary": "{m} / {tm} médailles · {u} / {tu} succès", "achTierGold": "Or", "achTierSilver": "Argent", "achTierBronze": "Bronze", "achTierLocked": "Verrouillé", "achMaxReached": "Maximum atteint ({v})", "achUnitLessons": "leçons", "achUnitDays": "jours", "achUnitRounds": "manches", "achUnitLevel": "niveau", "achUnitCats": "catégories", "achUnitFriends": "amis", "ach_bisturi_title": "Scalpel de Précision", "ach_bisturi_desc": "Terminez des leçons pratiques dans Prysma.", "ach_llama_title": "Flamme Inextinguible", "ach_llama_desc": "Maintenez votre série quotidienne sans interruption.", "ach_pulso_title": "Pouls Parfait", "ach_pulso_desc": "Terminez des manches complètes sans perdre une seule vie.", "ach_mente_title": "Esprit Maître", "ach_mente_desc": "Augmentez votre niveau global dans Connaissances.", "ach_velocista_title": "Sprinteur Clinique", "ach_velocista_desc": "Terminez des manches en mode Contre-la-montre.", "ach_reflejo_title": "Réflexe Flash", "ach_reflejo_desc": "Débloquez des niveaux avancés en Leçon Flash.", "ach_atlas_title": "Atlas Complet", "ach_atlas_desc": "Maîtrisez des catégories anatomiques (≥ 85 % · permanent).", "ach_colegas_title": "Réseau de Collègues", "ach_colegas_desc": "Ajoutez des amis et collègues d'étude sur Prysma.", "accPersonalization": "Personnalisation", "accSecurity": "Sécurité", "accPrefs": "Préférences d'utilisation", "accNotifs": "Notifications", "notifActive": "Actives", "notifInactive": "Désactivées", "notifEnable": "Activer", "notifDisable": "Désactiver", "notifToastOn": "Notifications activées", "notifToastOff": "Notifications désactivées", "secDescPrefix": "Modifiez votre mot de passe en vérifiant votre identité avec un code envoyé à votre e-mail", "secEmailFallback": "votre e-mail enregistré", "secSendBtn": "Envoyer le code de vérification", "secSendingBtn": "Envoi en cours...", "secResendBtn": "Renvoyer le code de vérification", "secOtpPlaceholder": "Code de vérification (e-mail)", "secNewPwPlaceholder": "Nouveau mot de passe (8-32 caractères)", "secConfirmPwPlaceholder": "Confirmer le nouveau mot de passe", "secChangeBtn": "Vérifier et changer le mot de passe", "secVerifyingBtn": "Vérification...", "secErrNoEmail": "Connectez-vous avec votre e-mail pour recevoir le code.", "secErrNoSb": "Impossible de se connecter à Supabase pour le moment.", "secCodeSent": "Code envoyé à {email}. Saisissez-le ci-dessous avec votre nouveau mot de passe.", "secErrSend": "Erreur lors de l'envoi du code.", "secErrOtpShort": "Saisissez le code envoyé à votre e-mail.", "secErrPwRules": "Utilisez 8 à 32 caractères avec majuscule, minuscule, chiffre et symbole.", "secErrPwMatch": "Les mots de passe ne correspondent pas.", "secErrVerifySb": "Impossible de vérifier avec Supabase.", "secSuccess": "Mot de passe mis à jour avec succès !", "secToastSuccess": "Mot de passe mis à jour", "secErrUpdate": "Impossible de mettre à jour le mot de passe.", "forgotBtn": "Mot de passe oublié ?", "forgotTitle": "Connexion par code", "forgotSub": "Nous vous enverrons un code par e-mail pour vous connecter sans mot de passe.", "forgotSendBtn": "Envoyer le code par e-mail", "forgotSendingBtn": "Envoi en cours...", "forgotResendBtn": "Renvoyer le code", "forgotCodePlaceholder": "Saisissez le code reçu", "forgotVerifyBtn": "Se connecter avec le code", "forgotVerifyingBtn": "Connexion...", "forgotBackBtn": "Retour à la connexion", "forgotErrEmail": "Saisissez une adresse e-mail valide.", "forgotErrSb": "Supabase n'est pas disponible pour le moment.", "forgotCodeSent": "Code envoyé à {email}. Utilisez-le ci-dessous pour vous connecter.", "forgotErrSend": "Impossible d'envoyer le code.", "forgotErrCode": "Saisissez le code reçu par e-mail.", "forgotErrInvalid": "Code invalide ou expiré."}, "ja": {"noLivesTitle": "ライフがなくなりました", "noLivesSub": "10分ごとにライフが1つ自動で回復します。", "noLivesNext": "⏳ 次のライフまで", "noLivesReady": "準備完了！", "noLivesClose": "メニューに戻る", "friendsTitle": "フレンド", "friendsSub": "フレンド一覧とユーザー検索", "friendsTabList": "フレンド", "friendsTabSearch": "ユーザー検索", "friendsLoading": "フレンドを読み込み中...", "friendsSearchPlaceholder": "@ユーザー名で検索...", "friendsSearchInit": "ユーザー名を入力してフレンドを検索・追加できます。", "friendsEmpty": "まだフレンドがいません。「ユーザー検索」タブから仲間を追加しましょう。", "friendsMinChars": "2文字以上入力して検索してください。", "friendsSearching": "ユーザーを検索中...", "friendsNoneFound": "「{q}」に一致するユーザーは見つかりませんでした。", "friendsFoundCount": "{n}件のユーザーが見つかりました：", "friendsLevel": "レベル {n}/10", "friendsRemove": "削除", "friendsAdd": "+ 追加", "friendsAddedBadge": "フレンド ✓", "friendsToastRemoved": "@{u} をフレンドから削除しました", "friendsToastAdded": "@{u} をフレンドに追加しました", "achTitle": "実績", "achSummary": "{m} / {tm} メダル · {u} / {tu} 実績", "achTierGold": "ゴールド", "achTierSilver": "シルバー", "achTierBronze": "ブロンズ", "achTierLocked": "未解除", "achMaxReached": "最大達成 ({v})", "achUnitLessons": "レッスン", "achUnitDays": "日", "achUnitRounds": "ラウンド", "achUnitLevel": "レベル", "achUnitCats": "カテゴリ", "achUnitFriends": "人", "ach_bisturi_title": "精密メス", "ach_bisturi_desc": "Prysmaで練習レッスンを完了する。", "ach_llama_title": "消えない炎", "ach_llama_desc": "途切れずに毎日の学習ストリークを維持する。", "ach_pulso_title": "完璧な脈拍", "ach_pulso_desc": "ライフを1つも失わずにラウンドを完了する。", "ach_mente_title": "マスターマインド", "ach_mente_desc": "知識の総合レベルを上げる。", "ach_velocista_title": "臨床スプリンター", "ach_velocista_desc": "タイムアタックモードでラウンドを完了する。", "ach_reflejo_title": "フラッシュ反射", "ach_reflejo_desc": "フラッシュレッスンで上位レベルを解放する。", "ach_atlas_title": "完全アトラス", "ach_atlas_desc": "解剖カテゴリを習得する（正答率85%以上・永続）。", "ach_colegas_title": "学習仲間ネットワーク", "ach_colegas_desc": "Prysmaでフレンドや学習仲間を追加する。", "accPersonalization": "カスタマイズ", "accSecurity": "セキュリティ", "accPrefs": "利用設定", "accNotifs": "通知", "notifActive": "オン", "notifInactive": "オフ", "notifEnable": "有効にする", "notifDisable": "無効にする", "notifToastOn": "通知を有効にしました", "notifToastOff": "通知を無効にしました", "secDescPrefix": "メールアドレスに送信される認証コードで本人確認し、パスワードを変更します", "secEmailFallback": "登録済みメール", "secSendBtn": "認証コードを送信", "secSendingBtn": "送信中...", "secResendBtn": "認証コードを再送信", "secOtpPlaceholder": "認証コード（メール）", "secNewPwPlaceholder": "新しいパスワード（8〜32文字）", "secConfirmPwPlaceholder": "新しいパスワードを再入力", "secChangeBtn": "認証してパスワードを変更", "secVerifyingBtn": "認証中...", "secErrNoEmail": "認証コードを受け取るにはメールでログインしてください。", "secErrNoSb": "現在Supabaseに接続できません。", "secCodeSent": "{email} にコードを送信しました。下にコードと新しいパスワードを入力してください。", "secErrSend": "認証コードの送信に失敗しました。", "secErrOtpShort": "メールに届いたコードを入力してください。", "secErrPwRules": "大文字・小文字・数字・記号を含む8〜32文字にしてください。", "secErrPwMatch": "パスワードが一致しません。", "secErrVerifySb": "Supabaseで認証できませんでした。", "secSuccess": "パスワードを更新しました！", "secToastSuccess": "パスワードを更新しました", "secErrUpdate": "パスワードを更新できませんでした。", "forgotBtn": "パスワードをお忘れですか？", "forgotTitle": "コードでログイン", "forgotSub": "パスワードなしでログインできるコードをメールに送信します。", "forgotSendBtn": "メールにコードを送信", "forgotSendingBtn": "送信中...", "forgotResendBtn": "コードを再送信", "forgotCodePlaceholder": "届いたコードを入力", "forgotVerifyBtn": "コードでログイン", "forgotVerifyingBtn": "ログイン中...", "forgotBackBtn": "ログイン画面に戻る", "forgotErrEmail": "有効なメールアドレスを入力してください。", "forgotErrSb": "現在Supabaseを利用できません。", "forgotCodeSent": "{email} にコードを送信しました。下に入力してログインしてください。", "forgotErrSend": "コードを送信できませんでした。", "forgotErrCode": "メールに届いたコードを入力してください。", "forgotErrInvalid": "コードが無効か期限切れです。"}, "de": {"noLivesTitle": "Keine Leben mehr übrig", "noLivesSub": "Du erhältst alle 10 Minuten automatisch 1 Leben zurück.", "noLivesNext": "⏳ Nächstes Leben in", "noLivesReady": "Bereit!", "noLivesClose": "Zurück zum Menü", "friendsTitle": "Freunde", "friendsSub": "Deine Freundesliste und Benutzersuche", "friendsTabList": "Meine Freunde", "friendsTabSearch": "Benutzer suchen", "friendsLoading": "Freunde werden geladen...", "friendsSearchPlaceholder": "Nach @Benutzername suchen...", "friendsSearchInit": "Gib einen Benutzernamen ein, um Freunde zu finden und hinzuzufügen.", "friendsEmpty": "Du hast noch keine Freunde hinzugefügt. Nutze den Tab «Benutzer suchen».", "friendsMinChars": "Gib mindestens 2 Buchstaben ein, um zu suchen.", "friendsSearching": "Suche Benutzer...", "friendsNoneFound": "Keine Benutzer für «{q}» gefunden.", "friendsFoundCount": "{n} Benutzer gefunden:", "friendsLevel": "Stufe {n}/10", "friendsRemove": "Entfernen", "friendsAdd": "+ Hinzufügen", "friendsAddedBadge": "Freund ✓", "friendsToastRemoved": "@{u} aus deinen Freunden entfernt", "friendsToastAdded": "@{u} zu deinen Freunden hinzugefügt", "achTitle": "Erfolge", "achSummary": "{m} / {tm} Medaillen · {u} / {tu} Erfolge", "achTierGold": "Gold", "achTierSilver": "Silber", "achTierBronze": "Bronze", "achTierLocked": "Gesperrt", "achMaxReached": "Maximum erreicht ({v})", "achUnitLessons": "Lektionen", "achUnitDays": "Tage", "achUnitRounds": "Runden", "achUnitLevel": "Stufe", "achUnitCats": "Kategorien", "achUnitFriends": "Freunde", "ach_bisturi_title": "Präzisionsskalpell", "ach_bisturi_desc": "Schließe Übungslektionen in Prysma ab.", "ach_llama_title": "Unauslöschliche Flamme", "ach_llama_desc": "Halte deine tägliche Lernserie ohne Unterbrechung.", "ach_pulso_title": "Perfekter Puls", "ach_pulso_desc": "Beende komplette Runden ohne ein einziges Leben zu verlieren.", "ach_mente_title": "Meistergeist", "ach_mente_desc": "Steigere dein Gesamtlevel unter Wissen.", "ach_velocista_title": "Klinik-Sprinter", "ach_velocista_desc": "Schließe Runden im Zeitrennen-Modus ab.", "ach_reflejo_title": "Flash-Reflex", "ach_reflejo_desc": "Schalte höhere Stufen in der Flash-Lektion frei.", "ach_atlas_title": "Vollständiger Atlas", "ach_atlas_desc": "Meistere Anatomie-Kategorien (≥ 85 % Genauigkeit · dauerhaft).", "ach_colegas_title": "Kollegen-Netzwerk", "ach_colegas_desc": "Füge Freunde und Lernpartner in Prysma hinzu.", "accPersonalization": "Personalisierung", "accSecurity": "Sicherheit", "accPrefs": "Nutzungseinstellungen", "accNotifs": "Benachrichtigungen", "notifActive": "Aktiv", "notifInactive": "Deaktiviert", "notifEnable": "Aktivieren", "notifDisable": "Deaktivieren", "notifToastOn": "Benachrichtigungen aktiviert", "notifToastOff": "Benachrichtigungen deaktiviert", "secDescPrefix": "Ändere dein Passwort per Bestätigungscode an deine E-Mail", "secEmailFallback": "deine registrierte E-Mail", "secSendBtn": "Bestätigungscode senden", "secSendingBtn": "Code wird gesendet...", "secResendBtn": "Bestätigungscode erneut senden", "secOtpPlaceholder": "Bestätigungscode (E-Mail)", "secNewPwPlaceholder": "Neues Passwort (8–32 Zeichen)", "secConfirmPwPlaceholder": "Neues Passwort bestätigen", "secChangeBtn": "Prüfen und Passwort ändern", "secVerifyingBtn": "Wird geprüft...", "secErrNoEmail": "Melde dich mit deiner E-Mail an, um den Code zu erhalten.", "secErrNoSb": "Verbindung zu Supabase derzeit nicht möglich.", "secCodeSent": "Code an {email} gesendet. Gib ihn unten mit deinem neuen Passwort ein.", "secErrSend": "Fehler beim Senden des Bestätigungscodes.", "secErrOtpShort": "Gib den an deine E-Mail gesendeten Code ein.", "secErrPwRules": "Verwende 8–32 Zeichen mit Groß-, Kleinbuchstabe, Zahl und Symbol.", "secErrPwMatch": "Die Passwörter stimmen nicht überein.", "secErrVerifySb": "Überprüfung mit Supabase fehlgeschlagen.", "secSuccess": "Passwort erfolgreich aktualisiert!", "secToastSuccess": "Passwort aktualisiert", "secErrUpdate": "Passwort konnte nicht aktualisiert werden.", "forgotBtn": "Passwort vergessen?", "forgotTitle": "Mit Code anmelden", "forgotSub": "Wir senden dir einen Code per E-Mail für die Anmeldung ohne Passwort.", "forgotSendBtn": "Code per E-Mail senden", "forgotSendingBtn": "Wird gesendet...", "forgotResendBtn": "Code erneut senden", "forgotCodePlaceholder": "Erhaltenen Code eingeben", "forgotVerifyBtn": "Mit Code anmelden", "forgotVerifyingBtn": "Anmeldung läuft...", "forgotBackBtn": "Zurück zur Anmeldung", "forgotErrEmail": "Gib eine gültige E-Mail-Adresse ein.", "forgotErrSb": "Supabase ist derzeit nicht verfügbar.", "forgotCodeSent": "Code an {email} gesendet. Nutze ihn unten zur Anmeldung.", "forgotErrSend": "Code konnte nicht gesendet werden.", "forgotErrCode": "Gib den Code aus deiner E-Mail ein.", "forgotErrInvalid": "Ungültiger oder abgelaufener Code."}, "ru": {"noLivesTitle": "Жизни закончились", "noLivesSub": "1 жизнь автоматически восстанавливается каждые 10 минут.", "noLivesNext": "⏳ Следующая жизнь через", "noLivesReady": "Готово!", "noLivesClose": "Вернуться в меню", "friendsTitle": "Друзья", "friendsSub": "Ваш список друзей и поиск пользователей", "friendsTabList": "Мои друзья", "friendsTabSearch": "Поиск", "friendsLoading": "Загрузка друзей...", "friendsSearchPlaceholder": "Поиск по @имени...", "friendsSearchInit": "Введите имя пользователя, чтобы найти и добавить друзей.", "friendsEmpty": "У вас пока нет друзей. Используйте вкладку «Поиск», чтобы добавить коллег.", "friendsMinChars": "Введите минимум 2 символа для поиска.", "friendsSearching": "Поиск пользователей...", "friendsNoneFound": "Пользователи по запросу «{q}» не найдены.", "friendsFoundCount": "Найдено пользователей: {n}", "friendsLevel": "Уровень {n}/10", "friendsRemove": "Удалить", "friendsAdd": "+ Добавить", "friendsAddedBadge": "Друг ✓", "friendsToastRemoved": "@{u} удалён из друзей", "friendsToastAdded": "@{u} добавлен в друзья", "achTitle": "Достижения", "achSummary": "{m} / {tm} медалей · {u} / {tu} достижений", "achTierGold": "Золото", "achTierSilver": "Серебро", "achTierBronze": "Бронза", "achTierLocked": "Закрыто", "achMaxReached": "Максимум ({v})", "achUnitLessons": "уроков", "achUnitDays": "дн.", "achUnitRounds": "раундов", "achUnitLevel": "ур.", "achUnitCats": "категорий", "achUnitFriends": "друзей", "ach_bisturi_title": "Точный скальпель", "ach_bisturi_desc": "Завершайте практические уроки в Prysma.", "ach_llama_title": "Негасимое пламя", "ach_llama_desc": "Поддерживайте ежедневную серию обучения без перерывов.", "ach_pulso_title": "Идеальный пульс", "ach_pulso_desc": "Завершайте раунды, не потеряв ни одной жизни.", "ach_mente_title": "Мастер разума", "ach_mente_desc": "Повышайте общий уровень в разделе «Знания».", "ach_velocista_title": "Клинический спринтер", "ach_velocista_desc": "Завершайте раунды в режиме «На время».", "ach_reflejo_title": "Молниеносный рефлекс", "ach_reflejo_desc": "Открывайте высокие уровни в «Флеш-уроке».", "ach_atlas_title": "Полный атлас", "ach_atlas_desc": "Освойте категории анатомии (≥ 85% точности · навсегда).", "ach_colegas_title": "Сеть коллег", "ach_colegas_desc": "Добавляйте друзей и сокурсников в Prysma.", "accPersonalization": "Персонализация", "accSecurity": "Безопасность", "accPrefs": "Настройки использования", "accNotifs": "Уведомления", "notifActive": "Вкл.", "notifInactive": "Выкл.", "notifEnable": "Включить", "notifDisable": "Выключить", "notifToastOn": "Уведомления включены", "notifToastOff": "Уведомления выключены", "secDescPrefix": "Измените пароль, подтвердив личность кодом, отправленным на вашу почту", "secEmailFallback": "ваша почта", "secSendBtn": "Отправить код подтверждения", "secSendingBtn": "Отправка кода...", "secResendBtn": "Отправить код повторно", "secOtpPlaceholder": "Код подтверждения (почта)", "secNewPwPlaceholder": "Новый пароль (8–32 символа)", "secConfirmPwPlaceholder": "Подтвердите новый пароль", "secChangeBtn": "Проверить и сменить пароль", "secVerifyingBtn": "Проверка...", "secErrNoEmail": "Войдите через почту, чтобы получить код подтверждения.", "secErrNoSb": "Сейчас не удалось подключиться к Supabase.", "secCodeSent": "Код отправлен на {email}. Введите его ниже вместе с новым паролем.", "secErrSend": "Ошибка при отправке кода подтверждения.", "secErrOtpShort": "Введите код, отправленный на вашу почту.", "secErrPwRules": "Используйте 8–32 символа: заглавную, строчную букву, цифру и символ.", "secErrPwMatch": "Пароли не совпадают.", "secErrVerifySb": "Не удалось выполнить проверку через Supabase.", "secSuccess": "Пароль успешно обновлён!", "secToastSuccess": "Пароль обновлён", "secErrUpdate": "Не удалось обновить пароль.", "forgotBtn": "Забыли пароль?", "forgotTitle": "Вход по коду", "forgotSub": "Мы отправим код на вашу почту для входа без пароля.", "forgotSendBtn": "Отправить код на почту", "forgotSendingBtn": "Отправка...", "forgotResendBtn": "Отправить код ещё раз", "forgotCodePlaceholder": "Введите полученный код", "forgotVerifyBtn": "Войти по коду", "forgotVerifyingBtn": "Вход...", "forgotBackBtn": "Вернуться ко входу", "forgotErrEmail": "Введите корректный адрес электронной почты.", "forgotErrSb": "Supabase сейчас недоступен.", "forgotCodeSent": "Код отправлен на {email}. Введите его ниже для входа.", "forgotErrSend": "Не удалось отправить код.", "forgotErrCode": "Введите код из письма.", "forgotErrInvalid": "Неверный или просроченный код."}, "it": {"noLivesTitle": "Hai finito le vite", "noLivesSub": "Recuperi automaticamente 1 vita ogni 10 minuti.", "noLivesNext": "⏳ Prossima vita tra", "noLivesReady": "Pronta!", "noLivesClose": "Torna al menu", "friendsTitle": "Amici", "friendsSub": "La tua lista amici e ricerca utenti", "friendsTabList": "I miei amici", "friendsTabSearch": "Cerca utenti", "friendsLoading": "Caricamento amici...", "friendsSearchPlaceholder": "Cerca per @utente...", "friendsSearchInit": "Scrivi un nome utente per cercare e aggiungere amici.", "friendsEmpty": "Non hai ancora amici. Usa la scheda «Cerca utenti» per aggiungere colleghi.", "friendsMinChars": "Scrivi almeno 2 lettere per cercare utenti.", "friendsSearching": "Ricerca utenti...", "friendsNoneFound": "Nessun utente trovato con «{q}».", "friendsFoundCount": "{n} utente/i trovato/i:", "friendsLevel": "Livello {n}/10", "friendsRemove": "Rimuovi", "friendsAdd": "+ Aggiungi", "friendsAddedBadge": "Amico ✓", "friendsToastRemoved": "Hai rimosso @{u} dagli amici", "friendsToastAdded": "Hai aggiunto @{u} agli amici", "achTitle": "Obiettivi", "achSummary": "{m} / {tm} medaglie · {u} / {tu} obiettivi", "achTierGold": "Oro", "achTierSilver": "Argento", "achTierBronze": "Bronzo", "achTierLocked": "Bloccato", "achMaxReached": "Massimo raggiunto ({v})", "achUnitLessons": "lezioni", "achUnitDays": "giorni", "achUnitRounds": "round", "achUnitLevel": "livello", "achUnitCats": "categorie", "achUnitFriends": "amici", "ach_bisturi_title": "Bisturi di Precisione", "ach_bisturi_desc": "Completa lezioni pratiche su Prysma.", "ach_llama_title": "Fiamma Inestinguibile", "ach_llama_desc": "Mantieni la tua serie giornaliera senza interruzioni.", "ach_pulso_title": "Polso Perfetto", "ach_pulso_desc": "Completa round interi senza perdere nessuna vita.", "ach_mente_title": "Mente Maestra", "ach_mente_desc": "Aumenta il tuo livello globale in Conoscenze.", "ach_velocista_title": "Velocista Clinico", "ach_velocista_desc": "Completa round nella modalità Contro il tempo.", "ach_reflejo_title": "Riflesso Flash", "ach_reflejo_desc": "Sblocca livelli avanzati nella Lezione Flash.", "ach_atlas_title": "Atlante Completo", "ach_atlas_desc": "Padroneggia categorie anatomiche (≥ 85% precisione · permanente).", "ach_colegas_title": "Rete di Colleghi", "ach_colegas_desc": "Aggiungi amici e colleghi di studio su Prysma.", "accPersonalization": "Personalizzazione", "accSecurity": "Sicurezza", "accPrefs": "Preferenze d'uso", "accNotifs": "Notifiche", "notifActive": "Attive", "notifInactive": "Disattivate", "notifEnable": "Attiva", "notifDisable": "Disattiva", "notifToastOn": "Notifiche attivate", "notifToastOff": "Notifiche disattivate", "secDescPrefix": "Cambia la tua password verificando la tua identità con un codice inviato alla tua email", "secEmailFallback": "la tua email registrata", "secSendBtn": "Invia codice di verifica", "secSendingBtn": "Invio codice...", "secResendBtn": "Reinvia codice di verifica", "secOtpPlaceholder": "Codice di verifica (email)", "secNewPwPlaceholder": "Nuova password (8-32 caratteri)", "secConfirmPwPlaceholder": "Conferma nuova password", "secChangeBtn": "Verifica e cambia password", "secVerifyingBtn": "Verifica in corso...", "secErrNoEmail": "Accedi con la tua email per ricevere il codice di verifica.", "secErrNoSb": "Impossibile connettersi a Supabase al momento.", "secCodeSent": "Codice inviato a {email}. Inseriscilo qui sotto con la tua nuova password.", "secErrSend": "Errore nell'invio del codice di verifica.", "secErrOtpShort": "Inserisci il codice inviato alla tua email.", "secErrPwRules": "Usa da 8 a 32 caratteri con maiuscola, minuscola, numero e simbolo.", "secErrPwMatch": "Le password non coincidono.", "secErrVerifySb": "Impossibile verificare con Supabase.", "secSuccess": "Password aggiornata con successo!", "secToastSuccess": "Password aggiornata", "secErrUpdate": "Impossibile aggiornare la password.", "forgotBtn": "Hai dimenticato la password?", "forgotTitle": "Accedi con codice", "forgotSub": "Ti invieremo un codice via email per accedere senza password.", "forgotSendBtn": "Invia codice via email", "forgotSendingBtn": "Invio codice...", "forgotResendBtn": "Reinvia codice via email", "forgotCodePlaceholder": "Inserisci il codice ricevuto", "forgotVerifyBtn": "Accedi con codice", "forgotVerifyingBtn": "Accesso in corso...", "forgotBackBtn": "Torna all'accesso", "forgotErrEmail": "Inserisci un indirizzo email valido.", "forgotErrSb": "Supabase non è disponibile al momento.", "forgotCodeSent": "Codice inviato a {email}. Usalo qui sotto per accedere.", "forgotErrSend": "Impossibile inviare il codice.", "forgotErrCode": "Inserisci il codice ricevuto via email.", "forgotErrInvalid": "Codice non valido o scaduto."}};
+
+      function tV15(key, vars) {
+        const lang = (typeof currentLang !== 'undefined' && V15_I18N[currentLang]) ? currentLang : 'es';
+        let str = (V15_I18N[lang] && V15_I18N[lang][key] !== undefined)
+          ? V15_I18N[lang][key]
+          : (V15_I18N.es[key] !== undefined ? V15_I18N.es[key] : key);
+        if (vars && typeof str === 'string') {
+          Object.keys(vars).forEach((k) => {
+            str = str.replace(new RegExp('\\{' + k + '\\}', 'g'), String(vars[k]));
+          });
+        }
+        return str;
+      }
+      window.tV15 = tV15;
+
+      function applyV15Language() {
+        // Sin vidas
+        setText('#noLivesModal h3', tV15('noLivesTitle'));
+        setText('#noLivesModal p', tV15('noLivesSub'));
+        const nlSpan = document.querySelector('#noLivesModal .inline-flex > span:first-child');
+        if (nlSpan) nlSpan.textContent = tV15('noLivesNext');
+        setText('#noLivesCloseBtn', tV15('noLivesClose'));
+
+        // Botones del perfil
+        setText('#openFriendsBtn span:last-child', tV15('friendsTitle'));
+        setText('#openAchievementsBtn span:last-child', tV15('achTitle'));
+        setText('#openSearchUsersFromProfileBtn span:last-child', tV15('friendsTabSearch'));
+
+        // Modal Amigos
+        setText('#friendsModal h3', tV15('friendsTitle'));
+        setText('#friendsSubtitle', tV15('friendsSub'));
+        setText('#closeFriendsModalBtn', t('closeBtn'));
+        const ftl = document.getElementById('friendsTabListBtn');
+        if (ftl) {
+          const badge = document.getElementById('friendsCountBadge');
+          const countTxt = badge ? badge.textContent : '0';
+          ftl.innerHTML = tV15('friendsTabList') + ' (<span id="friendsCountBadge">' + countTxt + '</span>)';
+        }
+        setText('#friendsTabSearchBtn', tV15('friendsTabSearch'));
+        const fsi = document.getElementById('friendsSearchInput');
+        if (fsi) fsi.setAttribute('placeholder', tV15('friendsSearchPlaceholder'));
+        const fss = document.getElementById('friendsSearchStatus');
+        if (fss && (!fsi || !fsi.value.trim())) fss.textContent = tV15('friendsSearchInit');
+
+        // Modal Logros
+        setText('#achievementsModal h3', tV15('achTitle'));
+        setText('#closeAchievementsModalBtn', t('closeBtn'));
+        if (typeof window.prysmaRefreshV15Modals === 'function') window.prysmaRefreshV15Modals();
+
+        // Cuenta: Acordeones Personalización, Seguridad, Preferencias, Notificaciones
+        setText('#accBtnPersonalization span > span:last-child', tV15('accPersonalization'));
+        setText('#accBtnSecurity span > span:last-child', tV15('accSecurity'));
+        setText('#accBtnPrefs span > span:last-child', tV15('accPrefs'));
+        const notifLabelSpans = document.querySelectorAll('#accBtnNotifs > span > span');
+        if (notifLabelSpans[1]) notifLabelSpans[1].textContent = tV15('accNotifs');
+        setText('#notifEnableBtn', tV15('notifEnable'));
+        setText('#notifDisableBtn', tV15('notifDisable'));
+
+        // Seguridad (cambiar contraseña OTP)
+        const secDesc = document.querySelector('#accBodySecurity p');
+        if (secDesc) {
+          const emailEl = document.getElementById('secUserEmailLabel');
+          const curEmail = (emailEl && emailEl.textContent && emailEl.textContent.includes('@'))
+            ? emailEl.textContent
+            : tV15('secEmailFallback');
+          secDesc.innerHTML = tV15('secDescPrefix') + ' <strong id="secUserEmailLabel"></strong>.';
+          const newEmailEl = document.getElementById('secUserEmailLabel');
+          if (newEmailEl) newEmailEl.textContent = curEmail;
+        }
+        setText('#secSendCodeBtn', tV15('secSendBtn'));
+        const sOtp = document.getElementById('secOtpInput');
+        if (sOtp) sOtp.setAttribute('placeholder', tV15('secOtpPlaceholder'));
+        const sNew = document.getElementById('secNewPwInput');
+        if (sNew) sNew.setAttribute('placeholder', tV15('secNewPwPlaceholder'));
+        const sConf = document.getElementById('secConfirmPwInput');
+        if (sConf) sConf.setAttribute('placeholder', tV15('secConfirmPwPlaceholder'));
+        setText('#secChangePwBtn', tV15('secChangeBtn'));
+
+        // Olvidé mi contraseña (acceso con código)
+        setText('#authForgotPwBtn', tV15('forgotBtn'));
+        setText('#authForgotPanel h2', tV15('forgotTitle'));
+        setText('#authForgotPanel p', tV15('forgotSub'));
+        setText('#authForgotSendBtn', tV15('forgotSendBtn'));
+        const afc = document.getElementById('authForgotCodeInput');
+        if (afc) afc.setAttribute('placeholder', tV15('forgotCodePlaceholder'));
+        setText('#authForgotVerifyBtn', tV15('forgotVerifyBtn'));
+        setText('#authForgotBackBtn', tV15('forgotBackBtn'));
       }
 
       // === PANEL DE ADMINISTRADOR (SOLO LECTURA) ===
@@ -15052,8 +15170,8 @@ grant execute on function public.admin_list_users() to authenticated;`;
         menuDrawerBtn.addEventListener('animationend', (ev) => {
           if (ev.animationName === 'menuRiseTopItem') {
             menuDrawerBtn.classList.remove('logo-menu-animate');
-          } else if (ev.animationName === 'logoCloseReturn') {
-            menuDrawerBtn.classList.remove('logo-phase-close');
+          } else if (ev.animationName === 'logoCloseReappearSpin') {
+            menuDrawerBtn.classList.remove('logo-phase-close-reappear');
           }
         });
       }
@@ -15329,6 +15447,35 @@ grant execute on function public.admin_list_users() to authenticated;`;
           try { history.pushState({ prysmaExitGuard: true }, '', location.href); } catch (e) {}
           return;
         }
+        const noLivesEl = document.getElementById('noLivesModal');
+        if (noLivesEl && noLivesEl.classList.contains('visible')) {
+          if (typeof window.prysmaCloseNoLivesModal === 'function') window.prysmaCloseNoLivesModal();
+          try { history.pushState({ prysmaExitGuard: true }, '', location.href); } catch (e) {}
+          return;
+        }
+        const friendsEl = document.getElementById('friendsModal');
+        if (friendsEl && friendsEl.classList.contains('visible')) {
+          if (typeof window.prysmaCloseFriendsModal === 'function') window.prysmaCloseFriendsModal();
+          try { history.pushState({ prysmaExitGuard: true }, '', location.href); } catch (e) {}
+          return;
+        }
+        const achievementsEl = document.getElementById('achievementsModal');
+        if (achievementsEl && achievementsEl.classList.contains('visible')) {
+          if (typeof window.prysmaCloseAchievementsModal === 'function') window.prysmaCloseAchievementsModal();
+          try { history.pushState({ prysmaExitGuard: true }, '', location.href); } catch (e) {}
+          return;
+        }
+        if (quizView && !quizView.classList.contains('hidden')) {
+          if (typeof stopTimeAttackTimer === 'function') stopTimeAttackTimer();
+          quizView.classList.add('hidden');
+          try { history.pushState({ prysmaExitGuard: true }, '', location.href); } catch (e) {}
+          return;
+        }
+        if (lessonSetupView && !lessonSetupView.classList.contains('hidden')) {
+          lessonSetupView.classList.add('hidden');
+          try { history.pushState({ prysmaExitGuard: true }, '', location.href); } catch (e) {}
+          return;
+        }
         if (exitArmed) {
           performAppExit();
         } else {
@@ -15459,7 +15606,7 @@ grant execute on function public.admin_list_users() to authenticated;`;
             }
           }
           if (noLivesCountdownText) {
-            noLivesCountdownText.textContent = livesState.lives > 0 ? '¡Lista!' : mmss;
+            noLivesCountdownText.textContent = livesState.lives > 0 ? tV15('noLivesReady') : mmss;
           }
         }
 
@@ -15517,13 +15664,32 @@ grant execute on function public.admin_list_users() to authenticated;`;
             noLivesModal.setAttribute('aria-hidden', 'true');
           }
           if (quizView && !quizView.classList.contains('hidden')) {
-            if (typeof stopQuizTimer === 'function') stopQuizTimer();
+            if (typeof stopTimeAttackTimer === 'function') stopTimeAttackTimer();
             quizView.classList.add('hidden');
           }
           if (lessonSetupView && !lessonSetupView.classList.contains('hidden')) {
             lessonSetupView.classList.add('hidden');
           }
         }
+        window.prysmaCloseNoLivesModal = closeNoLivesModal;
+        window.prysmaHydrateLives = function (cloudState) {
+          let localState = loadLivesState();
+          if (cloudState && typeof cloudState === 'object' && typeof cloudState.lives === 'number') {
+            const parsedCloud = reconcileLives({
+              lives: Math.max(0, Math.min(MAX_LIVES, Number(cloudState.lives))),
+              lastRechargeAt: Number(cloudState.lastRechargeAt) || Date.now()
+            });
+            const localTs = Number(localState.lastRechargeAt) || 0;
+            const cloudTs = Number(parsedCloud.lastRechargeAt) || 0;
+            livesState = (cloudTs >= localTs || parsedCloud.lives < localState.lives) ? parsedCloud : localState;
+            try {
+              localStorage.setItem(getLivesStorageKey(), JSON.stringify(livesState));
+            } catch (e) {}
+          } else {
+            livesState = localState;
+          }
+          renderLivesUI();
+        };
 
         if (noLivesCloseBtn) {
           noLivesCloseBtn.addEventListener('click', () => {
@@ -15631,9 +15797,17 @@ grant execute on function public.admin_list_users() to authenticated;`;
               }
             }
             if (friendIds.length > 0) {
-              const profRes = await sb.from('profiles')
+              let profRes = await sb.from('public_profiles')
                 .select('id, username, anatomy_level, avatar_type, avatar_value, bio')
                 .in('id', friendIds);
+              if (profRes.error || !Array.isArray(profRes.data) || profRes.data.length === 0) {
+                const profRes2 = await sb.from('profiles')
+                  .select('id, username, anatomy_level, avatar_type, avatar_value, bio')
+                  .in('id', friendIds);
+                if (!profRes2.error && Array.isArray(profRes2.data) && profRes2.data.length > 0) {
+                  profRes = profRes2;
+                }
+              }
               if (!profRes.error && Array.isArray(profRes.data)) {
                 cachedFriends = profRes.data.map((p) => ({
                   id: String(p.id),
@@ -15697,19 +15871,19 @@ grant execute on function public.admin_list_users() to authenticated;`;
           }
           if (typeof showToast === 'function') {
             showToast(exists
-              ? ('Eliminaste a @' + (profileObj.username || 'usuario') + ' de tus amigos')
-              : ('Agregaste a @' + (profileObj.username || 'usuario') + ' a tus amigos'));
+              ? tV15('friendsToastRemoved', { u: profileObj.username || 'usuario' })
+              : tV15('friendsToastAdded', { u: profileObj.username || 'usuario' }));
           }
           renderFriendsListUI();
           return !exists;
         }
 
         function renderFriendsListUI() {
-          if (friendsCountBadge) friendsCountBadge.textContent = String(cachedFriends.length);
+          const liveBadge = document.getElementById('friendsCountBadge'); if (liveBadge) liveBadge.textContent = String(cachedFriends.length);
           if (!friendsListContainer || !friendsListStatus) return;
           friendsListContainer.innerHTML = '';
           if (cachedFriends.length === 0) {
-            friendsListStatus.textContent = 'Aún no tienes amigos agregados. Usa la pestaña «Buscar usuarios» para añadir colegas.';
+            friendsListStatus.textContent = tV15('friendsEmpty');
             friendsListStatus.classList.remove('hidden');
             return;
           }
@@ -15725,7 +15899,7 @@ grant execute on function public.admin_list_users() to authenticated;`;
             const info = document.createElement('div');
             info.className = 'flex-1 min-w-0 cursor-pointer';
             info.innerHTML = '<div class="text-sm font-extrabold truncate">@' + String(f.username || 'usuario').replace(/</g, '&lt;') + '</div>'
-              + '<div class="text-[11px] opacity-70">Nivel ' + (Number(f.anatomy_level) || 5) + '/10</div>';
+              + '<div class="text-[11px] opacity-70">' + tV15('friendsLevel', { n: Number(f.anatomy_level) || 5 }) + '</div>';
             info.addEventListener('click', () => {
               closeFriendsModal();
               if (typeof openUserProfileModal === 'function') openUserProfileModal(f);
@@ -15733,7 +15907,7 @@ grant execute on function public.admin_list_users() to authenticated;`;
             const rmBtn = document.createElement('button');
             rmBtn.type = 'button';
             rmBtn.className = 'friend-remove-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold shrink-0';
-            rmBtn.textContent = 'Quitar';
+            rmBtn.textContent = tV15('friendsRemove');
             rmBtn.addEventListener('click', (ev) => {
               ev.stopPropagation();
               if (typeof playAutotuneTone === 'function') playAutotuneTone(349, 293, 0.12, 0.25, 0);
@@ -15752,31 +15926,45 @@ grant execute on function public.admin_list_users() to authenticated;`;
           if (!friendsSearchResults || !friendsSearchStatus) return;
           friendsSearchResults.innerHTML = '';
           if (q.length < 2) {
-            friendsSearchStatus.textContent = 'Escribe al menos 2 letras para buscar usuarios.';
+            friendsSearchStatus.textContent = tV15('friendsMinChars');
             return;
           }
-          friendsSearchStatus.textContent = 'Buscando usuarios...';
+          friendsSearchStatus.textContent = tV15('friendsSearching');
           const me = (typeof currentUserProfile !== 'undefined' && currentUserProfile && currentUserProfile.userId) ? String(currentUserProfile.userId) : 'guest';
           let matches = [];
           if (typeof getSupabaseClient === 'function') {
             const sb = await getSupabaseClient();
             if (sb) {
               try {
-                const res = await sb.from('profiles')
-                  .select('id, username, anatomy_level, avatar_type, avatar_value, bio')
-                  .ilike('username', '%' + q + '%')
-                  .limit(15);
-                if (!res.error && Array.isArray(res.data)) {
-                  matches = res.data.filter((p) => String(p.id) !== me);
+                const rpcRes = await sb.rpc('search_public_profiles', { p_query: q });
+                if (!rpcRes.error && Array.isArray(rpcRes.data)) {
+                  matches = rpcRes.data.filter((p) => String(p.id) !== me);
+                } else {
+                  let res = await sb.from('public_profiles')
+                    .select('id, username, anatomy_level, avatar_type, avatar_value, bio')
+                    .ilike('username', '%' + q + '%')
+                    .limit(15);
+                  if (res.error || !Array.isArray(res.data) || res.data.length === 0) {
+                    const res2 = await sb.from('profiles')
+                      .select('id, username, anatomy_level, avatar_type, avatar_value, bio')
+                      .ilike('username', '%' + q + '%')
+                      .limit(15);
+                    if (!res2.error && Array.isArray(res2.data) && res2.data.length > 0) {
+                      res = res2;
+                    }
+                  }
+                  if (!res.error && Array.isArray(res.data)) {
+                    matches = res.data.filter((p) => String(p.id) !== me);
+                  }
                 }
               } catch (e) {}
             }
           }
           if (matches.length === 0) {
-            friendsSearchStatus.textContent = 'No se encontraron usuarios con «' + q + '».';
+            friendsSearchStatus.textContent = tV15('friendsNoneFound', { q: q });
             return;
           }
-          friendsSearchStatus.textContent = matches.length + ' usuario(s) encontrado(s):';
+          friendsSearchStatus.textContent = tV15('friendsFoundCount', { n: matches.length });
           matches.forEach((u) => {
             const isFriend = cachedFriends.some((f) => String(f.id) === String(u.id));
             const row = document.createElement('div');
@@ -15789,7 +15977,7 @@ grant execute on function public.admin_list_users() to authenticated;`;
             const info = document.createElement('div');
             info.className = 'flex-1 min-w-0 cursor-pointer';
             info.innerHTML = '<div class="text-sm font-extrabold truncate">@' + String(u.username || 'usuario').replace(/</g, '&lt;') + '</div>'
-              + '<div class="text-[11px] opacity-70">Nivel ' + (Number(u.anatomy_level) || 5) + '/10</div>';
+              + '<div class="text-[11px] opacity-70">' + tV15('friendsLevel', { n: Number(u.anatomy_level) || 5 }) + '</div>';
             info.addEventListener('click', () => {
               closeFriendsModal();
               if (typeof openUserProfileModal === 'function') openUserProfileModal(u);
@@ -15797,13 +15985,13 @@ grant execute on function public.admin_list_users() to authenticated;`;
             const actionBtn = document.createElement('button');
             actionBtn.type = 'button';
             actionBtn.className = (isFriend ? 'friend-remove-btn' : 'friend-add-btn') + ' px-3 py-1.5 rounded-xl text-[11px] font-bold shrink-0';
-            actionBtn.textContent = isFriend ? 'Amigo ✓' : '+ Agregar';
+            actionBtn.textContent = isFriend ? tV15('friendsAddedBadge') : tV15('friendsAdd');
             actionBtn.addEventListener('click', async (ev) => {
               ev.stopPropagation();
               if (typeof playAutotuneTone === 'function') playAutotuneTone(493, 587, 0.12, 0.28, 0);
               const nowFriend = await addOrRemoveFriend(u);
               actionBtn.className = (nowFriend ? 'friend-remove-btn' : 'friend-add-btn') + ' px-3 py-1.5 rounded-xl text-[11px] font-bold shrink-0';
-              actionBtn.textContent = nowFriend ? 'Amigo ✓' : '+ Agregar';
+              actionBtn.textContent = nowFriend ? tV15('friendsAddedBadge') : tV15('friendsAdd');
             });
             row.appendChild(av);
             row.appendChild(info);
@@ -15851,6 +16039,7 @@ grant execute on function public.admin_list_users() to authenticated;`;
             friendsModal.setAttribute('aria-hidden', 'true');
           }
         }
+        window.prysmaCloseFriendsModal = closeFriendsModal;
 
         if (openFriendsBtn) {
           openFriendsBtn.addEventListener('click', () => {
@@ -16032,17 +16221,17 @@ grant execute on function public.admin_list_users() to authenticated;`;
         };
 
         function resolveAchievementTier(val, tiers) {
-          if (val >= tiers.gold) return { tier: 'gold', label: 'Oro', unlockedTiers: 3, nextTarget: tiers.gold };
-          if (val >= tiers.silver) return { tier: 'silver', label: 'Plata', unlockedTiers: 2, nextTarget: tiers.gold };
-          if (val >= tiers.bronze) return { tier: 'bronze', label: 'Bronce', unlockedTiers: 1, nextTarget: tiers.silver };
-          return { tier: 'locked', label: 'Bloqueado', unlockedTiers: 0, nextTarget: tiers.bronze };
+          if (val >= tiers.gold) return { tier: 'gold', label: tV15('achTierGold'), unlockedTiers: 3, nextTarget: tiers.gold };
+          if (val >= tiers.silver) return { tier: 'silver', label: tV15('achTierSilver'), unlockedTiers: 2, nextTarget: tiers.gold };
+          if (val >= tiers.bronze) return { tier: 'bronze', label: tV15('achTierBronze'), unlockedTiers: 1, nextTarget: tiers.silver };
+          return { tier: 'locked', label: tV15('achTierLocked'), unlockedTiers: 0, nextTarget: tiers.bronze };
         }
 
         function computeUserAchievements() {
           const hist = (typeof knowledgeProgress !== 'undefined' && knowledgeProgress && Array.isArray(knowledgeProgress.history))
             ? knowledgeProgress.history : [];
-          const streakNow = (typeof currentStreakData !== 'undefined' && currentStreakData)
-            ? (Number(currentStreakData.streak) || 0) : 0;
+          const streakNow = (typeof currentStreak !== 'undefined' && currentStreak)
+            ? (Number(currentStreak.count) || 0) : 0;
           const levelNow = (typeof currentUserProfile !== 'undefined' && currentUserProfile)
             ? (Number(currentUserProfile.anatomyLevel) || 1) : 1;
           const flashNow = (typeof currentFlashLevel !== 'undefined')
@@ -16069,73 +16258,73 @@ grant execute on function public.admin_list_users() to authenticated;`;
             {
               id: 'bisturi',
               imgFile: 'bisturi.jpg',
-              title: 'Bisturí de Precisión',
-              desc: 'Completa lecciones de práctica en Prysma.',
+              title: tV15('ach_bisturi_title'),
+              desc: tV15('ach_bisturi_desc'),
               value: stats.totalLessons,
-              unit: 'lecciones',
+              unit: tV15('achUnitLessons'),
               tiers: { bronze: 5, silver: 25, gold: 100 }
             },
             {
               id: 'llama',
               imgFile: 'llama.jpg',
-              title: 'Llama Inextinguible',
-              desc: 'Mantén tu racha diaria de estudio sin interrupciones.',
+              title: tV15('ach_llama_title'),
+              desc: tV15('ach_llama_desc'),
               value: stats.bestStreak,
-              unit: 'días',
+              unit: tV15('achUnitDays'),
               tiers: { bronze: 3, silver: 14, gold: 30 }
             },
             {
               id: 'pulso',
               imgFile: 'pulso.jpg',
-              title: 'Pulso Perfecto',
-              desc: 'Termina rondas completas sin perder ninguna vida.',
+              title: tV15('ach_pulso_title'),
+              desc: tV15('ach_pulso_desc'),
               value: stats.perfectRounds,
-              unit: 'rondas',
+              unit: tV15('achUnitRounds'),
               tiers: { bronze: 1, silver: 5, gold: 20 }
             },
             {
               id: 'mente',
               imgFile: 'mente.jpg',
-              title: 'Mente Maestra',
-              desc: 'Sube tu nivel global en Conocimientos.',
+              title: tV15('ach_mente_title'),
+              desc: tV15('ach_mente_desc'),
               value: stats.bestLevel,
-              unit: 'nivel',
+              unit: tV15('achUnitLevel'),
               tiers: { bronze: 4, silver: 7, gold: 10 }
             },
             {
               id: 'velocista',
               imgFile: 'velocista.jpg',
-              title: 'Velocista Clínico',
-              desc: 'Completa rondas en el Modo Contrarreloj.',
+              title: tV15('ach_velocista_title'),
+              desc: tV15('ach_velocista_desc'),
               value: stats.timeAttackRounds,
-              unit: 'rondas',
+              unit: tV15('achUnitRounds'),
               tiers: { bronze: 1, silver: 10, gold: 30 }
             },
             {
               id: 'reflejo',
               imgFile: 'reflejo.jpg',
-              title: 'Reflejo Flash',
-              desc: 'Desbloquea niveles avanzados en Lección Flash.',
+              title: tV15('ach_reflejo_title'),
+              desc: tV15('ach_reflejo_desc'),
               value: stats.bestFlashLevel,
-              unit: 'nivel',
+              unit: tV15('achUnitLevel'),
               tiers: { bronze: 2, silver: 3, gold: 4 }
             },
             {
               id: 'atlas',
               imgFile: 'atlas.jpg',
-              title: 'Atlas Completo',
-              desc: 'Domina categorías anatómicas (≥ 85% de precisión · permanente).',
+              title: tV15('ach_atlas_title'),
+              desc: tV15('ach_atlas_desc'),
               value: masteredCatCount,
-              unit: 'categorías',
+              unit: tV15('achUnitCats'),
               tiers: { bronze: 3, silver: 10, gold: 20 }
             },
             {
               id: 'colegas',
               imgFile: 'colegas.jpg',
-              title: 'Red de Colegas',
-              desc: 'Agrega amigos y colegas de estudio en Prysma.',
+              title: tV15('ach_colegas_title'),
+              desc: tV15('ach_colegas_desc'),
               value: stats.bestFriendsCount,
-              unit: 'amigos',
+              unit: tV15('achUnitFriends'),
               tiers: { bronze: 1, silver: 5, gold: 15 }
             }
           ];
@@ -16156,7 +16345,7 @@ grant execute on function public.admin_list_users() to authenticated;`;
           const totalMedals = items.length * 3;
           const unlockedAny = items.filter((a) => a.unlocked).length;
           if (achievementsSummaryText) {
-            achievementsSummaryText.textContent = unlockedMedals + ' / ' + totalMedals + ' medallas · ' + unlockedAny + ' / ' + items.length + ' logros';
+            achievementsSummaryText.textContent = tV15('achSummary', { m: unlockedMedals, tm: totalMedals, u: unlockedAny, tu: items.length });
           }
           if (achievementsProgressFill) {
             achievementsProgressFill.style.width = Math.round((unlockedMedals / totalMedals) * 100) + '%';
@@ -16172,7 +16361,7 @@ grant execute on function public.admin_list_users() to authenticated;`;
             const sDone = a.value >= a.tiers.silver;
             const gDone = a.value >= a.tiers.gold;
             const progressText = a.tier === 'gold'
-              ? 'Máximo alcanzado (' + a.value + ')'
+              ? tV15('achMaxReached', { v: a.value })
               : (Math.min(a.value, a.nextTarget) + ' / ' + a.nextTarget + ' ' + a.unit);
 
             card.innerHTML =
@@ -16187,9 +16376,9 @@ grant execute on function public.admin_list_users() to authenticated;`;
               + '</div>'
               + '<p class="text-[11px] opacity-75 mt-0.5 leading-snug">' + a.desc + '</p>'
               + '<div class="ach-tiers-row">'
-              + '<span class="ach-tier-step ' + (bDone ? 'done-bronze' : '') + '"><span class="ach-dot"></span>Bronce ' + a.tiers.bronze + '</span>'
-              + '<span class="ach-tier-step ' + (sDone ? 'done-silver' : '') + '"><span class="ach-dot"></span>Plata ' + a.tiers.silver + '</span>'
-              + '<span class="ach-tier-step ' + (gDone ? 'done-gold' : '') + '"><span class="ach-dot"></span>Oro ' + a.tiers.gold + '</span>'
+              + '<span class="ach-tier-step ' + (bDone ? 'done-bronze' : '') + '"><span class="ach-dot"></span>' + tV15('achTierBronze') + ' ' + a.tiers.bronze + '</span>'
+              + '<span class="ach-tier-step ' + (sDone ? 'done-silver' : '') + '"><span class="ach-dot"></span>' + tV15('achTierSilver') + ' ' + a.tiers.silver + '</span>'
+              + '<span class="ach-tier-step ' + (gDone ? 'done-gold' : '') + '"><span class="ach-dot"></span>' + tV15('achTierGold') + ' ' + a.tiers.gold + '</span>'
               + '</div>'
               + '<div class="flex items-center justify-between gap-2 mt-1.5">'
               + '<div class="ach-mini-bar flex-1" style="margin-top:0;"><div class="ach-mini-fill tier-' + a.tier + '" style="width:' + a.pct + '%;"></div></div>'
@@ -16219,6 +16408,15 @@ grant execute on function public.admin_list_users() to authenticated;`;
             achievementsModal.setAttribute('aria-hidden', 'true');
           }
         }
+        window.prysmaCloseAchievementsModal = closeAchievementsModal;
+        window.prysmaRefreshV15Modals = function () {
+          renderLivesUI();
+          renderFriendsListUI();
+          if (achievementsModal && achievementsModal.classList.contains('visible')) {
+            renderAchievementsModal();
+          }
+          if (typeof window.prysmaSyncNotifUI === 'function') window.prysmaSyncNotifUI();
+        };
 
         if (openAchievementsBtn) {
           openAchievementsBtn.addEventListener('click', () => {
@@ -16307,12 +16505,13 @@ grant execute on function public.admin_list_users() to authenticated;`;
           if (notifEnableBtn) notifEnableBtn.classList.toggle('active', enabled);
           if (notifDisableBtn) notifDisableBtn.classList.toggle('active', !enabled);
           if (notifStatusBadge) {
-            notifStatusBadge.textContent = enabled ? 'Activas' : 'Desactivadas';
+            notifStatusBadge.textContent = enabled ? tV15('notifActive') : tV15('notifInactive');
             notifStatusBadge.className = enabled
               ? 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
               : 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-500/15 text-red-600 dark:text-red-400';
           }
         }
+        window.prysmaSyncNotifUI = syncNotifButtonsUI;
 
         function getPrysmaLogoSrc() {
           const logoImg = document.querySelector('#menuDrawerBtn img');
@@ -16392,7 +16591,7 @@ grant execute on function public.admin_list_users() to authenticated;`;
             try { localStorage.setItem(NOTIF_KEY, 'true'); } catch (e) {}
             syncNotifButtonsUI();
             await requestDeviceNotificationPermission();
-            if (typeof showToast === 'function') showToast('Notificaciones activadas');
+            if (typeof showToast === 'function') showToast(tV15('notifToastOn'));
           });
         }
         if (notifDisableBtn) {
@@ -16400,7 +16599,7 @@ grant execute on function public.admin_list_users() to authenticated;`;
             if (typeof playAutotuneTone === 'function') playAutotuneTone(392.0, 329.63, 0.12, 0.28, 0);
             try { localStorage.setItem(NOTIF_KEY, 'false'); } catch (e) {}
             syncNotifButtonsUI();
-            if (typeof showToast === 'function') showToast('Notificaciones desactivadas');
+            if (typeof showToast === 'function') showToast(tV15('notifToastOff'));
           });
         }
         syncNotifButtonsUI();
@@ -16439,7 +16638,7 @@ grant execute on function public.admin_list_users() to authenticated;`;
           const email = await resolveCurrentUserEmail();
           secPendingEmail = email;
           if (secUserEmailLabel) {
-            secUserEmailLabel.textContent = email || 'tu correo registrado';
+            const liveEmailEl = document.getElementById('secUserEmailLabel'); if (liveEmailEl) liveEmailEl.textContent = email || tV15('secEmailFallback');
           }
         }
 
@@ -16455,17 +16654,17 @@ grant execute on function public.admin_list_users() to authenticated;`;
           secSendCodeBtn.addEventListener('click', async () => {
             const email = await resolveCurrentUserEmail();
             if (!email) {
-              setSecStatus('Inicia sesión con tu correo para recibir el código de verificación.', true);
+              setSecStatus(tV15('secErrNoEmail'), true);
               return;
             }
             secPendingEmail = email;
             const sb = typeof getSupabaseClient === 'function' ? await getSupabaseClient() : null;
             if (!sb) {
-              setSecStatus('No se pudo conectar con Supabase en este momento.', true);
+              setSecStatus(tV15('secErrNoSb'), true);
               return;
             }
             secSendCodeBtn.disabled = true;
-            secSendCodeBtn.textContent = 'Enviando código...';
+            secSendCodeBtn.textContent = tV15('secSendingBtn');
             try {
               const { error } = await sb.auth.signInWithOtp({
                 email,
@@ -16474,14 +16673,14 @@ grant execute on function public.admin_list_users() to authenticated;`;
               if (error) {
                 setSecStatus(typeof translateSupabaseError === 'function' ? translateSupabaseError(error) : error.message, true);
               } else {
-                setSecStatus('Código enviado a ' + email + '. Ingrésalo abajo junto con tu nueva contraseña.', false);
+                setSecStatus(tV15('secCodeSent', { email: email }), false);
                 if (secVerifyBox) secVerifyBox.classList.remove('hidden');
               }
             } catch (err) {
-              setSecStatus('Error al enviar el código de verificación.', true);
+              setSecStatus(tV15('secErrSend'), true);
             } finally {
               secSendCodeBtn.disabled = false;
-              secSendCodeBtn.textContent = 'Reenviar código de verificación';
+              secSendCodeBtn.textContent = tV15('secResendBtn');
             }
           });
         }
@@ -16492,24 +16691,25 @@ grant execute on function public.admin_list_users() to authenticated;`;
             const npw = (secNewPwInput && secNewPwInput.value || '');
             const cpw = (secConfirmPwInput && secConfirmPwInput.value || '');
             if (token.length < 4) {
-              setSecStatus('Ingresa el código enviado a tu correo.', true);
+              setSecStatus(tV15('secErrOtpShort'), true);
               return;
             }
-            if (npw.length < 6) {
-              setSecStatus('La nueva contraseña debe tener al menos 6 caracteres.', true);
+            const strongPwOk = npw.length >= 8 && npw.length <= 32 && /[A-Z]/.test(npw) && /[a-z]/.test(npw) && /[0-9]/.test(npw) && /[^A-Za-z0-9]/.test(npw);
+            if (!strongPwOk) {
+              setSecStatus(tV15('secErrPwRules'), true);
               return;
             }
             if (npw !== cpw) {
-              setSecStatus('Las contraseñas no coinciden.', true);
+              setSecStatus(tV15('secErrPwMatch'), true);
               return;
             }
             const sb = typeof getSupabaseClient === 'function' ? await getSupabaseClient() : null;
             if (!sb || !secPendingEmail) {
-              setSecStatus('No se pudo verificar con Supabase.', true);
+              setSecStatus(tV15('secErrVerifySb'), true);
               return;
             }
             secChangePwBtn.disabled = true;
-            secChangePwBtn.textContent = 'Verificando...';
+            secChangePwBtn.textContent = tV15('secVerifyingBtn');
             try {
               let vRes = await sb.auth.verifyOtp({ email: secPendingEmail, token, type: 'email' });
               if (vRes.error) {
@@ -16523,19 +16723,19 @@ grant execute on function public.admin_list_users() to authenticated;`;
                 if (uErr) {
                   setSecStatus(typeof translateSupabaseError === 'function' ? translateSupabaseError(uErr) : uErr.message, true);
                 } else {
-                  setSecStatus('¡Contraseña actualizada correctamente!', false);
+                  setSecStatus(tV15('secSuccess'), false);
                   if (secOtpInput) secOtpInput.value = '';
                   if (secNewPwInput) secNewPwInput.value = '';
                   if (secConfirmPwInput) secConfirmPwInput.value = '';
                   if (secVerifyBox) secVerifyBox.classList.add('hidden');
-                  if (typeof showToast === 'function') showToast('Contraseña actualizada');
+                  if (typeof showToast === 'function') showToast(tV15('secToastSuccess'));
                 }
               }
             } catch (err) {
-              setSecStatus('No se pudo actualizar la contraseña.', true);
+              setSecStatus(tV15('secErrUpdate'), true);
             } finally {
               secChangePwBtn.disabled = false;
-              secChangePwBtn.textContent = 'Verificar y cambiar contraseña';
+              secChangePwBtn.textContent = tV15('secChangeBtn');
             }
           });
         }
@@ -16583,16 +16783,16 @@ grant execute on function public.admin_list_users() to authenticated;`;
           authForgotSendBtn.addEventListener('click', async () => {
             const email = (authForgotEmailInput && authForgotEmailInput.value || '').trim();
             if (!email || !email.includes('@')) {
-              setForgotStatus('Escribe un correo electrónico válido.', true);
+              setForgotStatus(tV15('forgotErrEmail'), true);
               return;
             }
             const sb = typeof getSupabaseClient === 'function' ? await getSupabaseClient() : null;
             if (!sb) {
-              setForgotStatus('Supabase no está disponible en este momento.', true);
+              setForgotStatus(tV15('forgotErrSb'), true);
               return;
             }
             authForgotSendBtn.disabled = true;
-            authForgotSendBtn.textContent = 'Enviando código...';
+            authForgotSendBtn.textContent = tV15('forgotSendingBtn');
             try {
               const { error } = await sb.auth.signInWithOtp({
                 email,
@@ -16603,14 +16803,14 @@ grant execute on function public.admin_list_users() to authenticated;`;
               } else {
                 forgotOtpEmail = email;
                 if (authForgotCodeWrap) authForgotCodeWrap.classList.remove('hidden');
-                setForgotStatus('Código enviado a ' + email + '. Úsalo abajo para iniciar sesión.', false);
+                setForgotStatus(tV15('forgotCodeSent', { email: email }), false);
                 if (authForgotCodeInput) setTimeout(() => authForgotCodeInput.focus(), 100);
               }
             } catch (err) {
-              setForgotStatus('No se pudo enviar el código.', true);
+              setForgotStatus(tV15('forgotErrSend'), true);
             } finally {
               authForgotSendBtn.disabled = false;
-              authForgotSendBtn.textContent = 'Reenviar código al correo';
+              authForgotSendBtn.textContent = tV15('forgotResendBtn');
             }
           });
         }
@@ -16620,16 +16820,16 @@ grant execute on function public.admin_list_users() to authenticated;`;
             const email = forgotOtpEmail || (authForgotEmailInput && authForgotEmailInput.value || '').trim();
             const token = (authForgotCodeInput && authForgotCodeInput.value || '').trim();
             if (!email || token.length < 4) {
-              setForgotStatus('Ingresa el código que llegó a tu correo.', true);
+              setForgotStatus(tV15('forgotErrCode'), true);
               return;
             }
             const sb = typeof getSupabaseClient === 'function' ? await getSupabaseClient() : null;
             if (!sb) {
-              setForgotStatus('Supabase no está disponible en este momento.', true);
+              setForgotStatus(tV15('forgotErrSb'), true);
               return;
             }
             authForgotVerifyBtn.disabled = true;
-            authForgotVerifyBtn.textContent = 'Iniciando sesión...';
+            authForgotVerifyBtn.textContent = tV15('forgotVerifyingBtn');
             try {
               let res = await sb.auth.verifyOtp({ email, token, type: 'email' });
               if (res.error) {
@@ -16645,13 +16845,14 @@ grant execute on function public.admin_list_users() to authenticated;`;
                 if (typeof openMainMenu === 'function') openMainMenu(data.user.email || email);
               }
             } catch (err) {
-              setForgotStatus('Código inválido o expirado.', true);
+              setForgotStatus(tV15('forgotErrInvalid'), true);
             } finally {
               authForgotVerifyBtn.disabled = false;
-              authForgotVerifyBtn.textContent = 'Iniciar sesión con código';
+              authForgotVerifyBtn.textContent = tV15('forgotVerifyBtn');
             }
           });
         }
+        if (typeof applyV15Language === 'function') applyV15Language();
       })();
 
     })();
@@ -16720,6 +16921,86 @@ grant execute on function public.admin_list_users() to authenticated;`;
       <p id="prysmaPushBody" class="text-xs opacity-90 leading-snug mt-0.5"></p>
     </div>
   </div>
+<script>
+  (function () {
+    const BASE_URL = 'https://udwceoadjectpzsxdgef.supabase.co/storage/v1/object/public/assets/sfx/';
 
+    const POOL_SIZE = 3;
+    const nombresSonido = [
+      'ui_tap',
+      'ui_confirm',
+      'ui_back',
+      'ui_toggle',
+      'quiz_correct',
+      'quiz_wrong',
+      'streak_up',
+      'session_complete',
+    ];
+
+    const pools = {};
+    const poolIdx = {};
+    nombresSonido.forEach(function (nombre) {
+      pools[nombre] = [];
+      poolIdx[nombre] = 0;
+      for (let i = 0; i < POOL_SIZE; i++) {
+        const a = new Audio(BASE_URL + nombre + '.mp3');
+        a.preload = 'auto';
+        a.volume = 0.85;
+        pools[nombre].push(a);
+      }
+    });
+
+    window.tocarSonido = function (nombre) {
+      const pool = pools[nombre];
+      if (!pool || pool.length === 0) return;
+      const idx = poolIdx[nombre] % pool.length;
+      poolIdx[nombre] = (idx + 1) % pool.length;
+      const audio = pool[idx];
+      try {
+        audio.pause();
+        audio.currentTime = 0;
+        audio.volume = 0.85;
+        audio.play().catch(function () {});
+      } catch (err) {}
+    };
+
+    const BACK_ID_RE = /(close|back|cancel|exit|dismiss)/i;
+    const CONFIRM_ID_RE = /(confirm|save|submit|start|continue|check|next|apply|launch|verify|change)/i;
+    const BACK_TEXT_RE = /(atrás|volver|cerrar|cancelar|salir|back|close|cancel|voltar|fechar|retour|fermer|zurück|schließen|indietro|chiudi|返回|关闭|戻る|閉じる|назад|закрыть)/i;
+    const CONFIRM_TEXT_RE = /(comprobar|continuar|guardar|confirmar|empezar|comenzar|check|continue|save|confirm|start|verificar|vérifier|continuer|enregistrer|prüfen|weiter|speichern|controlla|continua|salva|检查|继续|保存|確認|続ける|проверить|продолжить|сохранить)/i;
+
+    document.addEventListener('pointerdown', function (e) {
+      const btn = e.target.closest('button, [role="button"], input[type="checkbox"]');
+      if (!btn || btn.disabled) return;
+
+      // Evita doble sonido al comprobar una respuesta del quiz (sonará quiz_correct o quiz_wrong)
+      if (btn.id === 'quizActionBtn') {
+        const fb = document.getElementById('quizFeedbackBar');
+        if (!fb || !fb.classList.contains('show')) return;
+      }
+
+      if (btn.dataset && btn.dataset.sfx) {
+        window.tocarSonido(btn.dataset.sfx);
+        return;
+      }
+
+      if (btn.matches('input[type="checkbox"], [role="switch"]')) {
+        window.tocarSonido('ui_toggle');
+        return;
+      }
+
+      const idAndClass = ((btn.id || '') + ' ' + (typeof btn.className === 'string' ? btn.className : '')).trim();
+      const labelAndText = ((btn.getAttribute('aria-label') || '') + ' ' + (btn.textContent || '')).trim();
+
+      if (BACK_ID_RE.test(idAndClass) || BACK_TEXT_RE.test(labelAndText)) {
+        window.tocarSonido('ui_back');
+      } else if (btn.type === 'submit' || CONFIRM_ID_RE.test(idAndClass) || CONFIRM_TEXT_RE.test(labelAndText)) {
+        window.tocarSonido('ui_confirm');
+      } else {
+        window.tocarSonido('ui_tap');
+      }
+    });
+  })();
+</script>
 </body>
 </html>
