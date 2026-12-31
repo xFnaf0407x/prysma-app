@@ -2556,17 +2556,87 @@
       border-color: rgba(255, 255, 255, 0.1);
     }
     .admin-user-card {
-      padding: 1rem;
+      padding: 0;
       border-radius: 1.15rem;
+      overflow: hidden;
       background: rgba(255, 255, 255, 0.92);
       border: 1px solid rgba(15, 23, 42, 0.1);
       box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
-      transition: transform 160ms ease, border-color 160ms ease;
+      transition: border-color 180ms ease, box-shadow 180ms ease;
     }
     html.dark .admin-user-card {
       background: rgba(15, 23, 42, 0.78);
       border-color: rgba(255, 255, 255, 0.11);
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+    }
+    .admin-user-card.is-open {
+      border-color: rgba(99, 102, 241, 0.42);
+      box-shadow: 0 10px 26px rgba(99, 102, 241, 0.12);
+    }
+    html.dark .admin-user-card.is-open {
+      border-color: rgba(129, 140, 248, 0.45);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.38);
+    }
+    .admin-user-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.8rem 1rem;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 150ms ease;
+    }
+    .admin-user-header:hover {
+      background: rgba(15, 23, 42, 0.03);
+    }
+    html.dark .admin-user-header:hover {
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .admin-user-header:focus-visible {
+      outline: 2px solid rgba(99, 102, 241, 0.7);
+      outline-offset: -2px;
+    }
+    .admin-user-chevron {
+      width: 28px;
+      height: 28px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: rgba(15, 23, 42, 0.05);
+      color: #475569;
+      transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), background-color 160ms ease;
+    }
+    html.dark .admin-user-chevron {
+      background: rgba(255, 255, 255, 0.08);
+      color: #cbd5e1;
+    }
+    .admin-user-card.is-open .admin-user-chevron {
+      transform: rotate(180deg);
+      background: rgba(99, 102, 241, 0.14);
+      color: #4f46e5;
+    }
+    html.dark .admin-user-card.is-open .admin-user-chevron {
+      background: rgba(129, 140, 248, 0.2);
+      color: #a5b4fc;
+    }
+    .admin-user-collapse {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .admin-user-card.is-open .admin-user-collapse {
+      grid-template-rows: 1fr;
+    }
+    .admin-user-collapse-inner {
+      overflow: hidden;
+      min-height: 0;
+    }
+    .admin-user-body {
+      padding: 0 1rem 1rem 1rem;
+      border-top: 1px solid rgba(148, 163, 184, 0.22);
     }
     .admin-metric-chip {
       display: inline-flex;
@@ -2596,19 +2666,6 @@
       .admin-field-grid {
         grid-template-columns: 1fr;
       }
-    }
-    .admin-sql-box {
-      border-radius: 1rem;
-      padding: 0.85rem;
-      background: rgba(15, 23, 42, 0.94);
-      color: #e2e8f0;
-      border: 1px solid rgba(99, 102, 241, 0.35);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.72rem;
-      line-height: 1.45;
-      overflow-x: auto;
-      white-space: pre;
-      max-height: 260px;
     }
     .admin-q-card {
       padding: 1rem;
@@ -3820,7 +3877,6 @@
       --kc-mid: #1d4ed8;
       --kc-base: #1e3a8a;
     }
-    #adminCopySqlBtn,
     #adminQuestionsLoadMoreBtn,
     .admin-diff-chip.active {
       --kc-h1: 4px;
@@ -3829,19 +3885,6 @@
       --kc-border: #a5b4fc;
       --kc-mid: #4338ca;
       --kc-base: #312e81;
-    }
-    #adminToggleSqlBtn {
-      --kc-h1: 3px;
-      --kc-h2: 6px;
-      --kc-press: 5px;
-      --kc-border: #818cf8;
-      --kc-mid: #c7d2fe;
-      --kc-base: #6366f1;
-    }
-    html.dark #adminToggleSqlBtn {
-      --kc-border: #6366f1;
-      --kc-mid: #312e81;
-      --kc-base: #1e1b4b;
     }
 
     /* -------------------------------------------------------------------------
@@ -6216,13 +6259,6 @@
         </div>
         <div class="flex items-center gap-2">
           <button
-            id="adminToggleSqlBtn"
-            type="button"
-            class="px-3 py-2 rounded-xl text-xs font-bold border border-indigo-400/40 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/20 transition"
-          >
-            SQL Supabase
-          </button>
-          <button
             id="adminRefreshBtn"
             type="button"
             class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 dark:bg-white text-white dark:text-slate-900 active:scale-95 transition flex items-center gap-1.5"
@@ -6245,21 +6281,6 @@
         </button>
       </div>
 
-      <!-- Ayuda SQL colapsable -->
-      <div id="adminSqlWrapper" class="hidden mb-5 p-4 rounded-2xl border border-indigo-400/35 bg-indigo-50/70 dark:bg-indigo-950/30">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-          <p id="adminSqlHintText" class="text-xs font-semibold text-indigo-900 dark:text-indigo-200">Ejecuta este SQL una sola vez en Supabase SQL Editor para ver correos, racha, nivel Flash y última conexión:</p>
-          <button
-            id="adminCopySqlBtn"
-            type="button"
-            class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-500 active:scale-95 transition"
-          >
-            Copiar SQL
-          </button>
-        </div>
-        <pre id="adminSqlCodeBox" class="admin-sql-box"></pre>
-      </div>
-
       <!-- TAB 1: USUARIOS -->
       <div id="adminTabUsers">
         <div class="admin-kpi-grid mb-4">
@@ -6276,8 +6297,6 @@
             <div id="adminKpiAvgLevel" class="text-2xl font-extrabold text-indigo-600 dark:text-indigo-400 mt-1">—</div>
           </div>
         </div>
-
-        <div id="adminFallbackBanner" class="hidden mb-4 p-3 rounded-xl text-xs font-semibold bg-amber-500/15 border border-amber-500/40 text-amber-800 dark:text-amber-200"></div>
 
         <div class="flex flex-col sm:flex-row gap-2.5 mb-4">
           <input
@@ -9065,6 +9084,7 @@
       // Motor de sonido suave tipo autotune (Web Audio API, sin archivos externos)
       let audioCtx = null;
       let masterGain = null;
+      let masterCompressor = null;
       const levelNotesHz = [
         261.63, // 1: C4
         293.66, // 2: D4
@@ -9084,8 +9104,19 @@
         if (!audioCtx) {
           audioCtx = new Ctx();
           masterGain = audioCtx.createGain();
-          masterGain.gain.value = 0.22;
-          masterGain.connect(audioCtx.destination);
+          masterGain.gain.value = 0.58;
+          if (typeof audioCtx.createDynamicsCompressor === 'function') {
+            masterCompressor = audioCtx.createDynamicsCompressor();
+            masterCompressor.threshold.value = -6;
+            masterCompressor.knee.value = 6;
+            masterCompressor.ratio.value = 12;
+            masterCompressor.attack.value = 0.002;
+            masterCompressor.release.value = 0.09;
+            masterGain.connect(masterCompressor);
+            masterCompressor.connect(audioCtx.destination);
+          } else {
+            masterGain.connect(audioCtx.destination);
+          }
         }
         if (audioCtx.state === 'suspended') {
           audioCtx.resume().catch(() => {});
@@ -13447,11 +13478,7 @@
           adminNoUsers: 'No se encontraron usuarios con ese filtro.',
           adminUsersCount: 'Mostrando {shown} de {total} usuarios',
           adminNoAccess: 'Acceso restringido solo para administradores.',
-          adminSqlHint: 'Ejecuta este SQL una sola vez en Supabase SQL Editor para ver correos, racha, nivel Flash y última conexión:',
-          adminCopySql: 'Copiar SQL',
-          adminSqlCopied: 'SQL copiado al portapapeles.',
-          adminFallbackMsg: 'Mostrando datos básicos desde profiles (faltan correos, última conexión y racha). Pulsa "SQL Supabase" arriba para habilitar la vista completa.',
-          adminEmailMissing: 'Correo oculto (falta RPC SQL)',
+          adminEmailMissing: 'Correo no disponible',
           adminLastSeen: 'Última conexión',
           adminNever: 'Sin registro',
           adminRegistered: 'Registro',
@@ -13493,11 +13520,7 @@
           adminNoUsers: 'No users match this filter.',
           adminUsersCount: 'Showing {shown} of {total} users',
           adminNoAccess: 'Restricted to administrators only.',
-          adminSqlHint: 'Run this SQL once in Supabase SQL Editor to view emails, streaks, Flash level, and last connection:',
-          adminCopySql: 'Copy SQL',
-          adminSqlCopied: 'SQL copied to clipboard.',
-          adminFallbackMsg: 'Showing basic profiles data (emails, last seen & streaks need the SQL RPC). Tap "SQL Supabase" above to enable full view.',
-          adminEmailMissing: 'Email hidden (SQL RPC needed)',
+          adminEmailMissing: 'Email unavailable',
           adminLastSeen: 'Last seen',
           adminNever: 'No record',
           adminRegistered: 'Signed up',
@@ -13539,11 +13562,7 @@
           adminNoUsers: 'Nenhum usuário encontrado.',
           adminUsersCount: 'Mostrando {shown} de {total} usuários',
           adminNoAccess: 'Acesso restrito a administradores.',
-          adminSqlHint: 'Execute este SQL uma vez no Supabase SQL Editor para ver e-mails, sequência, nível Flash e última conexão:',
-          adminCopySql: 'Copiar SQL',
-          adminSqlCopied: 'SQL copiado.',
-          adminFallbackMsg: 'Mostrando dados básicos de profiles. Toque em "SQL Supabase" acima para habilitar a visualização completa.',
-          adminEmailMissing: 'E-mail oculto (RPC SQL necessário)',
+          adminEmailMissing: 'E-mail indisponível',
           adminLastSeen: 'Última conexão',
           adminNever: 'Sem registro',
           adminRegistered: 'Cadastro',
@@ -13585,11 +13604,7 @@
           adminNoUsers: '未找到匹配用户。',
           adminUsersCount: '显示 {shown} / {total} 位用户',
           adminNoAccess: '仅限管理员访问。',
-          adminSqlHint: '在 Supabase SQL Editor 中运行一次此 SQL，即可查看邮箱、连胜、闪电等级与最后在线时间：',
-          adminCopySql: '复制 SQL',
-          adminSqlCopied: 'SQL 已复制。',
-          adminFallbackMsg: '当前仅显示 profiles 基础字段，点击上方 "SQL Supabase" 启用完整视图。',
-          adminEmailMissing: '邮箱未加载（需安装 SQL RPC）',
+          adminEmailMissing: '邮箱不可用',
           adminLastSeen: '最后在线',
           adminNever: '暂无记录',
           adminRegistered: '注册时间',
@@ -13631,11 +13646,7 @@
           adminNoUsers: 'Aucun utilisateur trouvé.',
           adminUsersCount: '{shown} sur {total} utilisateurs',
           adminNoAccess: 'Accès réservé aux administrateurs.',
-          adminSqlHint: 'Exécutez ce SQL une fois dans Supabase SQL Editor pour voir les e-mails, séries, niveau Flash et dernière connexion :',
-          adminCopySql: 'Copier le SQL',
-          adminSqlCopied: 'SQL copié.',
-          adminFallbackMsg: 'Affichage basique depuis profiles. Touchez "SQL Supabase" ci-dessus pour activer la vue complète.',
-          adminEmailMissing: 'E-mail masqué (RPC SQL requis)',
+          adminEmailMissing: 'E-mail non disponible',
           adminLastSeen: 'Dernière connexion',
           adminNever: 'Aucun',
           adminRegistered: 'Inscription',
@@ -13677,11 +13688,7 @@
           adminNoUsers: '該当するユーザーが見つかりません。',
           adminUsersCount: '{total}人中 {shown}人を表示',
           adminNoAccess: '管理者のみアクセス可能です。',
-          adminSqlHint: 'Supabase SQL Editor でこのSQLを1回実行すると、メール・連続記録・最終接続が表示されます：',
-          adminCopySql: 'SQLをコピー',
-          adminSqlCopied: 'SQLをコピーしました。',
-          adminFallbackMsg: '基本プロフィールのみ表示中。上の「SQL Supabase」から完全版を有効化できます。',
-          adminEmailMissing: 'メール非表示（SQL RPC必要）',
+          adminEmailMissing: 'メール非表示',
           adminLastSeen: '最終接続',
           adminNever: '記録なし',
           adminRegistered: '登録日',
@@ -13723,11 +13730,7 @@
           adminNoUsers: 'Keine Nutzer gefunden.',
           adminUsersCount: '{shown} von {total} Nutzern',
           adminNoAccess: 'Nur für Administratoren.',
-          adminSqlHint: 'Führe dieses SQL einmal im Supabase SQL Editor aus, um E-Mails, Serien, Flash-Level und letzte Anmeldung zu sehen:',
-          adminCopySql: 'SQL kopieren',
-          adminSqlCopied: 'SQL kopiert.',
-          adminFallbackMsg: 'Zeige Basisdaten aus profiles. Tippe oben auf "SQL Supabase" für die vollständige Ansicht.',
-          adminEmailMissing: 'E-Mail verborgen (SQL RPC fehlt)',
+          adminEmailMissing: 'E-Mail nicht verfügbar',
           adminLastSeen: 'Zuletzt online',
           adminNever: 'Kein Eintrag',
           adminRegistered: 'Registriert',
@@ -13769,11 +13772,7 @@
           adminNoUsers: 'Пользователи не найдены.',
           adminUsersCount: 'Показано {shown} из {total}',
           adminNoAccess: 'Доступ только для администраторов.',
-          adminSqlHint: 'Выполните этот SQL один раз в Supabase SQL Editor, чтобы видеть email, серии, уровень Flash и последний вход:',
-          adminCopySql: 'Копировать SQL',
-          adminSqlCopied: 'SQL скопирован.',
-          adminFallbackMsg: 'Показаны базовые данные из profiles. Нажмите «SQL Supabase» выше для полного режима.',
-          adminEmailMissing: 'Email скрыт (нужен SQL RPC)',
+          adminEmailMissing: 'Email недоступен',
           adminLastSeen: 'Последний визит',
           adminNever: 'Нет данных',
           adminRegistered: 'Регистрация',
@@ -13815,11 +13814,7 @@
           adminNoUsers: 'Nessun utente trovato.',
           adminUsersCount: 'Mostrati {shown} di {total} utenti',
           adminNoAccess: 'Accesso riservato agli amministratori.',
-          adminSqlHint: 'Esegui questo SQL una sola volta in Supabase SQL Editor per vedere email, serie, livello Flash e ultimo accesso:',
-          adminCopySql: 'Copia SQL',
-          adminSqlCopied: 'SQL copiato.',
-          adminFallbackMsg: 'Visualizzazione base da profiles. Tocca "SQL Supabase" sopra per abilitare la vista completa.',
-          adminEmailMissing: 'Email nascosta (RPC SQL richiesto)',
+          adminEmailMissing: 'Email non disponibile',
           adminLastSeen: 'Ultimo accesso',
           adminNever: 'Nessun dato',
           adminRegistered: 'Registrazione',
@@ -13911,78 +13906,10 @@
         if (I18N[code]) Object.assign(I18N[code], ADMIN_I18N[code], V6_I18N[code] || {});
       });
 
-      const ADMIN_SQL_SETUP = `-- 1. Columna de última conexión en profiles
-alter table public.profiles
-  add column if not exists last_seen_at timestamptz;
-
--- 2. Función RPC de SOLO LECTURA para que únicamente administradores vean todos los usuarios
-create or replace function public.admin_list_users()
-returns table (
-  id uuid,
-  email text,
-  username text,
-  avatar_type text,
-  avatar_value text,
-  age int,
-  gender_treatment text,
-  discovery_source text,
-  anatomy_level int,
-  bio text,
-  is_admin boolean,
-  created_at timestamptz,
-  last_seen_at timestamptz,
-  streak_count int,
-  flash_level int,
-  knowledge_points numeric,
-  preferred_lang text,
-  preferred_theme text
-)
-language plpgsql
-security definer
-set search_path = public, auth
-as $$
-begin
-  if not public.is_prysma_admin() then
-    raise exception 'Forbidden: admin only';
-  end if;
-
-  return query
-  select
-    p.id,
-    u.email::text,
-    p.username::text,
-    p.avatar_type::text,
-    p.avatar_value::text,
-    p.age::int,
-    p.gender_treatment::text,
-    p.discovery_source::text,
-    coalesce(p.anatomy_level, 5)::int,
-    p.bio::text,
-    coalesce(p.is_admin, false),
-    u.created_at,
-    greatest(u.last_sign_in_at, p.last_seen_at) as last_seen_at,
-    coalesce((u.raw_user_meta_data->'streak_data'->>'count')::int, 0) as streak_count,
-    coalesce((u.raw_user_meta_data->>'flash_level')::int, 1) as flash_level,
-    coalesce((u.raw_user_meta_data->'knowledge_progress'->>'points')::numeric, 0) as knowledge_points,
-    coalesce(u.raw_user_meta_data->>'preferred_lang', 'es')::text as preferred_lang,
-    coalesce(u.raw_user_meta_data->>'preferred_theme', 'system')::text as preferred_theme
-  from public.profiles p
-  left join auth.users u on u.id = p.id
-  order by greatest(u.last_sign_in_at, p.last_seen_at) desc nulls last;
-end;
-$$;
-
-revoke all on function public.admin_list_users() from public;
-grant execute on function public.admin_list_users() to authenticated;`;
-
       const drawerAdminBtn = document.getElementById('drawerAdminBtn');
       const adminPanelView = document.getElementById('adminPanelView');
       const adminBackBtn = document.getElementById('adminBackBtn');
       const adminRefreshBtn = document.getElementById('adminRefreshBtn');
-      const adminToggleSqlBtn = document.getElementById('adminToggleSqlBtn');
-      const adminSqlWrapper = document.getElementById('adminSqlWrapper');
-      const adminSqlCodeBox = document.getElementById('adminSqlCodeBox');
-      const adminCopySqlBtn = document.getElementById('adminCopySqlBtn');
       const adminTabBtnUsers = document.getElementById('adminTabBtnUsers');
       const adminTabBtnQuestions = document.getElementById('adminTabBtnQuestions');
       const adminTabUsers = document.getElementById('adminTabUsers');
@@ -13990,7 +13917,6 @@ grant execute on function public.admin_list_users() to authenticated;`;
       const adminKpiTotal = document.getElementById('adminKpiTotal');
       const adminKpiActive24h = document.getElementById('adminKpiActive24h');
       const adminKpiAvgLevel = document.getElementById('adminKpiAvgLevel');
-      const adminFallbackBanner = document.getElementById('adminFallbackBanner');
       const adminUserSearchInput = document.getElementById('adminUserSearchInput');
       const adminUserSortSelect = document.getElementById('adminUserSortSelect');
       const adminUsersStatus = document.getElementById('adminUsersStatus');
@@ -14004,12 +13930,10 @@ grant execute on function public.admin_list_users() to authenticated;`;
       const adminQuestionsLoadMoreWrap = document.getElementById('adminQuestionsLoadMoreWrap');
       const adminQuestionsLoadMoreBtn = document.getElementById('adminQuestionsLoadMoreBtn');
 
-      if (adminSqlCodeBox) adminSqlCodeBox.textContent = ADMIN_SQL_SETUP;
-
       const adminState = {
         activeTab: 'users',
         users: [],
-        usedFallback: false,
+        expandedUserIds: new Set(),
         userSearch: '',
         userSort: 'last_seen',
         qCategory: 'all',
@@ -14070,8 +13994,6 @@ grant execute on function public.admin_list_users() to authenticated;`;
         setText('#adminKpiTotalLabel', t('adminKpiTotal'));
         setText('#adminKpiActiveLabel', t('adminKpiActive'));
         setText('#adminKpiAvgLabel', t('adminKpiAvg'));
-        setText('#adminSqlHintText', t('adminSqlHint'));
-        setText('#adminCopySqlBtn', t('adminCopySql'));
         setText('#adminSortLastSeen', t('adminSortLastSeen'));
         setText('#adminSortCreated', t('adminSortCreated'));
         setText('#adminSortLevel', t('adminSortLevel'));
@@ -14128,7 +14050,6 @@ grant execute on function public.admin_list_users() to authenticated;`;
         if (!adminUsersList) return;
         adminUsersStatus.textContent = t('adminLoadingUsers');
         adminUsersList.innerHTML = '';
-        if (adminFallbackBanner) adminFallbackBanner.classList.add('hidden');
 
         const sb = await getSupabaseClient();
         if (!sb) {
@@ -14178,12 +14099,6 @@ grant execute on function public.admin_list_users() to authenticated;`;
         }
 
         adminState.users = rows;
-        adminState.usedFallback = fallback;
-
-        if (fallback && adminFallbackBanner) {
-          adminFallbackBanner.textContent = t('adminFallbackMsg');
-          adminFallbackBanner.classList.remove('hidden');
-        }
 
         // KPIs
         const total = rows.length;
@@ -14232,6 +14147,8 @@ grant execute on function public.admin_list_users() to authenticated;`;
         }
 
         adminUsersList.innerHTML = list.map((u, idx) => {
+          const userKey = String(u.id || ('idx_' + idx));
+          const isOpen = adminState.expandedUserIds.has(userKey);
           const uname = u.username ? '@' + adminEscape(u.username) : '@usuario';
           const emailHtml = u.email
             ? adminEscape(u.email)
@@ -14239,6 +14156,7 @@ grant execute on function public.admin_list_users() to authenticated;`;
           const adminBadge = u.is_admin
             ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border border-indigo-400/40">Admin</span>'
             : '';
+          const levelText = t('adminLevelLabel', { n: u.anatomy_level || 5 });
           const streakChip = u.streak_count !== null && u.streak_count !== undefined
             ? '<span class="admin-metric-chip">🔥 ' + adminEscape(t('adminStreakLabel', { n: u.streak_count })) + '</span>'
             : '';
@@ -14257,32 +14175,44 @@ grant execute on function public.admin_list_users() to authenticated;`;
             : '';
 
           return `
-            <article class="admin-user-card">
-              <div class="flex items-start gap-3">
-                <div class="admin-user-avatar w-12 h-12 rounded-full flex items-center justify-center shrink-0 overflow-hidden border border-slate-300/70 dark:border-white/15" data-admin-av-idx="${idx}"></div>
-                <div class="min-w-0 flex-1">
-                  <div class="flex flex-wrap items-center gap-2">
+            <article class="admin-user-card ${isOpen ? 'is-open' : ''}" data-admin-uid="${adminEscape(userKey)}">
+              <div class="admin-user-header" role="button" tabindex="0" aria-expanded="${isOpen ? 'true' : 'false'}">
+                <div class="flex items-center gap-3 min-w-0 flex-1">
+                  <div class="admin-user-avatar w-10 h-10 rounded-full flex items-center justify-center shrink-0 overflow-hidden border border-slate-300/70 dark:border-white/15" data-admin-av-idx="${idx}"></div>
+                  <div class="flex flex-wrap items-center gap-1.5 min-w-0">
                     <span class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white truncate">${uname}</span>
                     ${adminBadge}
                   </div>
-                  <div class="text-xs text-slate-600 dark:text-slate-300 break-all mt-0.5">${emailHtml}</div>
-                  <div class="flex flex-wrap gap-1.5 mt-2">
-                    <span class="admin-metric-chip">🎯 ${adminEscape(t('adminLevelLabel', { n: u.anatomy_level || 5 }))}</span>
-                    ${streakChip}
-                    ${flashChip}
-                    ${ptsChip}
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="admin-metric-chip hidden sm:inline-flex">🎯 ${adminEscape(levelText)}</span>
+                  <span class="admin-user-chevron" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                  </span>
+                </div>
+              </div>
+              <div class="admin-user-collapse">
+                <div class="admin-user-collapse-inner">
+                  <div class="admin-user-body">
+                    <div class="pt-3 text-xs text-slate-600 dark:text-slate-300 break-all">${emailHtml}</div>
+                    <div class="flex flex-wrap gap-1.5 mt-2.5">
+                      <span class="admin-metric-chip">🎯 ${adminEscape(levelText)}</span>
+                      ${streakChip}
+                      ${flashChip}
+                      ${ptsChip}
+                    </div>
+                    <div class="admin-field-grid text-slate-700 dark:text-slate-300">
+                      <div><span class="font-bold opacity-75">${adminEscape(t('adminLastSeen'))}:</span> ${adminEscape(formatAdminDate(u.last_seen_at))}</div>
+                      <div><span class="font-bold opacity-75">${adminEscape(t('adminRegistered'))}:</span> ${adminEscape(formatAdminDate(u.created_at))}</div>
+                      <div><span class="font-bold opacity-75">${adminEscape(t('adminAge'))}:</span> ${adminEscape(ageVal)}</div>
+                      <div><span class="font-bold opacity-75">${adminEscape(t('adminGender'))}:</span> ${adminEscape(genderVal)}</div>
+                      <div><span class="font-bold opacity-75">${adminEscape(t('adminDiscovery'))}:</span> ${adminEscape(discVal)}</div>
+                      <div><span class="font-bold opacity-75">${adminEscape(t('adminLangTheme'))}:</span> ${adminEscape(langThemeVal)}</div>
+                    </div>
+                    ${bioBlock}
                   </div>
                 </div>
               </div>
-              <div class="admin-field-grid text-slate-700 dark:text-slate-300">
-                <div><span class="font-bold opacity-75">${adminEscape(t('adminLastSeen'))}:</span> ${adminEscape(formatAdminDate(u.last_seen_at))}</div>
-                <div><span class="font-bold opacity-75">${adminEscape(t('adminRegistered'))}:</span> ${adminEscape(formatAdminDate(u.created_at))}</div>
-                <div><span class="font-bold opacity-75">${adminEscape(t('adminAge'))}:</span> ${adminEscape(ageVal)}</div>
-                <div><span class="font-bold opacity-75">${adminEscape(t('adminGender'))}:</span> ${adminEscape(genderVal)}</div>
-                <div><span class="font-bold opacity-75">${adminEscape(t('adminDiscovery'))}:</span> ${adminEscape(discVal)}</div>
-                <div><span class="font-bold opacity-75">${adminEscape(t('adminLangTheme'))}:</span> ${adminEscape(langThemeVal)}</div>
-              </div>
-              ${bioBlock}
             </article>
           `;
         }).join('');
@@ -14291,6 +14221,28 @@ grant execute on function public.admin_list_users() to authenticated;`;
           const idx = Number(el.dataset.adminAvIdx);
           const u = list[idx];
           if (u) renderAvatarContent(el, u.avatar_type || 'preset', u.avatar_value || 'heart', true);
+        });
+
+        adminUsersList.querySelectorAll('.admin-user-header').forEach((header) => {
+          const toggleUserCard = () => {
+            const card = header.closest('.admin-user-card');
+            if (!card) return;
+            const uid = card.dataset.adminUid || '';
+            const willOpen = !card.classList.contains('is-open');
+            card.classList.toggle('is-open', willOpen);
+            header.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+            if (uid) {
+              if (willOpen) adminState.expandedUserIds.add(uid);
+              else adminState.expandedUserIds.delete(uid);
+            }
+          };
+          header.addEventListener('click', toggleUserCard);
+          header.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Enter' || ev.key === ' ') {
+              ev.preventDefault();
+              toggleUserCard();
+            }
+          });
         });
       }
 
@@ -14442,33 +14394,6 @@ grant execute on function public.admin_list_users() to authenticated;`;
         adminRefreshBtn.addEventListener('click', () => {
           if (adminState.activeTab === 'users') loadAdminUsers();
           else loadAdminQuestions(true);
-        });
-      }
-      if (adminToggleSqlBtn && adminSqlWrapper) {
-        adminToggleSqlBtn.addEventListener('click', () => {
-          adminSqlWrapper.classList.toggle('hidden');
-        });
-      }
-      if (adminCopySqlBtn) {
-        adminCopySqlBtn.addEventListener('click', async () => {
-          try {
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-              await navigator.clipboard.writeText(ADMIN_SQL_SETUP);
-              showToast(t('adminSqlCopied'));
-              return;
-            }
-          } catch (e) {}
-          try {
-            const ta = document.createElement('textarea');
-            ta.value = ADMIN_SQL_SETUP;
-            ta.style.position = 'fixed';
-            ta.style.opacity = '0';
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand('copy');
-            document.body.removeChild(ta);
-            showToast(t('adminSqlCopied'));
-          } catch (e) {}
         });
       }
       if (adminUserSearchInput) {
@@ -17661,6 +17586,8 @@ grant execute on function public.admin_list_users() to authenticated;`;
 <script>
   (function () {
     const BASE_URL = 'https://udwceoadjectpzsxdgef.supabase.co/storage/v1/object/public/assets/sfx/';
+    const BASE_VOLUME_MULTIPLIER = 2.75; // ~2.75x respecto al nivel original 0.85
+    const DEFAULT_GAIN = 0.85 * BASE_VOLUME_MULTIPLIER; // ~2.3375
 
     const POOL_SIZE = 3;
     const nombresSonido = [
@@ -17674,6 +17601,108 @@ grant execute on function public.admin_list_users() to authenticated;`;
       'session_complete',
     ];
 
+    // Cadena DSP Web Audio API: Gain (2.5x-3x) -> Compresor rápido -> Pad 0.25 -> Limitador suave (WaveShaper ±0.97)
+    let sfxCtx = null;
+    let sfxCompressor = null;
+    let sfxPreLimiterPad = null;
+    let sfxSoftLimiter = null;
+    const sfxBuffers = {};
+    const sfxBufferGains = {};
+
+    function buildSoftLimiterCurve() {
+      const n = 8192;
+      const curve = new Float32Array(n);
+      const kneeStart = 0.80;
+      const headroom = 0.17; // Techo asintótico estricto en ±0.97 (imposible clipear a ±1.0)
+      for (let i = 0; i < n; i++) {
+        const u = (i * 2) / (n - 1) - 1; // [-1, 1]
+        const x = u * 4; // Rango útil [-4, 4] tras preLimiterPad (0.25)
+        const absX = Math.abs(x);
+        if (absX <= kneeStart) {
+          curve[i] = x;
+        } else {
+          const sign = x < 0 ? -1 : 1;
+          curve[i] = sign * (kneeStart + headroom * Math.tanh((absX - kneeStart) / headroom));
+        }
+      }
+      return curve;
+    }
+
+    function ensureSfxAudioContext() {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!sfxCtx) {
+        try {
+          sfxCtx = new Ctx();
+          sfxCompressor = sfxCtx.createDynamicsCompressor();
+          sfxCompressor.threshold.value = -5;
+          sfxCompressor.knee.value = 6;
+          sfxCompressor.ratio.value = 14;
+          sfxCompressor.attack.value = 0.001;
+          sfxCompressor.release.value = 0.085;
+
+          sfxPreLimiterPad = sfxCtx.createGain();
+          sfxPreLimiterPad.gain.value = 0.25;
+
+          sfxSoftLimiter = sfxCtx.createWaveShaper();
+          sfxSoftLimiter.oversample = '2x';
+          sfxSoftLimiter.curve = buildSoftLimiterCurve();
+
+          sfxCompressor.connect(sfxPreLimiterPad);
+          sfxPreLimiterPad.connect(sfxSoftLimiter);
+          sfxSoftLimiter.connect(sfxCtx.destination);
+        } catch (err) {
+          sfxCtx = null;
+          sfxCompressor = null;
+          return null;
+        }
+      }
+      if (sfxCtx.state === 'suspended') {
+        sfxCtx.resume().catch(function () {});
+      }
+      return sfxCtx;
+    }
+
+    function computeSafeGainForBuffer(buffer) {
+      let peak = 0;
+      for (let c = 0; c < buffer.numberOfChannels; c++) {
+        const ch = buffer.getChannelData(c);
+        for (let i = 0; i < ch.length; i++) {
+          const v = Math.abs(ch[i]);
+          if (v > peak) peak = v;
+        }
+      }
+      // Si el archivo viene muy bajo, permite llegar hasta ~3x de 0.85 (2.55)
+      if (peak > 0.01 && peak < 0.4) {
+        return Math.min(2.55, Math.max(DEFAULT_GAIN, 0.9 / peak));
+      }
+      return DEFAULT_GAIN;
+    }
+
+    function preloadSfxBuffers() {
+      const ctx = ensureSfxAudioContext();
+      if (!ctx || typeof fetch !== 'function') return;
+      nombresSonido.forEach(function (nombre) {
+        fetch(BASE_URL + nombre + '.mp3', { mode: 'cors' })
+          .then(function (res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.arrayBuffer();
+          })
+          .then(function (arr) {
+            return new Promise(function (resolve, reject) {
+              const p = ctx.decodeAudioData(arr, resolve, reject);
+              if (p && typeof p.then === 'function') p.then(resolve, reject);
+            });
+          })
+          .then(function (decoded) {
+            sfxBuffers[nombre] = decoded;
+            sfxBufferGains[nombre] = computeSafeGainForBuffer(decoded);
+          })
+          .catch(function () {});
+      });
+    }
+
+    // Pool HTML5 Audio de respaldo instantáneo mientras terminan de decodificarse los MP3
     const pools = {};
     const poolIdx = {};
     nombresSonido.forEach(function (nombre) {
@@ -17682,12 +17711,29 @@ grant execute on function public.admin_list_users() to authenticated;`;
       for (let i = 0; i < POOL_SIZE; i++) {
         const a = new Audio(BASE_URL + nombre + '.mp3');
         a.preload = 'auto';
-        a.volume = 0.85;
+        a.volume = 1.0;
         pools[nombre].push(a);
       }
     });
 
+    preloadSfxBuffers();
+
     window.tocarSonido = function (nombre) {
+      const buf = sfxBuffers[nombre];
+      const ctx = buf ? ensureSfxAudioContext() : null;
+      if (buf && ctx && sfxCompressor) {
+        try {
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+          const voiceGain = ctx.createGain();
+          voiceGain.gain.value = sfxBufferGains[nombre] || DEFAULT_GAIN;
+          src.connect(voiceGain);
+          voiceGain.connect(sfxCompressor);
+          src.start(0);
+          return;
+        } catch (err) {}
+      }
+
       const pool = pools[nombre];
       if (!pool || pool.length === 0) return;
       const idx = poolIdx[nombre] % pool.length;
@@ -17696,7 +17742,7 @@ grant execute on function public.admin_list_users() to authenticated;`;
       try {
         audio.pause();
         audio.currentTime = 0;
-        audio.volume = 0.85;
+        audio.volume = 1.0;
         audio.play().catch(function () {});
       } catch (err) {}
     };
@@ -17707,6 +17753,7 @@ grant execute on function public.admin_list_users() to authenticated;`;
     const CONFIRM_TEXT_RE = /(comprobar|continuar|guardar|confirmar|empezar|comenzar|check|continue|save|confirm|start|verificar|vérifier|continuer|enregistrer|prüfen|weiter|speichern|controlla|continua|salva|检查|继续|保存|確認|続ける|проверить|продолжить|сохранить)/i;
 
     document.addEventListener('pointerdown', function (e) {
+      ensureSfxAudioContext();
       const btn = e.target.closest('button, [role="button"], input[type="checkbox"]');
       if (!btn || btn.disabled) return;
 
