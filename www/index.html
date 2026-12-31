@@ -9559,11 +9559,46 @@
         isAdmin: false
       };
 
+      function isSafePhotoSrc(val) {
+        if (typeof val !== 'string' || !val) return false;
+        return /^https?:\/\//i.test(val) || /^data:image\/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=\s]+$/i.test(val);
+      }
+
+      async function uploadAvatarToStorage(sb, userId, dataUrl) {
+        if (!sb || !userId || userId === 'guest' || typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/')) {
+          return dataUrl;
+        }
+        try {
+          const resp = await fetch(dataUrl);
+          const blob = await resp.blob();
+          const mime = blob.type || 'image/jpeg';
+          const ext = mime.includes('png') ? 'png' : (mime.includes('webp') ? 'webp' : 'jpg');
+          const filePath = 'avatars/' + userId + '/avatar.' + ext;
+          const { error: upErr } = await sb.storage.from('assets').upload(filePath, blob, {
+            upsert: true,
+            contentType: mime,
+            cacheControl: '3600'
+          });
+          if (!upErr) {
+            const pub = sb.storage.from('assets').getPublicUrl(filePath);
+            if (pub && pub.data && pub.data.publicUrl) {
+              return pub.data.publicUrl + '?v=' + Date.now();
+            }
+          }
+        } catch (e) {}
+        return dataUrl;
+      }
+
       function renderAvatarContent(container, avatarType, avatarValue, compact) {
         if (!container) return;
-        if (avatarType === 'photo' && avatarValue && avatarValue.startsWith('data:image/')) {
+        if (avatarType === 'photo' && isSafePhotoSrc(avatarValue)) {
           container.style.background = 'transparent';
-          container.innerHTML = '<img src="' + avatarValue + '" alt="Avatar" />';
+          container.textContent = '';
+          const img = document.createElement('img');
+          img.src = avatarValue;
+          img.alt = 'Avatar';
+          img.loading = 'lazy';
+          container.appendChild(img);
           return;
         }
         const preset = PRESET_AVATARS.find((a) => a.id === avatarValue) || PRESET_AVATARS[0];
@@ -9874,59 +9909,86 @@
       }
 
       onbFinishBtn.addEventListener('click', async () => {
-        if (typeof adaptiveState !== 'undefined') {
-          adaptiveState.interests = Array.isArray(onbSelectedInterests) ? onbSelectedInterests.slice() : [];
-          if (typeof saveAdaptiveState === 'function') saveAdaptiveState();
-        }
         onbFinishBtn.disabled = true;
         onbFinishBtn.textContent = t('saving');
 
         const username = onbUsernameInput.value.trim();
         const age = parseInt(onbAgeInput.value, 10);
         const chosenLevel = Number(anatomySlider.value) || 5;
-        currentUserProfile = {
-          username,
-          avatarType: onbSelectedAvatar.type,
-          avatarValue: onbSelectedAvatar.value,
-          age,
-          gender: onbSelectedGender,
-          discovery: onbSelectedDiscovery,
-          anatomyLevel: chosenLevel
-        };
-        if (drawerKnowledgeBadge) {
-          drawerKnowledgeBadge.textContent = chosenLevel + '/10';
-        }
 
         const sb = await getSupabaseClient();
+        let resolvedUserId = currentUserProfile.userId || 'guest';
+        let finalAvatarValue = onbSelectedAvatar.value;
+
         if (sb) {
           try {
             const { data: sessionData } = await sb.auth.getSession();
             const user = sessionData && sessionData.session ? sessionData.session.user : null;
-
-            await sb.auth.updateUser({
-              data: {
-                username,
-                avatar_type: currentUserProfile.avatarType,
-                avatar_value: currentUserProfile.avatarValue,
-                age,
-                gender_treatment: onbSelectedGender,
-                discovery_source: onbSelectedDiscovery,
-                anatomy_level: Number(anatomySlider.value),
-                onboarding_completed: true
-              }
-            }).catch(() => {});
-
             if (user && user.id) {
+              resolvedUserId = user.id;
+              if (onbSelectedAvatar.type === 'photo' && String(finalAvatarValue || '').startsWith('data:image/')) {
+                finalAvatarValue = await uploadAvatarToStorage(sb, user.id, finalAvatarValue);
+              }
+            }
+          } catch (e) {}
+        }
+
+        currentUserProfile = {
+          userId: resolvedUserId,
+          username,
+          avatarType: onbSelectedAvatar.type,
+          avatarValue: finalAvatarValue,
+          age,
+          gender: onbSelectedGender,
+          discovery: onbSelectedDiscovery,
+          anatomyLevel: chosenLevel,
+          bio: currentUserProfile.bio || '',
+          usernameUpdatedAt: currentUserProfile.usernameUpdatedAt || new Date().toISOString(),
+          isAdmin: !!currentUserProfile.isAdmin
+        };
+
+        if (typeof adaptiveState !== 'undefined') {
+          adaptiveState.interests = Array.isArray(onbSelectedInterests) ? onbSelectedInterests.slice() : [];
+          if (typeof saveAdaptiveState === 'function') saveAdaptiveState();
+        }
+        if (drawerKnowledgeBadge) {
+          drawerKnowledgeBadge.textContent = chosenLevel + '/10';
+        }
+
+        if (sb) {
+          try {
+            const metaPayload = {
+              username,
+              avatar_type: currentUserProfile.avatarType,
+              age,
+              gender_treatment: onbSelectedGender,
+              discovery_source: onbSelectedDiscovery,
+              anatomy_level: chosenLevel,
+              onboarding_completed: true
+            };
+            if (!String(currentUserProfile.avatarValue || '').startsWith('data:image/')) {
+              metaPayload.avatar_value = currentUserProfile.avatarValue;
+            }
+            await sb.auth.updateUser({ data: metaPayload }).catch(() => {});
+
+            if (resolvedUserId && resolvedUserId !== 'guest') {
               await sb.from('profiles').upsert({
-                id: user.id,
+                id: resolvedUserId,
                 username,
                 avatar_type: currentUserProfile.avatarType,
                 avatar_value: currentUserProfile.avatarValue,
                 age,
                 gender_treatment: onbSelectedGender,
                 discovery_source: onbSelectedDiscovery,
-                anatomy_level: Number(anatomySlider.value)
+                anatomy_level: chosenLevel,
+                last_seen_at: new Date().toISOString()
               }).catch(() => {});
+
+              await sb.from('user_achievements').upsert({
+                user_id: resolvedUserId,
+                best_level: chosenLevel,
+                updated_at: new Date().toISOString()
+              }, { onConflict: 'user_id' }).catch(() => {});
             }
           } catch (e) {}
         }
@@ -10003,23 +10065,36 @@
       });
 
       saveAvatarModalBtn.addEventListener('click', async () => {
-        currentUserProfile.avatarType = modalDraftAvatar.type;
-        currentUserProfile.avatarValue = modalDraftAvatar.value;
-        applyAvatarToHeader();
-        closeAvatarModal();
-        showToast(t('avatarUpdatedToast'));
+        saveAvatarModalBtn.disabled = true;
+        let nextType = modalDraftAvatar.type;
+        let nextValue = modalDraftAvatar.value;
 
         const sb = await getSupabaseClient();
+        let user = null;
         if (sb) {
           try {
             const { data: sessionData } = await sb.auth.getSession();
-            const user = sessionData && sessionData.session ? sessionData.session.user : null;
-            await sb.auth.updateUser({
-              data: {
-                avatar_type: currentUserProfile.avatarType,
-                avatar_value: currentUserProfile.avatarValue
-              }
-            }).catch(() => {});
+            user = sessionData && sessionData.session ? sessionData.session.user : null;
+            if (user && user.id && nextType === 'photo' && String(nextValue || '').startsWith('data:image/')) {
+              nextValue = await uploadAvatarToStorage(sb, user.id, nextValue);
+            }
+          } catch (e) {}
+        }
+
+        currentUserProfile.avatarType = nextType;
+        currentUserProfile.avatarValue = nextValue;
+        applyAvatarToHeader();
+        saveAvatarModalBtn.disabled = false;
+        closeAvatarModal();
+        showToast(t('avatarUpdatedToast'));
+
+        if (sb) {
+          try {
+            const metaUpdate = { avatar_type: currentUserProfile.avatarType };
+            if (!String(currentUserProfile.avatarValue || '').startsWith('data:image/')) {
+              metaUpdate.avatar_value = currentUserProfile.avatarValue;
+            }
+            await sb.auth.updateUser({ data: metaUpdate }).catch(() => {});
             if (user && user.id) {
               await sb.from('profiles').update({
                 avatar_type: currentUserProfile.avatarType,
@@ -11509,6 +11584,32 @@
         if (typeof updateAdminAccessUI === 'function') updateAdminAccessUI();
         if (sb && user && user.id) {
           sb.from('profiles').update({ last_seen_at: new Date().toISOString() }).eq('id', user.id).then(() => {}).catch(() => {});
+          // Auto-migrar fotos legacy en Base64 hacia Supabase Storage sin bloquear la carga
+          if (currentUserProfile.avatarType === 'photo' && String(currentUserProfile.avatarValue || '').startsWith('data:image/')) {
+            uploadAvatarToStorage(sb, user.id, currentUserProfile.avatarValue).then((publicUrl) => {
+              if (publicUrl && /^https?:\/\//i.test(publicUrl)) {
+                currentUserProfile.avatarValue = publicUrl;
+                applyAvatarToHeader();
+                sb.from('profiles').update({ avatar_value: publicUrl }).eq('id', user.id).then(() => {}).catch(() => {});
+                sb.auth.updateUser({ data: { avatar_type: 'photo', avatar_value: publicUrl } }).catch(() => {});
+              }
+            }).catch(() => {});
+          }
+          // Hidratar logros guardados en public.user_achievements
+          sb.from('user_achievements').select('*').eq('user_id', user.id).maybeSingle().then(({ data: achRow }) => {
+            if (achRow && typeof window.prysmaMergeAchievementStats === 'function') {
+              window.prysmaMergeAchievementStats({
+                totalLessons: achRow.total_lessons,
+                bestStreak: achRow.best_streak,
+                perfectRounds: achRow.perfect_rounds,
+                bestLevel: achRow.best_level,
+                timeAttackRounds: achRow.time_attack_rounds,
+                bestFlashLevel: achRow.best_flash_level,
+                masteredCategories: achRow.mastered_categories,
+                bestFriendsCount: achRow.best_friends_count
+              });
+            }
+          }).catch(() => {});
         }
         loadLocalFlashAndKnowledge();
         if (typeof window.prysmaHydrateLives === 'function') {
@@ -12149,7 +12250,23 @@
         sumStreakVal.textContent = String(quizState.maxStreak);
 
         if (flashLevelUpBtn) {
-          flashLevelUpBtn.classList.add('hidden');
+          if (quizState.mode === 'flash_lesson' && pct >= 80 && currentFlashLevel < 4) {
+            currentFlashLevel += 1;
+            saveFlashLevel();
+            if (typeof window.prysmaMergeAchievementStats === 'function') {
+              window.prysmaMergeAchievementStats({ bestFlashLevel: currentFlashLevel });
+            }
+            const nextSec = FLASH_SECONDS_BY_LEVEL[currentFlashLevel] || 6;
+            showToast(t('flashLeveledUpToast', { lvl: currentFlashLevel, sec: nextSec }));
+            if (getFlashWeeklyRemaining() > 0) {
+              flashLevelUpBtn.textContent = '⚡ ' + t('modeFlashTitle') + ' · ' + t('levelWord') + ' ' + currentFlashLevel;
+              flashLevelUpBtn.classList.remove('hidden');
+            } else {
+              flashLevelUpBtn.classList.add('hidden');
+            }
+          } else {
+            flashLevelUpBtn.classList.add('hidden');
+          }
         }
         if (typeof window.tocarSonido === 'function') {
           window.tocarSonido('session_complete');
@@ -12159,12 +12276,6 @@
 
       if (flashLevelUpBtn) {
         flashLevelUpBtn.addEventListener('click', async () => {
-          if (currentFlashLevel >= 4) return;
-          currentFlashLevel += 1;
-          await saveFlashLevel();
-          const sec = FLASH_SECONDS_BY_LEVEL[currentFlashLevel];
-          showToast(t('flashLeveledUpToast', { lvl: currentFlashLevel, sec }));
-          setText('#modeFlashSub', t('modeFlashSubDyn', { lvl: currentFlashLevel, sec }));
           launchSpecialMode('flash_lesson');
         });
       }
@@ -12462,6 +12573,38 @@
       window.addEventListener('prysma:questions-loaded', () => {
         if (!lessonSetupView.classList.contains('hidden')) {
           renderLessonSetup();
+        }
+      });
+
+      window.addEventListener('prysma:questions-updated', (ev) => {
+        const payload = ev && ev.detail;
+        if (!payload) return;
+        const list = Array.isArray(window.prysmaQuestions) ? window.prysmaQuestions.slice() : [];
+        const eventType = payload.eventType;
+        const newRow = payload.new;
+        const oldRow = payload.old;
+
+        if (eventType === 'INSERT' && newRow && newRow.id != null) {
+          const idx = list.findIndex((q) => String(q.id) === String(newRow.id));
+          if (idx >= 0) list[idx] = newRow;
+          else list.push(newRow);
+        } else if (eventType === 'UPDATE' && newRow && newRow.id != null) {
+          const idx = list.findIndex((q) => String(q.id) === String(newRow.id));
+          if (idx >= 0) list[idx] = newRow;
+          else list.push(newRow);
+        } else if (eventType === 'DELETE' && oldRow && oldRow.id != null) {
+          const idx = list.findIndex((q) => String(q.id) === String(oldRow.id));
+          if (idx >= 0) list.splice(idx, 1);
+        } else {
+          return;
+        }
+
+        window.prysmaQuestions = list;
+        if (lessonSetupView && !lessonSetupView.classList.contains('hidden')) {
+          renderLessonSetup();
+        }
+        if (typeof adminPanelView !== 'undefined' && adminPanelView && !adminPanelView.classList.contains('hidden') && adminState.activeTab === 'questions') {
+          renderAdminQuestions();
         }
       });
 
@@ -15786,27 +15929,19 @@ grant execute on function public.admin_list_users() to authenticated;`;
             return cachedFriends;
           }
           try {
-            let friendIds = [];
-            const resFriends = await sb.from('user_friends').select('friend_id').eq('user_id', me);
-            if (!resFriends.error && Array.isArray(resFriends.data)) {
-              friendIds = resFriends.data.map((r) => String(r.friend_id));
-            } else {
-              const resFollows = await sb.from('user_follows').select('following_id').eq('follower_id', me);
-              if (!resFollows.error && Array.isArray(resFollows.data)) {
-                friendIds = resFollows.data.map((r) => String(r.following_id));
+            const resFollows = await sb.from('user_follows').select('following_id').eq('follower_id', me);
+            if (!resFollows.error && Array.isArray(resFollows.data)) {
+              const friendIds = resFollows.data.map((r) => String(r.following_id));
+              if (friendIds.length === 0) {
+                cachedFriends = [];
+                setLocalFriendsList([]);
+                return cachedFriends;
               }
-            }
-            if (friendIds.length > 0) {
-              let profRes = await sb.from('public_profiles')
-                .select('id, username, anatomy_level, avatar_type, avatar_value, bio')
-                .in('id', friendIds);
-              if (profRes.error || !Array.isArray(profRes.data) || profRes.data.length === 0) {
-                const profRes2 = await sb.from('profiles')
+              let profRes = await sb.rpc('get_public_profiles_by_ids', { p_ids: friendIds });
+              if (profRes.error || !Array.isArray(profRes.data)) {
+                profRes = await sb.from('public_profiles')
                   .select('id, username, anatomy_level, avatar_type, avatar_value, bio')
                   .in('id', friendIds);
-                if (!profRes2.error && Array.isArray(profRes2.data) && profRes2.data.length > 0) {
-                  profRes = profRes2;
-                }
               }
               if (!profRes.error && Array.isArray(profRes.data)) {
                 cachedFriends = profRes.data.map((p) => ({
@@ -15818,12 +15953,11 @@ grant execute on function public.admin_list_users() to authenticated;`;
                   bio: p.bio || ''
                 }));
                 setLocalFriendsList(cachedFriends);
+                if (typeof mergeAndPersistAchStats === 'function' && cachedFriends.length > 0) {
+                  mergeAndPersistAchStats({ bestFriendsCount: cachedFriends.length }, true);
+                }
                 return cachedFriends;
               }
-            } else if (!resFriends.error) {
-              cachedFriends = [];
-              setLocalFriendsList([]);
-              return cachedFriends;
             }
           } catch (e) {}
           cachedFriends = localList;
@@ -15850,21 +15984,21 @@ grant execute on function public.admin_list_users() to authenticated;`;
             });
           }
           setLocalFriendsList(cachedFriends);
+          if (typeof setLocalFollowing === 'function') {
+            setLocalFollowing(fid, !exists);
+          }
+          if (!exists && typeof mergeAndPersistAchStats === 'function') {
+            mergeAndPersistAchStats({ bestFriendsCount: cachedFriends.length }, true);
+          }
 
           if (typeof getSupabaseClient === 'function' && me !== 'guest') {
             const sb = await getSupabaseClient();
             if (sb) {
               try {
                 if (!exists) {
-                  const ins = await sb.from('user_friends').insert({ user_id: me, friend_id: fid });
-                  if (ins && ins.error) {
-                    await sb.from('user_follows').insert({ follower_id: me, following_id: fid }).catch(() => {});
-                  }
+                  await sb.from('user_follows').insert({ follower_id: me, following_id: fid }).catch(() => {});
                 } else {
-                  const del = await sb.from('user_friends').delete().eq('user_id', me).eq('friend_id', fid);
-                  if (del && del.error) {
-                    await sb.from('user_follows').delete().eq('follower_id', me).eq('following_id', fid).catch(() => {});
-                  }
+                  await sb.from('user_follows').delete().eq('follower_id', me).eq('following_id', fid).catch(() => {});
                 }
               } catch (e) {}
             }
@@ -15898,8 +16032,14 @@ grant execute on function public.admin_list_users() to authenticated;`;
             }
             const info = document.createElement('div');
             info.className = 'flex-1 min-w-0 cursor-pointer';
-            info.innerHTML = '<div class="text-sm font-extrabold truncate">@' + String(f.username || 'usuario').replace(/</g, '&lt;') + '</div>'
-              + '<div class="text-[11px] opacity-70">' + tV15('friendsLevel', { n: Number(f.anatomy_level) || 5 }) + '</div>';
+            const handleDiv = document.createElement('div');
+            handleDiv.className = 'text-sm font-extrabold truncate';
+            handleDiv.textContent = '@' + String(f.username || 'usuario');
+            const lvlDiv = document.createElement('div');
+            lvlDiv.className = 'text-[11px] opacity-70';
+            lvlDiv.textContent = tV15('friendsLevel', { n: Number(f.anatomy_level) || 5 });
+            info.appendChild(handleDiv);
+            info.appendChild(lvlDiv);
             info.addEventListener('click', () => {
               closeFriendsModal();
               if (typeof openUserProfileModal === 'function') openUserProfileModal(f);
@@ -15976,8 +16116,14 @@ grant execute on function public.admin_list_users() to authenticated;`;
             }
             const info = document.createElement('div');
             info.className = 'flex-1 min-w-0 cursor-pointer';
-            info.innerHTML = '<div class="text-sm font-extrabold truncate">@' + String(u.username || 'usuario').replace(/</g, '&lt;') + '</div>'
-              + '<div class="text-[11px] opacity-70">' + tV15('friendsLevel', { n: Number(u.anatomy_level) || 5 }) + '</div>';
+            const handleDiv = document.createElement('div');
+            handleDiv.className = 'text-sm font-extrabold truncate';
+            handleDiv.textContent = '@' + String(u.username || 'usuario');
+            const lvlDiv = document.createElement('div');
+            lvlDiv.className = 'text-[11px] opacity-70';
+            lvlDiv.textContent = tV15('friendsLevel', { n: Number(u.anatomy_level) || 5 });
+            info.appendChild(handleDiv);
+            info.appendChild(lvlDiv);
             info.addEventListener('click', () => {
               closeFriendsModal();
               if (typeof openUserProfileModal === 'function') openUserProfileModal(u);
@@ -16131,6 +16277,25 @@ grant execute on function public.admin_list_users() to authenticated;`;
           return base;
         }
 
+        let remoteAchievementDefsMap = null;
+        async function ensureRemoteAchievementDefs() {
+          if (remoteAchievementDefsMap) return remoteAchievementDefsMap;
+          try {
+            const sb = (typeof getSupabaseClient === 'function') ? await getSupabaseClient() : null;
+            if (!sb) return null;
+            const { data, error } = await sb.from('achievement_definitions').select('*').order('sort_order', { ascending: true });
+            if (!error && Array.isArray(data) && data.length > 0) {
+              const map = {};
+              data.forEach((row) => {
+                if (row && row.id) map[row.id] = row;
+              });
+              remoteAchievementDefsMap = map;
+              return map;
+            }
+          } catch (e) {}
+          return null;
+        }
+
         let achSyncTimer = null;
         function saveAchStats(stats, syncCloud) {
           try {
@@ -16141,8 +16306,21 @@ grant execute on function public.admin_list_users() to authenticated;`;
             achSyncTimer = setTimeout(async () => {
               try {
                 const sb = (typeof getSupabaseClient === 'function') ? await getSupabaseClient() : null;
-                if (sb && typeof currentUserProfile !== 'undefined' && currentUserProfile && currentUserProfile.userId) {
+                const uid = (typeof currentUserProfile !== 'undefined' && currentUserProfile && currentUserProfile.userId) ? currentUserProfile.userId : null;
+                if (sb && uid && uid !== 'guest') {
                   await sb.auth.updateUser({ data: { achievement_stats: stats } }).catch(() => {});
+                  await sb.from('user_achievements').upsert({
+                    user_id: uid,
+                    total_lessons: Math.max(0, Number(stats.totalLessons) || 0),
+                    best_streak: Math.max(0, Number(stats.bestStreak) || 0),
+                    perfect_rounds: Math.max(0, Number(stats.perfectRounds) || 0),
+                    best_level: Math.max(1, Number(stats.bestLevel) || 1),
+                    time_attack_rounds: Math.max(0, Number(stats.timeAttackRounds) || 0),
+                    best_flash_level: Math.max(1, Number(stats.bestFlashLevel) || 1),
+                    mastered_categories: Array.isArray(stats.masteredCategories) ? stats.masteredCategories : [],
+                    best_friends_count: Math.max(0, Number(stats.bestFriendsCount) || 0),
+                    updated_at: new Date().toISOString()
+                  }, { onConflict: 'user_id' }).catch(() => {});
                 }
               } catch (e) {}
             }, 900);
@@ -16330,9 +16508,16 @@ grant execute on function public.admin_list_users() to authenticated;`;
           ];
 
           return defs.map((d) => {
-            const state = resolveAchievementTier(d.value, d.tiers);
+            const rem = remoteAchievementDefsMap && remoteAchievementDefsMap[d.id];
+            const tiers = rem ? {
+              bronze: Number(rem.bronze_target) || d.tiers.bronze,
+              silver: Number(rem.silver_target) || d.tiers.silver,
+              gold: Number(rem.gold_target) || d.tiers.gold
+            } : d.tiers;
+            const customIconUrl = rem && rem.icon_url ? rem.icon_url : null;
+            const state = resolveAchievementTier(d.value, tiers);
             const pct = Math.min(100, Math.round((Math.min(d.value, state.nextTarget) / state.nextTarget) * 100));
-            return Object.assign({}, d, state, {
+            return Object.assign({}, d, { tiers, customIconUrl }, state, {
               unlocked: state.unlockedTiers > 0,
               pct
             });
@@ -16356,7 +16541,7 @@ grant execute on function public.admin_list_users() to authenticated;`;
             const card = document.createElement('div');
             card.className = 'achievement-card tier-' + a.tier;
             const svgMarkup = ACHIEVEMENT_BADGE_SVGS[a.id] || '';
-            const imgUrl = ACHIEVEMENT_STORAGE_BASE + a.imgFile;
+            const imgUrl = a.customIconUrl || (ACHIEVEMENT_STORAGE_BASE + a.imgFile);
             const bDone = a.value >= a.tiers.bronze;
             const sDone = a.value >= a.tiers.silver;
             const gDone = a.value >= a.tiers.gold;
@@ -16396,6 +16581,13 @@ grant execute on function public.admin_list_users() to authenticated;`;
           }
           if (typeof closeUserProfileModal === 'function') closeUserProfileModal();
           renderAchievementsModal();
+          if (!remoteAchievementDefsMap) {
+            ensureRemoteAchievementDefs().then((loaded) => {
+              if (loaded && achievementsModal && achievementsModal.classList.contains('visible')) {
+                renderAchievementsModal();
+              }
+            });
+          }
           if (achievementsModal) {
             achievementsModal.classList.add('visible');
             achievementsModal.setAttribute('aria-hidden', 'false');
