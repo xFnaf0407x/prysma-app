@@ -3108,7 +3108,7 @@
       transition: width 0.4s ease;
     }
 
-    /* Pure-CSS Offline Blocker (works 100% offline even when Tailwind CDN fails) */
+    /* Pure-CSS Offline Blocker con el fondo y aura roja oficial de Prysma */
     #offlineOverlay {
       position: fixed;
       top: 0; left: 0; right: 0; bottom: 0;
@@ -3117,71 +3117,153 @@
       align-items: center;
       justify-content: center;
       padding: 24px;
+      overflow: hidden;
       font-family: 'Saira', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: radial-gradient(circle at 20% 20%, rgba(220, 38, 38, 0.28), transparent 55%),
-                  radial-gradient(circle at 80% 80%, rgba(59, 130, 246, 0.28), transparent 55%),
-                  rgba(248, 250, 252, 0.88);
-      backdrop-filter: blur(24px);
-      -webkit-backdrop-filter: blur(24px);
+      background-color: #ffffff;
+      color: #0f172a;
     }
     html.dark #offlineOverlay {
-      background: radial-gradient(circle at 20% 20%, rgba(220, 38, 38, 0.34), transparent 55%),
-                  radial-gradient(circle at 80% 80%, rgba(59, 130, 246, 0.3), transparent 55%),
-                  rgba(9, 9, 14, 0.92);
+      background-color: #000000;
+      color: #f8fafc;
     }
     #offlineOverlay.hidden { display: none !important; }
+    .offline-red-aura {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 85% 48% at 50% 100%, rgba(220, 38, 38, 0.55) 0%, rgba(239, 68, 68, 0.30) 38%, rgba(254, 202, 202, 0.08) 70%, rgba(255, 255, 255, 0) 100%),
+        radial-gradient(ellipse 55% 38% at 18% 100%, rgba(244, 63, 94, 0.36) 0%, rgba(253, 164, 175, 0.12) 52%, rgba(255, 255, 255, 0) 85%),
+        radial-gradient(ellipse 55% 38% at 82% 100%, rgba(234, 88, 12, 0.28) 0%, rgba(252, 165, 165, 0.10) 52%, rgba(255, 255, 255, 0) 85%),
+        linear-gradient(to top, rgba(239, 68, 68, 0.36) 0%, rgba(248, 113, 113, 0.16) 26%, rgba(255, 255, 255, 0) 58%);
+      transform-origin: 50% 100%;
+      animation: redGlowPulse 6.4s ease-in-out infinite;
+      pointer-events: none;
+    }
+    html.dark .offline-red-aura {
+      background:
+        radial-gradient(ellipse 85% 48% at 50% 100%, rgba(220, 38, 38, 0.62) 0%, rgba(239, 68, 68, 0.34) 38%, rgba(127, 29, 29, 0.10) 70%, rgba(0, 0, 0, 0) 100%),
+        radial-gradient(ellipse 55% 38% at 18% 100%, rgba(244, 63, 94, 0.38) 0%, rgba(159, 18, 57, 0.14) 52%, rgba(0, 0, 0, 0) 85%),
+        radial-gradient(ellipse 55% 38% at 82% 100%, rgba(234, 88, 12, 0.30) 0%, rgba(154, 52, 18, 0.12) 52%, rgba(0, 0, 0, 0) 85%),
+        linear-gradient(to top, rgba(239, 68, 68, 0.38) 0%, rgba(220, 38, 38, 0.18) 26%, rgba(0, 0, 0, 0) 58%);
+    }
     .offline-pure-card {
+      position: relative;
+      z-index: 2;
       width: 100%;
       max-width: 360px;
-      padding: 28px 24px;
-      border-radius: 26px;
+      padding: 30px 24px 26px;
+      border-radius: 28px;
       text-align: center;
-      background: rgba(255, 255, 255, 0.92);
-      border: 1px solid rgba(15, 23, 42, 0.12);
-      box-shadow: 0 24px 60px -12px rgba(15, 23, 42, 0.3);
+      background: rgba(255, 255, 255, 0.88);
+      border: 1.5px solid rgba(220, 38, 38, 0.22);
+      box-shadow: 0 24px 60px -12px rgba(220, 38, 38, 0.22), 0 12px 32px -12px rgba(15, 23, 42, 0.2);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       color: #0f172a;
     }
     html.dark .offline-pure-card {
-      background: rgba(15, 23, 42, 0.92);
-      border-color: rgba(255, 255, 255, 0.16);
+      background: rgba(12, 14, 22, 0.88);
+      border-color: rgba(239, 68, 68, 0.28);
+      box-shadow: 0 24px 60px -12px rgba(220, 38, 38, 0.34), 0 12px 32px -12px rgba(0, 0, 0, 0.75);
       color: #f8fafc;
     }
-    .offline-pure-icon {
-      width: 64px;
-      height: 64px;
-      margin: 0 auto 16px;
-      border-radius: 18px;
-      background: rgba(239, 68, 68, 0.15);
-      color: #ef4444;
+    .offline-logo-wrap {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 14px;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 2px solid rgba(239, 68, 68, 0.35);
+      box-shadow: 0 8px 24px rgba(220, 38, 38, 0.28);
+      background: #070c14;
       display: flex;
       align-items: center;
       justify-content: center;
     }
+    .offline-logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .offline-pure-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      background: rgba(239, 68, 68, 0.14);
+      color: #ef4444;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
     .offline-pure-title {
-      font-size: 20px;
+      font-size: 21px;
       font-weight: 800;
       margin: 0 0 8px;
     }
     .offline-pure-sub {
-      font-size: 14px;
-      opacity: 0.78;
-      line-height: 1.45;
-      margin: 0 0 20px;
+      font-size: 13.5px;
+      opacity: 0.82;
+      line-height: 1.5;
+      margin: 0 0 22px;
     }
     .offline-pure-btn {
       width: 100%;
       padding: 13px 20px;
       border-radius: 9999px;
       border: none;
-      background: linear-gradient(135deg, #0a0a0a 0%, #262626 100%);
+      background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
       color: #ffffff;
       font-size: 14px;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
     }
     html.dark .offline-pure-btn {
-      background: linear-gradient(135deg, #ffffff 0%, #e2e8f0 100%);
-      color: #0a0a0a;
+      background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+      color: #ffffff;
+    }
+
+    /* Botoncito compacto de prueba de notificación en Main Menu */
+    .test-notif-mini-btn {
+      --kc-h1: 2px !important;
+      --kc-h2: 4px !important;
+      --kc-press: 3px !important;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 18px;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      background: rgba(255, 255, 255, 0.86);
+      color: #334155;
+      cursor: pointer;
+    }
+    html.dark .test-notif-mini-btn {
+      background: rgba(15, 23, 42, 0.86);
+      color: #e2e8f0;
+    }
+    .test-notif-mini-btn.hidden {
+      display: none !important;
+    }
+
+    /* Tarjeta destacada de Nivel de Contrarreloj (reinicio cada 24h) */
+    .ta-level-hero-box {
+      border-radius: 20px;
+      padding: 16px;
+      background: linear-gradient(135deg, rgba(249, 115, 22, 0.14) 0%, rgba(220, 38, 38, 0.12) 100%);
+      border: 1.5px solid rgba(249, 115, 22, 0.38);
+      text-align: center;
+    }
+    html.dark .ta-level-hero-box {
+      background: linear-gradient(135deg, rgba(249, 115, 22, 0.2) 0%, rgba(220, 38, 38, 0.16) 100%);
+      border-color: rgba(251, 146, 60, 0.45);
     }
 
     /* === V9: Full-Bleed Darker Timeline, Progreso Label, Colored Activity Detail Pill, Square 4-Area Cards === */
@@ -5127,6 +5209,15 @@
           <span class="lesson-card-title">Comenzar lección</span>
         </button>
 
+        <button
+          id="testNotifMainMenuBtn"
+          type="button"
+          class="test-notif-mini-btn"
+        >
+          <span>🔔</span>
+          <span id="testNotifMainMenuLabel">notificacion test</span>
+        </button>
+
         <!-- Selector de 4 modos integrado directo en el Menú Principal (sin pantalla superpuesta) -->
         <div id="mainMenuModesPanel" class="main-menu-modes-panel hidden text-center">
           <div class="lesson-modes-grid text-left">
@@ -5319,7 +5410,7 @@
             </button>
             <button id="quizRetryBtn" type="button" class="quiz-primary-btn">Practicar otra ronda</button>
             <button id="quizBackSetupBtn" type="button" class="w-full py-3.5 rounded-2xl font-bold text-sm border border-slate-300 dark:border-white/15 active:scale-95 transition-transform">
-              Cambiar categoría o nivel
+              Volver al menú
             </button>
           </div>
         </div>
@@ -6044,6 +6135,60 @@
     </div>
   </div>
 
+  <!-- Menú previo informativo para Lección Flash y Modo Contrarreloj -->
+  <div id="modeBriefingModal" class="prysma-modal-overlay" aria-hidden="true">
+    <div class="prysma-modal-card max-w-md w-full text-left">
+      <div class="flex items-center gap-3 mb-4">
+        <div id="modeBriefingIconWrap" class="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 bg-amber-500/15 text-amber-500"></div>
+        <div class="min-w-0 flex-1">
+          <h3 id="modeBriefingTitle" class="text-xl font-extrabold leading-tight">Modo especial</h3>
+          <p id="modeBriefingTagline" class="text-xs opacity-70 mt-0.5"></p>
+        </div>
+      </div>
+
+      <!-- Bloque exclusivo de Modo Contrarreloj: Nivel actual + Reinicio cada 24 horas -->
+      <div id="modeBriefingTaBox" class="ta-level-hero-box mb-4 hidden">
+        <div class="text-[11px] font-extrabold uppercase tracking-widest text-orange-600 dark:text-orange-300">
+          Nivel actual de Contrarreloj
+        </div>
+        <div id="modeBriefingTaLevelNumber" class="text-3xl font-black text-slate-900 dark:text-white mt-1 leading-none">
+          Nivel 1
+        </div>
+        <div id="modeBriefingTaGoalPill" class="inline-flex items-center gap-1.5 mt-2.5 px-3 py-1 rounded-full text-xs font-extrabold bg-orange-500/20 text-orange-700 dark:text-orange-200">
+          ⏱ 60s · Meta: 5 aciertos para subir
+        </div>
+        <p id="modeBriefingTaResetText" class="text-[11px] font-bold opacity-80 mt-2.5 leading-snug">
+          🔄 El nivel se reinicia al Nivel 1 cada 24 horas
+        </p>
+      </div>
+
+      <!-- Bloque exclusivo de Lección Flash -->
+      <div id="modeBriefingFlashBox" class="hidden mb-4 p-3.5 rounded-2xl border border-cyan-500/35 bg-cyan-500/10 text-center">
+        <div id="modeBriefingFlashRemaining" class="text-sm font-extrabold text-cyan-700 dark:text-cyan-300">
+          3 / 3 disponibles esta semana
+        </div>
+        <div id="modeBriefingFlashRank" class="text-xs font-bold opacity-80 mt-1">
+          ⚡ Rango Flash actual: Nivel 1 / 4
+        </div>
+      </div>
+
+      <!-- Resumen de en qué consiste el modo -->
+      <div class="p-3.5 rounded-2xl bg-slate-100/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 mb-5 space-y-2">
+        <p id="modeBriefingSummary" class="text-xs sm:text-sm leading-relaxed opacity-90"></p>
+        <ul id="modeBriefingBullets" class="text-xs opacity-80 space-y-1.5 pl-1"></ul>
+      </div>
+
+      <div class="space-y-2.5">
+        <button id="modeBriefingStartBtn" type="button" class="quiz-primary-btn w-full">
+          Comenzar
+        </button>
+        <button id="modeBriefingBackBtn" type="button" class="w-full py-3 rounded-2xl font-bold text-sm border border-slate-300 dark:border-white/15 active:scale-95 transition-transform">
+          Volver
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Vista Panel de Administrador (Solo Lectura) -->
   <section
     id="adminPanelView"
@@ -6203,11 +6348,15 @@
     <div id="hardQuestionPill" class="hard-question-pill">🔥 ¡Pregunta difícil!</div>
   </div>
 
-  <!-- Bloqueo de pantalla sin conexión a internet (CSS puro, sin depender de CDN) -->
+  <!-- Bloqueo de pantalla sin conexión a internet (Fondo Prysma con aura roja, CSS puro sin CDN) -->
   <div id="offlineOverlay" class="hidden" role="alertdialog" aria-modal="true" aria-labelledby="offlineTitle">
+    <div class="offline-red-aura" aria-hidden="true"></div>
     <div class="offline-pure-card">
-      <div class="offline-pure-icon">
-        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+      <div class="offline-logo-wrap">
+        <img id="offlinePrysmaLogo" src="logo.jpg" alt="Prysma" onerror="this.style.display='none'" />
+      </div>
+      <div class="offline-pure-badge">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
           <line x1="1" y1="1" x2="23" y2="23"></line>
           <path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"></path>
           <path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"></path>
@@ -6216,9 +6365,10 @@
           <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
           <line x1="12" y1="20" x2="12.01" y2="20"></line>
         </svg>
+        <span>Sin Wi-Fi / Datos</span>
       </div>
-      <h2 id="offlineTitle" class="offline-pure-title">Sin conexión a internet</h2>
-      <p id="offlineSub" class="offline-pure-sub">No hay conexión a internet en este momento y es necesaria para usar la aplicación.</p>
+      <h2 id="offlineTitle" class="offline-pure-title">No hay conexión a internet</h2>
+      <p id="offlineSub" class="offline-pure-sub">No hay conexión a internet en este momento y así no se puede usar la app. Conéctate a una red Wi-Fi o datos móviles para continuar.</p>
       <button id="offlineRetryBtn" type="button" class="offline-pure-btn">
         Reintentar conexión
       </button>
@@ -6227,6 +6377,11 @@
   <script>
     (function () {
       var el = document.getElementById('offlineOverlay');
+      var logoSrcEl = document.querySelector('#menuDrawerBtn img');
+      var offLogo = document.getElementById('offlinePrysmaLogo');
+      if (offLogo && logoSrcEl && logoSrcEl.getAttribute('src')) {
+        offLogo.src = logoSrcEl.getAttribute('src');
+      }
       if (el && typeof navigator !== 'undefined' && navigator.onLine === false) {
         el.classList.remove('hidden');
       }
@@ -11630,6 +11785,9 @@
         if (meta.flash_level && Number(meta.flash_level) >= 1 && Number(meta.flash_level) <= 4) {
           currentFlashLevel = Math.max(currentFlashLevel, Number(meta.flash_level));
         }
+        if (meta.time_attack_daily && typeof meta.time_attack_daily === 'object' && typeof hydrateTimeAttackDaily === 'function') {
+          hydrateTimeAttackDaily(meta.time_attack_daily);
+        }
         if (meta.knowledge_progress && typeof meta.knowledge_progress === 'object' && Array.isArray(meta.knowledge_progress.history)) {
           if (meta.knowledge_progress.history.length > knowledgeProgress.history.length) {
             knowledgeProgress = {
@@ -12240,11 +12398,16 @@
           }
         }
 
+        let taLevelBadge = '';
+        if (quizState.mode === 'time_attack' && typeof handleTimeAttackRoundCompleted === 'function') {
+          taLevelBadge = handleTimeAttackRoundCompleted(quizState.correctCount) || '';
+        }
+
         quizSummaryTitle.textContent = pct >= 80 ? t('summaryGreat') : pct >= 50 ? t('summaryGood') : t('summaryKeepGoing');
         const baseSub = quizState.selectedSystem === 'all'
           ? t('summaryMixed')
           : t('summarySystemDone', { name: getSystemMeta(quizState.selectedSystem).name });
-        quizSummarySub.textContent = baseSub + deltaBadge;
+        quizSummarySub.textContent = baseSub + deltaBadge + taLevelBadge;
         sumCorrectVal.textContent = quizState.correctCount + '/' + total;
         sumAccuracyVal.textContent = pct + '%';
         sumStreakVal.textContent = String(quizState.maxStreak);
@@ -12384,13 +12547,243 @@
         if (e.target === lessonModesModal) closeLessonModesModal();
       });
 
-      async function launchSpecialMode(mode) {
-        closeLessonModesModal();
-        if (mode === 'main_route') {
-          stopTimeAttackTimer();
-          openLessonSetup();
+      // =========================================================================
+      // NIVEL DIARIO DE MODO CONTRARRELOJ (REINICIO CADA 24 HORAS) + MENÚ PREVIO
+      // =========================================================================
+      const TIME_ATTACK_RESET_MS = 24 * 60 * 60 * 1000;
+      let timeAttackDaily = { level: 1, resetAt: null };
+
+      function getTimeAttackStorageKey() {
+        return 'prysma_ta_daily_v1_' + (currentUserProfile.userId || 'guest');
+      }
+
+      function reconcileTimeAttackDaily(raw) {
+        const now = Date.now();
+        let lvl = Math.max(1, Number(raw && raw.level) || 1);
+        let resetAt = raw && raw.resetAt ? Number(raw.resetAt) : null;
+        if (resetAt && !isNaN(resetAt) && now >= resetAt) {
+          lvl = 1;
+          resetAt = null;
+        }
+        return { level: lvl, resetAt: resetAt && !isNaN(resetAt) ? resetAt : null };
+      }
+
+      function loadTimeAttackDaily() {
+        try {
+          const raw = localStorage.getItem(getTimeAttackStorageKey());
+          if (raw) {
+            timeAttackDaily = reconcileTimeAttackDaily(JSON.parse(raw));
+            return timeAttackDaily;
+          }
+        } catch (e) {}
+        timeAttackDaily = reconcileTimeAttackDaily(timeAttackDaily);
+        return timeAttackDaily;
+      }
+
+      async function saveTimeAttackDaily(syncCloud) {
+        timeAttackDaily = reconcileTimeAttackDaily(timeAttackDaily);
+        try {
+          localStorage.setItem(getTimeAttackStorageKey(), JSON.stringify(timeAttackDaily));
+        } catch (e) {}
+        if (syncCloud) {
+          const sb = await getSupabaseClient();
+          if (sb) {
+            sb.auth.updateUser({ data: { time_attack_daily: timeAttackDaily } }).catch(() => {});
+          }
+        }
+      }
+
+      function hydrateTimeAttackDaily(cloudObj) {
+        const local = loadTimeAttackDaily();
+        const cloud = reconcileTimeAttackDaily(cloudObj || {});
+        if (cloud.resetAt && (!local.resetAt || cloud.level > local.level)) {
+          timeAttackDaily = cloud;
+        } else {
+          timeAttackDaily = local;
+        }
+        saveTimeAttackDaily(false);
+      }
+      loadTimeAttackDaily();
+
+      function getTimeAttackConfigForLevel(lvl) {
+        const l = Math.max(1, Number(lvl) || 1);
+        const seconds = Math.max(35, 65 - l * 5); // Nivel 1: 60s, Nivel 2: 55s, Nivel 3: 50s...
+        const goal = Math.min(12, 4 + l);         // Nivel 1: 5 aciertos, Nivel 2: 6 aciertos...
+        return { level: l, seconds, goal };
+      }
+
+      function formatRemaining24hText(resetAt) {
+        if (!resetAt) return '🔄 El nivel se reinicia al Nivel 1 cada 24 horas';
+        const rem = Math.max(0, resetAt - Date.now());
+        if (rem <= 0) return '🔄 El nivel se reinicia al Nivel 1 cada 24 horas';
+        const totalMin = Math.ceil(rem / 60000);
+        const h = Math.floor(totalMin / 60);
+        const m = totalMin % 60;
+        return '🔄 Se reinicia al Nivel 1 en ' + h + 'h ' + String(m).padStart(2, '0') + 'm (ciclo de 24h)';
+      }
+
+      function handleTimeAttackRoundCompleted(correctCount) {
+        loadTimeAttackDaily();
+        const cfg = getTimeAttackConfigForLevel(timeAttackDaily.level);
+        if (!timeAttackDaily.resetAt) {
+          timeAttackDaily.resetAt = Date.now() + TIME_ATTACK_RESET_MS;
+        }
+        if (Number(correctCount) >= cfg.goal) {
+          timeAttackDaily.level += 1;
+          saveTimeAttackDaily(true);
+          showToast('⏱ ¡Subiste al Nivel ' + timeAttackDaily.level + ' de Contrarreloj!');
+          return ' · ⏱ Nivel ' + timeAttackDaily.level;
+        }
+        saveTimeAttackDaily(true);
+        return ' · ⏱ Nivel ' + timeAttackDaily.level + ' (' + correctCount + '/' + cfg.goal + ')';
+      }
+
+      const modeBriefingModal = document.getElementById('modeBriefingModal');
+      const modeBriefingIconWrap = document.getElementById('modeBriefingIconWrap');
+      const modeBriefingTitle = document.getElementById('modeBriefingTitle');
+      const modeBriefingTagline = document.getElementById('modeBriefingTagline');
+      const modeBriefingTaBox = document.getElementById('modeBriefingTaBox');
+      const modeBriefingTaLevelNumber = document.getElementById('modeBriefingTaLevelNumber');
+      const modeBriefingTaGoalPill = document.getElementById('modeBriefingTaGoalPill');
+      const modeBriefingTaResetText = document.getElementById('modeBriefingTaResetText');
+      const modeBriefingFlashBox = document.getElementById('modeBriefingFlashBox');
+      const modeBriefingFlashRemaining = document.getElementById('modeBriefingFlashRemaining');
+      const modeBriefingFlashRank = document.getElementById('modeBriefingFlashRank');
+      const modeBriefingSummary = document.getElementById('modeBriefingSummary');
+      const modeBriefingBullets = document.getElementById('modeBriefingBullets');
+      const modeBriefingStartBtn = document.getElementById('modeBriefingStartBtn');
+      const modeBriefingBackBtn = document.getElementById('modeBriefingBackBtn');
+      let pendingBriefingMode = null;
+      let briefingCountdownInterval = null;
+
+      function closeModeBriefingModal(returnToModes) {
+        if (briefingCountdownInterval) {
+          clearInterval(briefingCountdownInterval);
+          briefingCountdownInterval = null;
+        }
+        if (modeBriefingModal) {
+          modeBriefingModal.classList.remove('visible');
+          modeBriefingModal.setAttribute('aria-hidden', 'true');
+        }
+        if (returnToModes && typeof showInlineLessonModes === 'function' && quizView && quizView.classList.contains('hidden')) {
+          showInlineLessonModes();
+        }
+      }
+      window.prysmaCloseModeBriefingModal = closeModeBriefingModal;
+
+      function openModeBriefingModal(mode) {
+        if (!modeBriefingModal) {
+          executeModeLaunch(mode);
           return;
         }
+        pendingBriefingMode = mode;
+        if (lessonSetupView) lessonSetupView.classList.add('hidden');
+        if (briefingCountdownInterval) {
+          clearInterval(briefingCountdownInterval);
+          briefingCountdownInterval = null;
+        }
+
+        if (mode === 'time_attack') {
+          loadTimeAttackDaily();
+          const cfg = getTimeAttackConfigForLevel(timeAttackDaily.level);
+          if (modeBriefingIconWrap) {
+            modeBriefingIconWrap.className = 'w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 bg-orange-500/15 text-orange-500';
+            modeBriefingIconWrap.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"></circle><polyline points="12 9 12 13 15 15"></polyline><path d="M10 2h4"></path></svg>';
+          }
+          if (modeBriefingTitle) modeBriefingTitle.textContent = t('modeTimerTitle');
+          if (modeBriefingTagline) modeBriefingTagline.textContent = 'Velocidad, precisión clínica y progresión diaria';
+          if (modeBriefingTaBox) modeBriefingTaBox.classList.remove('hidden');
+          if (modeBriefingFlashBox) modeBriefingFlashBox.classList.add('hidden');
+          if (modeBriefingTaLevelNumber) modeBriefingTaLevelNumber.textContent = 'Nivel ' + cfg.level;
+          if (modeBriefingTaGoalPill) {
+            modeBriefingTaGoalPill.textContent = '⏱ ' + cfg.seconds + 's · Meta: ' + cfg.goal + ' aciertos para subir a Nivel ' + (cfg.level + 1);
+          }
+          if (modeBriefingTaResetText) {
+            modeBriefingTaResetText.textContent = formatRemaining24hText(timeAttackDaily.resetAt);
+          }
+          briefingCountdownInterval = setInterval(() => {
+            loadTimeAttackDaily();
+            const liveCfg = getTimeAttackConfigForLevel(timeAttackDaily.level);
+            if (modeBriefingTaLevelNumber) modeBriefingTaLevelNumber.textContent = 'Nivel ' + liveCfg.level;
+            if (modeBriefingTaResetText) modeBriefingTaResetText.textContent = formatRemaining24hText(timeAttackDaily.resetAt);
+          }, 15000);
+
+          if (modeBriefingSummary) {
+            modeBriefingSummary.textContent = 'Pon a prueba tus reflejos respondiendo preguntas adaptadas a tu perfil antes de que se agote el cronómetro.';
+          }
+          if (modeBriefingBullets) {
+            modeBriefingBullets.innerHTML =
+              '<li>• Tienes <strong>' + cfg.seconds + ' segundos</strong> en este nivel para sumar el máximo de aciertos.</li>' +
+              '<li>• Consigue <strong>' + cfg.goal + ' o más aciertos</strong> para desbloquear el Nivel ' + (cfg.level + 1) + '.</li>' +
+              '<li>• Tu progreso de niveles en Contrarreloj se reinicia al <strong>Nivel 1 cada 24 horas</strong>.</li>';
+          }
+          if (modeBriefingStartBtn) {
+            modeBriefingStartBtn.disabled = false;
+            modeBriefingStartBtn.textContent = 'Comenzar Nivel ' + cfg.level;
+          }
+        } else if (mode === 'flash_lesson') {
+          const rem = getFlashWeeklyRemaining();
+          if (modeBriefingIconWrap) {
+            modeBriefingIconWrap.className = 'w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 bg-cyan-500/15 text-cyan-500';
+            modeBriefingIconWrap.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"></path></svg>';
+          }
+          if (modeBriefingTitle) modeBriefingTitle.textContent = t('modeFlashTitle');
+          if (modeBriefingTagline) modeBriefingTagline.textContent = 'Repaso ágil adaptado a tus puntos débiles';
+          if (modeBriefingTaBox) modeBriefingTaBox.classList.add('hidden');
+          if (modeBriefingFlashBox) modeBriefingFlashBox.classList.remove('hidden');
+          if (modeBriefingFlashRemaining) {
+            modeBriefingFlashRemaining.textContent = rem > 0
+              ? (rem + ' / ' + FLASH_WEEKLY_MAX + ' lecciones disponibles esta semana')
+              : ('0 / ' + FLASH_WEEKLY_MAX + ' disponibles (límite semanal alcanzado)');
+          }
+          if (modeBriefingFlashRank) {
+            modeBriefingFlashRank.textContent = '⚡ Rango Flash actual: Nivel ' + currentFlashLevel + ' / 4';
+          }
+          if (modeBriefingSummary) {
+            modeBriefingSummary.textContent = 'Una cápsula corta de 3 a 5 preguntas seleccionadas por tu algoritmo inteligente, sin presión de cronómetro.';
+          }
+          if (modeBriefingBullets) {
+            modeBriefingBullets.innerHTML =
+              '<li>• Ideal para mantener tu <strong>racha diaria</strong> en menos de 1 minuto.</li>' +
+              '<li>• Prioriza tus temas de interés y refuerza errores recientes.</li>' +
+              '<li>• Logra <strong>80% o más de precisión</strong> para subir tu Rango Flash.</li>';
+          }
+          if (modeBriefingStartBtn) {
+            modeBriefingStartBtn.disabled = rem <= 0;
+            modeBriefingStartBtn.textContent = rem > 0 ? 'Comenzar' : 'Sin intentos esta semana';
+          }
+        }
+
+        if (modeBriefingBackBtn) modeBriefingBackBtn.textContent = t('backBtn') || 'Volver';
+        modeBriefingModal.classList.add('visible');
+        modeBriefingModal.setAttribute('aria-hidden', 'false');
+      }
+
+      if (modeBriefingStartBtn) {
+        modeBriefingStartBtn.addEventListener('click', () => {
+          if (!pendingBriefingMode) return;
+          const targetMode = pendingBriefingMode;
+          playAutotuneTone(523.25, 659.25, 0.14, 0.36, 0);
+          closeModeBriefingModal(false);
+          executeModeLaunch(targetMode);
+        });
+      }
+      if (modeBriefingBackBtn) {
+        modeBriefingBackBtn.addEventListener('click', () => {
+          playAutotuneTone(440, 392, 0.12, 0.28, 0);
+          closeModeBriefingModal(true);
+        });
+      }
+      if (modeBriefingModal) {
+        modeBriefingModal.addEventListener('pointerdown', (e) => {
+          if (e.target === modeBriefingModal) closeModeBriefingModal(true);
+        });
+      }
+
+      async function executeModeLaunch(mode) {
+        closeLessonModesModal();
+        if (lessonSetupView) lessonSetupView.classList.add('hidden');
+
         if (mode === 'models_3d') {
           showToast(t('mode3dSoonToast'));
           return;
@@ -12403,10 +12796,21 @@
         quizState.selectedSystem = 'all';
         quizState.selectedDiff = 'all';
         quizState.mode = mode;
+
+        if (mode === 'main_route') {
+          stopTimeAttackTimer();
+          quizState.selectedCount = Math.min(10, all.length);
+          startQuizRound();
+          return;
+        }
+
         if (mode === 'flash_lesson') {
           if (getFlashWeeklyRemaining() <= 0) {
             showToast(t('flashWeeklyLimitToast', { max: FLASH_WEEKLY_MAX }));
             updateFlashModeCardSub();
+            return;
+          }
+          if (typeof window.prysmaCheckLivesBeforeStart === 'function' && !window.prysmaCheckLivesBeforeStart()) {
             return;
           }
           const wk = getFlashWeekKey();
@@ -12418,17 +12822,32 @@
           updateFlashModeCardSub();
           const randCount = Math.floor(Math.random() * 3) + 3; // 3 a 5 preguntas aleatorias, sin cronómetro
           quizState.selectedCount = Math.min(randCount, all.length);
-          startQuizRound();
           stopTimeAttackTimer();
-        } else {
+          startQuizRound();
+        } else if (mode === 'time_attack') {
+          if (typeof window.prysmaCheckLivesBeforeStart === 'function' && !window.prysmaCheckLivesBeforeStart()) {
+            return;
+          }
+          loadTimeAttackDaily();
+          if (!timeAttackDaily.resetAt) {
+            timeAttackDaily.resetAt = Date.now() + TIME_ATTACK_RESET_MS;
+            saveTimeAttackDaily(true);
+          }
+          const cfg = getTimeAttackConfigForLevel(timeAttackDaily.level);
           quizState.selectedCount = Math.min(20, all.length);
           startQuizRound();
-          if (mode === 'time_attack') {
-            startTimeAttackTimer(60);
-          } else {
-            stopTimeAttackTimer();
-          }
+          startTimeAttackTimer(cfg.seconds);
         }
+      }
+
+      async function launchSpecialMode(mode) {
+        closeLessonModesModal();
+        if (lessonSetupView) lessonSetupView.classList.add('hidden');
+        if (mode === 'flash_lesson' || mode === 'time_attack') {
+          openModeBriefingModal(mode);
+          return;
+        }
+        await executeModeLaunch(mode);
       }
 
       lessonModesModal.querySelectorAll('[data-lesson-mode]').forEach((btn) => {
@@ -12441,7 +12860,7 @@
       quizExitBtn.addEventListener('click', () => {
         stopTimeAttackTimer();
         quizView.classList.add('hidden');
-        lessonSetupView.classList.remove('hidden');
+        if (lessonSetupView) lessonSetupView.classList.add('hidden');
       });
 
       quizActionBtn.addEventListener('click', () => {
@@ -12558,16 +12977,18 @@
 
       quizRetryBtn.addEventListener('click', () => {
         if (quizState.mode === 'flash_lesson' || quizState.mode === 'time_attack') {
-          launchSpecialMode(quizState.mode);
+          quizView.classList.add('hidden');
+          if (lessonSetupView) lessonSetupView.classList.add('hidden');
+          openModeBriefingModal(quizState.mode);
         } else {
-          startQuizRound();
+          executeModeLaunch('main_route');
         }
       });
 
       quizBackSetupBtn.addEventListener('click', () => {
+        stopTimeAttackTimer();
         quizView.classList.add('hidden');
-        lessonSetupView.classList.remove('hidden');
-        renderLessonSetup();
+        if (lessonSetupView) lessonSetupView.classList.add('hidden');
       });
 
       window.addEventListener('prysma:questions-loaded', () => {
@@ -12898,7 +13319,7 @@
         if (sumCards[1]) sumCards[1].textContent = t('statAccuracy');
         if (sumCards[2]) sumCards[2].textContent = t('statMaxStreak');
         setText('#quizRetryBtn', t('retryRoundBtn'));
-        setText('#quizBackSetupBtn', t('changeCatBtn'));
+        setText('#quizBackSetupBtn', tV15('noLivesBtn') || 'Volver al menú');
 
         // Si el usuario está en medio de un quiz, retraducir la pregunta actual al nuevo idioma
         if (quizView && !quizView.classList.contains('hidden')) {
@@ -14096,8 +14517,8 @@ grant execute on function public.admin_list_users() to authenticated;`;
           doubtfulFeedback: 'Correcta, pero dudosa (>5s) · +0 pts en Conocimientos',
           heatmapTitle: 'Mapa de calor por categoría',
           heatmapLegend: '<60% zona roja · recomendación prioritaria',
-          offlineTitle: 'Sin conexión a internet',
-          offlineSub: 'No hay conexión a internet en este momento y es necesaria para usar la aplicación.',
+          offlineTitle: 'No hay conexión a internet',
+          offlineSub: 'No hay conexión a internet en este momento y así no se puede usar la app. Conéctate a Wi-Fi o datos móviles para continuar.',
           offlineRetry: 'Reintentar conexión',
           offlineStillDown: 'Seguimos sin conexión a internet.',
           t_locomotor_oseo: 'Esqueleto y Articulaciones',
@@ -14999,6 +15420,8 @@ grant execute on function public.admin_list_users() to authenticated;`;
 
       const mainMenuTopbar = document.querySelector('#mainMenuView .main-menu-topbar');
 
+      const testNotifMainMenuBtn = document.getElementById('testNotifMainMenuBtn');
+
       function showInlineLessonModes() {
         syncInlineModesLabels();
         if (profilePopover) {
@@ -15007,6 +15430,7 @@ grant execute on function public.admin_list_users() to authenticated;`;
         }
         if (mainMenuTopbar) mainMenuTopbar.classList.add('hidden');
         if (startLessonBtn) startLessonBtn.classList.add('hidden');
+        if (testNotifMainMenuBtn) testNotifMainMenuBtn.classList.add('hidden');
         if (mainMenuModesPanel) mainMenuModesPanel.classList.remove('hidden');
       }
 
@@ -15016,6 +15440,7 @@ grant execute on function public.admin_list_users() to authenticated;`;
           if (typeof playMenuOpenSound === 'function') playMenuOpenSound();
         }
         if (mainMenuModesPanel) mainMenuModesPanel.classList.add('hidden');
+        if (testNotifMainMenuBtn) testNotifMainMenuBtn.classList.remove('hidden');
         if (startLessonBtn) {
           startLessonBtn.classList.remove('hidden', 'is-breathing', 'is-bouncing', 'is-returning');
           void startLessonBtn.offsetWidth;
@@ -15040,10 +15465,9 @@ grant execute on function public.admin_list_users() to authenticated;`;
             playAutotuneTone(523.25, 659.25, 0.16, 0.36, 0);
             hideInlineLessonModes(false);
             if (mode === 'main_route') {
-              quizState.mode = 'main_route';
-              openLessonSetup();
+              executeModeLaunch('main_route');
             } else if (mode === 'time_attack' || mode === 'flash_lesson') {
-              launchSpecialMode(mode);
+              openModeBriefingModal(mode);
             } else if (mode === 'models_3d') {
               showToast(t('mode3dSoonToast'));
             }
@@ -15587,6 +16011,12 @@ grant execute on function public.admin_list_users() to authenticated;`;
         }
         if (legalModal && legalModal.classList.contains('visible')) {
           closeLegalModal();
+          try { history.pushState({ prysmaExitGuard: true }, '', location.href); } catch (e) {}
+          return;
+        }
+        const briefingEl = document.getElementById('modeBriefingModal');
+        if (briefingEl && briefingEl.classList.contains('visible')) {
+          if (typeof window.prysmaCloseModeBriefingModal === 'function') window.prysmaCloseModeBriefingModal(true);
           try { history.pushState({ prysmaExitGuard: true }, '', location.href); } catch (e) {}
           return;
         }
@@ -16710,10 +17140,49 @@ grant execute on function public.admin_list_users() to authenticated;`;
           return logoImg && logoImg.getAttribute('src') ? logoImg.getAttribute('src') : '';
         }
 
-        async function requestDeviceNotificationPermission() {
+        let prysmaSwReg = null;
+        if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
+          navigator.serviceWorker.register('/sw.js').then((reg) => {
+            prysmaSwReg = reg;
+          }).catch(() => {});
+        }
+
+        function getPrysmaLogoHttpUrl() {
+          try {
+            return new URL('logo.jpg', window.location.href).href;
+          } catch (e) {
+            return 'logo.jpg';
+          }
+        }
+
+        async function ensureNativeNotifChannel() {
           try {
             if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications) {
-              await window.Capacitor.Plugins.LocalNotifications.requestPermissions();
+              const LN = window.Capacitor.Plugins.LocalNotifications;
+              if (typeof LN.createChannel === 'function') {
+                await LN.createChannel({
+                  id: 'prysma_alerts',
+                  name: 'Alertas de Prysma',
+                  description: 'Notificaciones y recordatorios de estudio de Prysma',
+                  importance: 5,
+                  visibility: 1,
+                  vibration: true
+                }).catch(() => {});
+              }
+            }
+          } catch (e) {}
+        }
+        ensureNativeNotifChannel();
+
+        async function requestDeviceNotificationPermission() {
+          await ensureNativeNotifChannel();
+          try {
+            if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications) {
+              const LN = window.Capacitor.Plugins.LocalNotifications;
+              const check = typeof LN.checkPermissions === 'function' ? await LN.checkPermissions() : null;
+              if (!check || check.display !== 'granted') {
+                await LN.requestPermissions();
+              }
             }
           } catch (e) {}
           try {
@@ -16723,45 +17192,8 @@ grant execute on function public.admin_list_users() to authenticated;`;
           } catch (e) {}
         }
 
-        window.prysmaSendDeviceNotification = async function (title, body) {
-          if (!areNotificationsEnabled()) return;
-          const logoSrc = getPrysmaLogoSrc();
-
-          // A. Capacitor LocalNotifications (APK Android nativo)
-          try {
-            if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications) {
-              const LN = window.Capacitor.Plugins.LocalNotifications;
-              await LN.schedule({
-                notifications: [{
-                  id: Math.floor(Date.now() % 1000000),
-                  title: title || 'Prysma',
-                  body: body || '',
-                  largeIcon: 'ic_launcher',
-                  smallIcon: 'ic_launcher',
-                  schedule: { at: new Date(Date.now() + 250) }
-                }]
-              });
-            }
-          } catch (e) {}
-
-          // B. Web Notification API (Celular navegador / PWA / Escritorio)
-          try {
-            if (typeof Notification !== 'undefined') {
-              let perm = Notification.permission;
-              if (perm === 'default') {
-                perm = await Notification.requestPermission();
-              }
-              if (perm === 'granted') {
-                new Notification(title || 'Prysma', {
-                  body: body || '',
-                  icon: logoSrc || undefined,
-                  badge: logoSrc || undefined
-                });
-              }
-            }
-          } catch (e) {}
-
-          // C. Banner push deslizante visual con el logo de Prysma (visible siempre)
+        function showInAppPushBanner(title, body) {
+          const logoSrc = getPrysmaLogoSrc() || getPrysmaLogoHttpUrl();
           if (prysmaPushBanner) {
             if (prysmaPushLogo && logoSrc) prysmaPushLogo.src = logoSrc;
             if (prysmaPushTitle) prysmaPushTitle.textContent = title || 'Prysma';
@@ -16775,7 +17207,120 @@ grant execute on function public.admin_list_users() to authenticated;`;
               prysmaPushBanner.setAttribute('aria-hidden', 'true');
             }, 4600);
           }
+        }
+
+        async function fireWebSystemNotification(title, body) {
+          const iconUrl = getPrysmaLogoHttpUrl();
+          try {
+            if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+              const reg = prysmaSwReg || (navigator.serviceWorker && await navigator.serviceWorker.getRegistration().catch(() => null));
+              if (reg && typeof reg.showNotification === 'function') {
+                await reg.showNotification(title || 'Prysma', {
+                  body: body || '',
+                  icon: iconUrl,
+                  badge: iconUrl,
+                  vibrate: [120, 60, 120],
+                  tag: 'prysma-' + Date.now()
+                });
+                return true;
+              }
+              new Notification(title || 'Prysma', {
+                body: body || '',
+                icon: iconUrl,
+                badge: iconUrl
+              });
+              return true;
+            }
+          } catch (e) {}
+          return false;
+        }
+
+        window.prysmaScheduleNotification = async function (opts) {
+          const title = (opts && opts.title) || 'Prysma';
+          const body = (opts && opts.body) || '';
+          const delayMs = Math.max(0, Number(opts && opts.delayMs) || 0);
+          const forceSend = !!(opts && opts.force);
+          if (!forceSend && !areNotificationsEnabled()) return false;
+
+          await requestDeviceNotificationPermission();
+
+          let scheduledNatively = false;
+          const isNativeCap = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+
+          if (isNativeCap && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications) {
+            try {
+              const LN = window.Capacitor.Plugins.LocalNotifications;
+              await LN.schedule({
+                notifications: [{
+                  id: Math.floor((Date.now() + Math.random() * 10000) % 2000000000),
+                  title,
+                  body,
+                  channelId: 'prysma_alerts',
+                  largeIcon: 'ic_launcher',
+                  smallIcon: 'ic_stat_prysma',
+                  iconColor: '#DC2626',
+                  schedule: {
+                    at: new Date(Date.now() + Math.max(300, delayMs)),
+                    allowWhileIdle: true
+                  }
+                }]
+              });
+              scheduledNatively = true;
+            } catch (e) {}
+          }
+
+          setTimeout(async () => {
+            if (!scheduledNatively) {
+              await fireWebSystemNotification(title, body);
+            }
+            showInAppPushBanner(title, body);
+          }, delayMs);
+
+          return true;
         };
+
+        window.prysmaSendDeviceNotification = async function (title, body) {
+          return window.prysmaScheduleNotification({ title, body, delayMs: 250 });
+        };
+
+        // Botoncito "notificacion test" en el Main Menu -> envía notificación 5s después
+        const testMainBtn = document.getElementById('testNotifMainMenuBtn');
+        const testMainLabel = document.getElementById('testNotifMainMenuLabel');
+        let testNotifCountdownTimer = null;
+
+        if (testMainBtn) {
+          testMainBtn.addEventListener('click', async () => {
+            if (testMainBtn.disabled) return;
+            if (typeof playAutotuneTone === 'function') playAutotuneTone(523.25, 659.25, 0.12, 0.28, 0);
+
+            // Solicitar permiso de inmediato en el gesto del toque antes de contar los 5s
+            await requestDeviceNotificationPermission();
+
+            testMainBtn.disabled = true;
+            let secLeft = 5;
+            if (testMainLabel) testMainLabel.textContent = 'notificacion test (' + secLeft + 's)';
+            if (typeof showToast === 'function') showToast('Notificación llegará en 5 segundos...');
+
+            window.prysmaScheduleNotification({
+              title: 'Prysma',
+              body: 'haz completado tu registro',
+              delayMs: 5000,
+              force: true
+            });
+
+            clearInterval(testNotifCountdownTimer);
+            testNotifCountdownTimer = setInterval(() => {
+              secLeft -= 1;
+              if (secLeft > 0) {
+                if (testMainLabel) testMainLabel.textContent = 'notificacion test (' + secLeft + 's)';
+              } else {
+                clearInterval(testNotifCountdownTimer);
+                testMainBtn.disabled = false;
+                if (testMainLabel) testMainLabel.textContent = 'notificacion test';
+              }
+            }, 1000);
+          });
+        }
 
         if (notifEnableBtn) {
           notifEnableBtn.addEventListener('click', async () => {

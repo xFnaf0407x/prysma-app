@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Prysma — Sin conexión</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background-color: #000000;
+      color: #f8fafc;
+      user-select: none;
+    }
+    @media (prefers-color-scheme: light) {
+      html.theme-light, html.theme-light body {
+        background-color: #ffffff;
+        color: #0f172a;
+      }
+    }
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .red-blur-layer {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 85% 48% at 50% 100%, rgba(220, 38, 38, 0.62) 0%, rgba(239, 68, 68, 0.34) 38%, rgba(127, 29, 29, 0.10) 70%, rgba(0, 0, 0, 0) 100%),
+        radial-gradient(ellipse 55% 38% at 18% 100%, rgba(244, 63, 94, 0.38) 0%, rgba(159, 18, 57, 0.14) 52%, rgba(0, 0, 0, 0) 85%),
+        radial-gradient(ellipse 55% 38% at 82% 100%, rgba(234, 88, 12, 0.30) 0%, rgba(154, 52, 18, 0.12) 52%, rgba(0, 0, 0, 0) 85%),
+        linear-gradient(to top, rgba(239, 68, 68, 0.38) 0%, rgba(220, 38, 38, 0.18) 26%, rgba(0, 0, 0, 0) 58%);
+      transform-origin: 50% 100%;
+      animation: redGlowPulse 6.4s ease-in-out infinite;
+    }
+    @keyframes redGlowPulse {
+      0%, 100% { opacity: 0.56; transform: scale3d(1, 0.96, 1); }
+      24% { opacity: 0.94; transform: scale3d(1.03, 1.05, 1); }
+      44% { opacity: 0.68; transform: scale3d(1.01, 0.99, 1); }
+      70% { opacity: 1; transform: scale3d(1.05, 1.08, 1); }
+      88% { opacity: 0.54; transform: scale3d(0.99, 0.95, 1); }
+    }
+    .stage {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .card {
+      width: 100%;
+      max-width: 356px;
+      padding: 32px 24px 26px;
+      border-radius: 28px;
+      text-align: center;
+      background: rgba(12, 14, 22, 0.86);
+      border: 1.5px solid rgba(239, 68, 68, 0.30);
+      box-shadow: 0 24px 60px -12px rgba(220, 38, 38, 0.36), 0 12px 32px -12px rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      transition: transform 0.18s ease;
+    }
+    .card.shake {
+      animation: cardShake 0.36s ease;
+    }
+    @keyframes cardShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-7px); }
+      50% { transform: translateX(7px); }
+      75% { transform: translateX(-4px); }
+    }
+    .logo-box {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 16px;
+      border-radius: 22px;
+      overflow: hidden;
+      background: #070c14;
+      border: 2px solid rgba(239, 68, 68, 0.4);
+      box-shadow: 0 10px 26px rgba(220, 38, 38, 0.32);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .logo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 9999px;
+      background: rgba(239, 68, 68, 0.16);
+      color: #f87171;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    h1 {
+      font-size: 21px;
+      font-weight: 800;
+      margin: 0 0 10px;
+      letter-spacing: -0.01em;
+    }
+    p {
+      font-size: 13.5px;
+      line-height: 1.52;
+      color: rgba(248, 250, 252, 0.8);
+      margin: 0 0 22px;
+    }
+    .retry-btn {
+      width: 100%;
+      padding: 14px 20px;
+      border-radius: 9999px;
+      border: 2px solid #f87171;
+      background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      box-shadow: 0 4px 0 0 #7f1d1d, 0 8px 20px rgba(220, 38, 38, 0.4);
+      cursor: pointer;
+      transition: transform 0.09s ease, box-shadow 0.09s ease, opacity 0.15s ease;
+    }
+    .retry-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 0 0 0 #7f1d1d, 0 3px 10px rgba(220, 38, 38, 0.3);
+    }
+    .retry-btn:disabled {
+      opacity: 0.65;
+      cursor: default;
+    }
+    .status-msg {
+      min-height: 18px;
+      margin-top: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fca5a5;
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="red-blur-layer"></div>
+  </div>
+
+  <main class="stage">
+    <div id="offlineCard" class="card" role="alertdialog" aria-labelledby="offTitle">
+      <div class="logo-box">
+        <img src="logo.jpg" alt="Prysma" onerror="this.style.display='none'" />
+      </div>
+      <div class="badge">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="1" y1="1" x2="23" y2="23"></line>
+          <path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"></path>
+          <path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"></path>
+          <path d="M10.71 5.05A16 16 0 0 1 22.58 9"></path>
+          <path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"></path>
+          <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+          <line x1="12" y1="20" x2="12.01" y2="20"></line>
+        </svg>
+        <span>Sin conexión</span>
+      </div>
+      <h1 id="offTitle">No hay conexión a internet</h1>
+      <p>No tienes conexión a Wi-Fi ni datos móviles en este momento, y sin conexión a internet no se puede usar Prysma.</p>
+      <button id="retryBtn" type="button" class="retry-btn">Reintentar conexión</button>
+      <div id="statusMsg" class="status-msg"></div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      var APP_URL = 'https://prysma-app-xi.vercel.app/';
+      var btn = document.getElementById('retryBtn');
+      var msg = document.getElementById('statusMsg');
+      var card = document.getElementById('offlineCard');
+      var checking = false;
+
+      function tryReconnect(silent) {
+        if (checking) return;
+        checking = true;
+        if (!silent) {
+          btn.disabled = true;
+          btn.textContent = 'Verificando conexión...';
+          msg.textContent = '';
+        }
+        var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        var timer = setTimeout(function () {
+          if (controller) controller.abort();
+        }, 5500);
+
+        fetch(APP_URL + '?_ping=' + Date.now(), {
+          mode: 'no-cors',
+          cache: 'no-store',
+          signal: controller ? controller.signal : undefined
+        })
+          .then(function () {
+            clearTimeout(timer);
+            msg.style.color = '#6ee7b7';
+            msg.textContent = 'Conexión restablecida. Entrando a Prysma...';
+            window.location.replace(APP_URL);
+          })
+          .catch(function () {
+            clearTimeout(timer);
+            checking = false;
+            btn.disabled = false;
+            btn.textContent = 'Reintentar conexión';
+            if (!silent) {
+              msg.style.color = '#fca5a5';
+              msg.textContent = 'Sigue sin haber conexión a internet.';
+              card.classList.remove('shake');
+              void card.offsetWidth;
+              card.classList.add('shake');
+            }
+          });
+      }
+
+      btn.addEventListener('click', function () {
+        tryReconnect(false);
+      });
+
+      window.addEventListener('online', function () {
+        tryReconnect(true);
+      });
+    })();
+  </script>
+</body>
+</html>
