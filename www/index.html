@@ -17586,6 +17586,7 @@
 <script>
   (function () {
     const BASE_URL = 'https://udwceoadjectpzsxdgef.supabase.co/storage/v1/object/public/assets/sfx/';
+    const SFX_CACHE_VER = '?v=sfx2';
     const BASE_VOLUME_MULTIPLIER = 2.75; // ~2.75x respecto al nivel original 0.85
     const DEFAULT_GAIN = 0.85 * BASE_VOLUME_MULTIPLIER; // ~2.3375
 
@@ -17601,11 +17602,13 @@
       'session_complete',
     ];
 
-    // Cadena DSP Web Audio API: Gain (2.5x-3x) -> Compresor rápido -> Pad 0.25 -> Limitador suave (WaveShaper ±0.97)
+    // Cadena DSP Web Audio API: Gain normalizado (Pico + RMS activo) -> Compresor rápido -> Pad 0.25 -> Limitador suave (WaveShaper ±0.97)
     let sfxCtx = null;
     let sfxCompressor = null;
     let sfxPreLimiterPad = null;
     let sfxSoftLimiter = null;
+    const sfxRawBytes = {};
+    const sfxDecoding = {};
     const sfxBuffers = {};
     const sfxBufferGains = {};
 
@@ -17663,7 +17666,7 @@
       return sfxCtx;
     }
 
-    function computeSafeGainForBuffer(buffer) {
+    function computeSafeGainForBuffer(nombre, buffer) {
       let peak = 0;
       for (let c = 0; c < buffer.numberOfChannels; c++) {
         const ch = buffer.getChannelData(c);
@@ -17672,74 +17675,149 @@
           if (v > peak) peak = v;
         }
       }
-      // Si el archivo viene muy bajo, permite llegar hasta ~3x de 0.85 (2.55)
-      if (peak > 0.01 && peak < 0.4) {
-        return Math.min(2.55, Math.max(DEFAULT_GAIN, 0.9 / peak));
+      if (peak <= 0.0001) return DEFAULT_GAIN;
+
+      const activeThreshold = peak * 0.08;
+      let activeSumSq = 0;
+      let activeCount = 0;
+      for (let c = 0; c < buffer.numberOfChannels; c++) {
+        const ch = buffer.getChannelData(c);
+        for (let i = 0; i < ch.length; i++) {
+          const v = Math.abs(ch[i]);
+          if (v > activeThreshold) {
+            activeSumSq += v * v;
+            activeCount++;
+          }
+        }
       }
-      return DEFAULT_GAIN;
+      const activeRms = activeCount > 0 ? Math.sqrt(activeSumSq / activeCount) : peak * 0.5;
+
+      // Los clics ultracortos (ui_tap, ui_toggle) requieren mayor densidad para igualar sonoridad percibida
+      const isShortClick = nombre === 'ui_tap' || nombre === 'ui_toggle';
+      const targetPeak = isShortClick ? 1.50 : 1.20;
+      const targetRms = isShortClick ? 0.44 : 0.32;
+      const maxPreLimiterPeak = isShortClick ? 2.20 : 1.85;
+
+      const gainByPeak = targetPeak / peak;
+      const gainByRms = activeRms > 0.00005 ? (targetRms / activeRms) : gainByPeak;
+      const desiredGain = Math.min(maxPreLimiterPeak / peak, Math.max(gainByPeak, gainByRms));
+      return Math.min(120, Math.max(DEFAULT_GAIN, desiredGain));
     }
 
-    function preloadSfxBuffers() {
+    function playDecodedBuffer(nombre, buf, ctx) {
+      if (!buf || !ctx || !sfxCompressor) return false;
+      try {
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        const voiceGain = ctx.createGain();
+        voiceGain.gain.value = sfxBufferGains[nombre] || DEFAULT_GAIN;
+        src.connect(voiceGain);
+        voiceGain.connect(sfxCompressor);
+        src.start(0);
+        return true;
+      } catch (err) {
+        return false;
+      }
+    }
+
+    function decodeSfxBuffer(nombre, playAfter) {
+      if (sfxBuffers[nombre]) {
+        if (playAfter) {
+          const ctxNow = ensureSfxAudioContext();
+          playDecodedBuffer(nombre, sfxBuffers[nombre], ctxNow);
+        }
+        return;
+      }
+      const raw = sfxRawBytes[nombre];
+      if (!raw) return;
       const ctx = ensureSfxAudioContext();
-      if (!ctx || typeof fetch !== 'function') return;
+      if (!ctx) return;
+      if (sfxDecoding[nombre]) {
+        if (playAfter && typeof sfxDecoding[nombre].then === 'function') {
+          sfxDecoding[nombre].then(function (decoded) {
+            if (decoded) playDecodedBuffer(nombre, decoded, ctx);
+          }).catch(function () {});
+        }
+        return;
+      }
+      const promise = new Promise(function (resolve, reject) {
+        const copy = raw.slice(0);
+        const p = ctx.decodeAudioData(copy, resolve, reject);
+        if (p && typeof p.then === 'function') p.then(resolve, reject);
+      }).then(function (decoded) {
+        sfxBuffers[nombre] = decoded;
+        sfxBufferGains[nombre] = computeSafeGainForBuffer(nombre, decoded);
+        delete sfxDecoding[nombre];
+        if (playAfter) playDecodedBuffer(nombre, decoded, ctx);
+        return decoded;
+      }).catch(function () {
+        delete sfxDecoding[nombre];
+        return null;
+      });
+      sfxDecoding[nombre] = promise;
+    }
+
+    function decodePendingSfxBuffers() {
       nombresSonido.forEach(function (nombre) {
-        fetch(BASE_URL + nombre + '.mp3', { mode: 'cors' })
+        if (sfxRawBytes[nombre] && !sfxBuffers[nombre]) {
+          decodeSfxBuffer(nombre, false);
+        }
+      });
+    }
+
+    function fetchAllSfxBytes() {
+      if (typeof fetch !== 'function') return;
+      nombresSonido.forEach(function (nombre) {
+        fetch(BASE_URL + nombre + '.mp3' + SFX_CACHE_VER, { mode: 'cors', credentials: 'omit' })
           .then(function (res) {
             if (!res.ok) throw new Error('HTTP ' + res.status);
             return res.arrayBuffer();
           })
           .then(function (arr) {
-            return new Promise(function (resolve, reject) {
-              const p = ctx.decodeAudioData(arr, resolve, reject);
-              if (p && typeof p.then === 'function') p.then(resolve, reject);
-            });
-          })
-          .then(function (decoded) {
-            sfxBuffers[nombre] = decoded;
-            sfxBufferGains[nombre] = computeSafeGainForBuffer(decoded);
+            sfxRawBytes[nombre] = arr;
+            decodeSfxBuffer(nombre, false);
           })
           .catch(function () {});
       });
     }
 
-    // Pool HTML5 Audio de respaldo instantáneo mientras terminan de decodificarse los MP3
+    // Pool HTML5 Audio creado perezosamente solo si fetch aún no descargó o falló
     const pools = {};
     const poolIdx = {};
-    nombresSonido.forEach(function (nombre) {
-      pools[nombre] = [];
-      poolIdx[nombre] = 0;
-      for (let i = 0; i < POOL_SIZE; i++) {
-        const a = new Audio(BASE_URL + nombre + '.mp3');
-        a.preload = 'auto';
-        a.volume = 1.0;
-        pools[nombre].push(a);
+    function getFallbackAudio(nombre) {
+      if (!pools[nombre]) {
+        pools[nombre] = [];
+        poolIdx[nombre] = 0;
+        for (let i = 0; i < POOL_SIZE; i++) {
+          const a = new Audio(BASE_URL + nombre + '.mp3' + SFX_CACHE_VER);
+          a.crossOrigin = 'anonymous';
+          a.preload = 'auto';
+          a.volume = 1.0;
+          pools[nombre].push(a);
+        }
       }
-    });
+      const pool = pools[nombre];
+      const idx = poolIdx[nombre] % pool.length;
+      poolIdx[nombre] = (idx + 1) % pool.length;
+      return pool[idx];
+    }
 
-    preloadSfxBuffers();
+    fetchAllSfxBytes();
 
     window.tocarSonido = function (nombre) {
       const buf = sfxBuffers[nombre];
       const ctx = buf ? ensureSfxAudioContext() : null;
-      if (buf && ctx && sfxCompressor) {
-        try {
-          const src = ctx.createBufferSource();
-          src.buffer = buf;
-          const voiceGain = ctx.createGain();
-          voiceGain.gain.value = sfxBufferGains[nombre] || DEFAULT_GAIN;
-          src.connect(voiceGain);
-          voiceGain.connect(sfxCompressor);
-          src.start(0);
-          return;
-        } catch (err) {}
+      if (buf && ctx && playDecodedBuffer(nombre, buf, ctx)) {
+        return;
       }
 
-      const pool = pools[nombre];
-      if (!pool || pool.length === 0) return;
-      const idx = poolIdx[nombre] % pool.length;
-      poolIdx[nombre] = (idx + 1) % pool.length;
-      const audio = pool[idx];
+      if (sfxRawBytes[nombre]) {
+        decodeSfxBuffer(nombre, true);
+        return;
+      }
+
       try {
+        const audio = getFallbackAudio(nombre);
         audio.pause();
         audio.currentTime = 0;
         audio.volume = 1.0;
@@ -17754,6 +17832,7 @@
 
     document.addEventListener('pointerdown', function (e) {
       ensureSfxAudioContext();
+      decodePendingSfxBuffers();
       const btn = e.target.closest('button, [role="button"], input[type="checkbox"]');
       if (!btn || btn.disabled) return;
 
