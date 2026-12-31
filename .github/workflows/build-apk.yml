@@ -8,6 +8,7 @@ on:
     paths:
       - 'capacitor.config.json'
       - 'package.json'
+      - 'www/**'
       - '.github/workflows/build-apk.yml'
 
 jobs:
@@ -39,24 +40,240 @@ jobs:
           fi
           npx cap sync android
 
-      - name: Activar pantalla completa inmersiva
+      - name: Generar icono oficial de Prysma e icono de notificaciones
+        run: |
+          python3 -m pip install --quiet Pillow
+          python3 - << 'PYEOF'
+          import os
+          from PIL import Image, ImageDraw
+
+          src = Image.open("www/logo.jpg").convert("RGBA")
+          bg_pixel = src.getpixel((4, 4))
+          bg_hex = "#{:02X}{:02X}{:02X}".format(bg_pixel[0], bg_pixel[1], bg_pixel[2])
+
+          res_dir = "android/app/src/main/res"
+
+          # Eliminar vectores predeterminados de Capacitor para que no pisen el logo real
+          for folder in os.listdir(res_dir):
+              full_folder = os.path.join(res_dir, folder)
+              if os.path.isdir(full_folder) and folder.startswith("drawable"):
+                  for fname in os.listdir(full_folder):
+                      if fname.startswith("ic_launcher"):
+                          os.remove(os.path.join(full_folder, fname))
+
+          launcher_sizes = {
+              "mipmap-mdpi": 48,
+              "mipmap-hdpi": 72,
+              "mipmap-xhdpi": 96,
+              "mipmap-xxhdpi": 144,
+              "mipmap-xxxhdpi": 192,
+          }
+          fg_sizes = {
+              "mipmap-mdpi": 108,
+              "mipmap-hdpi": 162,
+              "mipmap-xhdpi": 216,
+              "mipmap-xxhdpi": 324,
+              "mipmap-xxxhdpi": 432,
+          }
+          notif_sizes = {
+              "drawable-mdpi": 24,
+              "drawable-hdpi": 36,
+              "drawable-xhdpi": 48,
+              "drawable-xxhdpi": 72,
+              "drawable-xxxhdpi": 96,
+          }
+
+          for folder, size in launcher_sizes.items():
+              out_dir = os.path.join(res_dir, folder)
+              os.makedirs(out_dir, exist_ok=True)
+              sq = src.resize((size, size), Image.Resampling.LANCZOS)
+              sq.save(os.path.join(out_dir, "ic_launcher.png"), "PNG")
+
+              # Icono redondo con máscara suave
+              mask = Image.new("L", (size * 4, size * 4), 0)
+              draw = ImageDraw.Draw(mask)
+              draw.ellipse((0, 0, size * 4 - 1, size * 4 - 1), fill=255)
+              mask = mask.resize((size, size), Image.Resampling.LANCZOS)
+              rnd = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+              rnd.paste(sq, (0, 0), mask)
+              rnd.save(os.path.join(out_dir, "ic_launcher_round.png"), "PNG")
+
+          # Adaptive icon foreground (centrado en zona segura 72% para que ningún launcher recorte los dedos)
+          for folder, fsize in fg_sizes.items():
+              out_dir = os.path.join(res_dir, folder)
+              os.makedirs(out_dir, exist_ok=True)
+              canvas = Image.new("RGBA", (fsize, fsize), (bg_pixel[0], bg_pixel[1], bg_pixel[2], 255))
+              inner = int(round(fsize * 0.72))
+              art = src.resize((inner, inner), Image.Resampling.LANCZOS)
+              offset = (fsize - inner) // 2
+              canvas.paste(art, (offset, offset))
+              canvas.save(os.path.join(out_dir, "ic_launcher_foreground.png"), "PNG")
+
+          # Color de fondo adaptive icon y XMLs anydpi-v26
+          val_dir = os.path.join(res_dir, "values")
+          os.makedirs(val_dir, exist_ok=True)
+          with open(os.path.join(val_dir, "ic_launcher_background.xml"), "w", encoding="utf-8") as f:
+              f.write(f'<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">{bg_hex}</color>\n</resources>\n')
+
+          anydpi_dir = os.path.join(res_dir, "mipmap-anydpi-v26")
+          os.makedirs(anydpi_dir, exist_ok=True)
+          adaptive_xml = (
+              '<?xml version="1.0" encoding="utf-8"?>\n'
+              '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n'
+              '    <background android:drawable="@color/ic_launcher_background"/>\n'
+              '    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>\n'
+              '</adaptive-icon>\n'
+          )
+          for xname in ("ic_launcher.xml", "ic_launcher_round.xml"):
+              with open(os.path.join(anydpi_dir, xname), "w", encoding="utf-8") as f:
+                  f.write(adaptive_xml)
+
+          # Silueta blanca con canal alfa para smallIcon de notificaciones Android (ic_stat_prysma)
+          # Extrae las manos del logo comparando luminancia contra el fondo oscuro
+          base_n = src.resize((256, 256), Image.Resampling.LANCZOS)
+          sil = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
+          px_in = base_n.load()
+          px_out = sil.load()
+          bg_lum = 0.299 * bg_pixel[0] + 0.587 * bg_pixel[1] + 0.114 * bg_pixel[2]
+          for y in range(256):
+              for x in range(256):
+                  r, g, b, a = px_in[x, y]
+                  lum = 0.299 * r + 0.587 * g + 0.114 * b
+                  diff = max(0.0, lum - bg_lum - 18.0)
+                  if diff > 0:
+                      alpha = min(255, int(diff * 2.2))
+                      px_out[x, y] = (255, 255, 255, alpha)
+
+          for folder, nsize in notif_sizes.items():
+              out_dir = os.path.join(res_dir, folder)
+              os.makedirs(out_dir, exist_ok=True)
+              icon_n = sil.resize((nsize, nsize), Image.Resampling.LANCZOS)
+              icon_n.save(os.path.join(out_dir, "ic_stat_prysma.png"), "PNG")
+
+          os.makedirs(os.path.join(res_dir, "drawable"), exist_ok=True)
+          sil.resize((48, 48), Image.Resampling.LANCZOS).save(os.path.join(res_dir, "drawable", "ic_stat_prysma.png"), "PNG")
+
+          # Asegurar permisos clave en AndroidManifest.xml (red offline, notificaciones Android 13+ y vibración)
+          manifest_path = "android/app/src/main/AndroidManifest.xml"
+          if os.path.exists(manifest_path):
+              with open(manifest_path, "r", encoding="utf-8") as mf:
+                  mxml = mf.read()
+              needed_perms = [
+                  "android.permission.ACCESS_NETWORK_STATE",
+                  "android.permission.POST_NOTIFICATIONS",
+                  "android.permission.VIBRATE",
+                  "android.permission.SCHEDULE_EXACT_ALARM",
+              ]
+              add_lines = []
+              for perm in needed_perms:
+                  if perm not in mxml:
+                      add_lines.append(f'    <uses-permission android:name="{perm}" />')
+              if add_lines:
+                  mxml = mxml.replace("</manifest>", "\n".join(add_lines) + "\n</manifest>")
+                  with open(manifest_path, "w", encoding="utf-8") as mf:
+                      mf.write(mxml)
+
+          print("Prysma launcher & notification icons + manifest permissions configured with bg", bg_hex)
+          PYEOF
+
+      - name: Activar pantalla completa inmersiva y pantalla offline Prysma con aura roja
         run: |
           cat << 'EOF' > android/app/src/main/java/com/prysma/app/MainActivity.java
           package com.prysma.app;
 
+          import android.content.Context;
+          import android.net.ConnectivityManager;
+          import android.net.Network;
+          import android.net.NetworkCapabilities;
+          import android.net.NetworkInfo;
           import android.os.Build;
           import android.os.Bundle;
           import android.view.WindowManager;
+          import android.webkit.WebResourceError;
+          import android.webkit.WebResourceRequest;
+          import android.webkit.WebSettings;
+          import android.webkit.WebView;
           import androidx.core.view.WindowCompat;
           import androidx.core.view.WindowInsetsCompat;
           import androidx.core.view.WindowInsetsControllerCompat;
           import com.getcapacitor.BridgeActivity;
+          import com.getcapacitor.BridgeWebViewClient;
 
           public class MainActivity extends BridgeActivity {
+              private static final String OFFLINE_ASSET_URL = "file:///android_asset/public/offline.html";
+
               @Override
               protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
                   hideSystemUI();
+                  configureOfflineFallback();
+              }
+
+              private void configureOfflineFallback() {
+                  if (getBridge() == null || getBridge().getWebView() == null) {
+                      return;
+                  }
+                  final WebView webView = getBridge().getWebView();
+                  webView.setBackgroundColor(android.graphics.Color.BLACK);
+                  WebSettings settings = webView.getSettings();
+                  if (settings != null) {
+                      settings.setAllowFileAccess(true);
+                  }
+
+                  webView.setWebViewClient(new BridgeWebViewClient(getBridge()) {
+                      @Override
+                      public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+                          if (request != null && request.isForMainFrame()) {
+                              String failingUrl = request.getUrl() != null ? request.getUrl().toString() : "";
+                              if (!failingUrl.startsWith("file:///android_asset/")) {
+                                  view.stopLoading();
+                                  view.loadUrl(OFFLINE_ASSET_URL);
+                                  return;
+                              }
+                          }
+                          super.onReceivedError(view, request, error);
+                      }
+
+                      @SuppressWarnings("deprecation")
+                      @Override
+                      public void onReceivedError(WebView view, int errorCode, String description, String failingUrl) {
+                          if (failingUrl != null && !failingUrl.startsWith("file:///android_asset/")) {
+                              view.stopLoading();
+                              view.loadUrl(OFFLINE_ASSET_URL);
+                              return;
+                          }
+                          super.onReceivedError(view, errorCode, description, failingUrl);
+                      }
+                  });
+
+                  if (!isInternetAvailable()) {
+                      webView.stopLoading();
+                      webView.loadUrl(OFFLINE_ASSET_URL);
+                  }
+              }
+
+              private boolean isInternetAvailable() {
+                  try {
+                      ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+                      if (cm == null) return false;
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                          Network net = cm.getActiveNetwork();
+                          if (net == null) return false;
+                          NetworkCapabilities caps = cm.getNetworkCapabilities(net);
+                          return caps != null && (
+                              caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)
+                              || caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)
+                              || caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)
+                              || caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN)
+                          );
+                      } else {
+                          @SuppressWarnings("deprecation")
+                          NetworkInfo info = cm.getActiveNetworkInfo();
+                          return info != null && info.isConnected();
+                      }
+                  } catch (Exception e) {
+                      return true;
+                  }
               }
 
               @Override

@@ -6,5 +6,11 @@
   "server": {
     "url": "https://prysma-app-xi.vercel.app/",
     "cleartext": false
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_prysma",
+      "iconColor": "#DC2626"
+    }
   }
 }
